@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lajeado Bit Kart</title>
+<meta name="claude:search" content="Jogo de corrida de kart em pseudo-3D no estilo 16 bits, com pista plana girando em perspectiva. O jogador escolhe um piloto e disputa três voltas contra sete rivais por ruas reais do centro de uma cidade, com prédios, placas, itens e derrapagem com turbo. Tela retrô pixelada dentro de uma moldura de console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16143a;--ink:#f4f1ff;--acc:#ffd23f;--red:#e8433a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 24px;
+ background:radial-gradient(1200px 500px at 50% -10%,#3b2f8f 0%,transparent 60%),var(--bg)}
+h1{font:16px/1.2 "Press Start 2P",monospace;margin:4px 0 12px;color:var(--acc);text-shadow:3px 3px 0 var(--red);letter-spacing:1px;text-align:center}
+h1 small{display:block;font-size:9px;color:#b9b3ff;text-shadow:none;margin-top:8px}
+.tv{width:min(100%,calc((100vh - 120px)*1.1429),768px);background:#2a2a33;padding:12px;border-radius:14px;
+ box-shadow:0 0 0 3px #0c0b20,inset 0 2px 0 #4a4a58,0 18px 40px #0008}
+canvas{display:block;width:100%;aspect-ratio:8/7;image-rendering:pixelated;background:#000;border-radius:4px;outline:none}
+.help{font:9px/2 "Press Start 2P",monospace;color:#c9c4ff;text-align:center;margin-top:12px;max-width:768px}
+.help b{color:var(--acc);font-weight:normal}
+.pad{display:none;width:min(100%,768px);margin-top:12px;gap:10px;justify-content:space-between;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad div{display:flex;gap:10px}
+.pad button{width:64px;height:64px;border-radius:50%;border:0;font:12px "Press Start 2P",monospace;color:#fff;background:#4b4796;box-shadow:0 4px 0 #24215a;touch-action:none}
+.pad button.a{background:#2fa84f;box-shadow:0 4px 0 #15602a}.pad button.b{background:#c33a32;box-shadow:0 4px 0 #6d1712}
+.pad button.y{background:#d9a81e;box-shadow:0 4px 0 #6f530a}.pad button.x{background:#3a7bd5;box-shadow:0 4px 0 #173e78}
+@media (pointer:coarse){.pad{display:flex}}
+.bar{display:flex;justify-content:center;margin-top:12px}
+#rst{font:11px "Press Start 2P",monospace;color:#fff;background:#c33a32;border:0;border-radius:8px;padding:10px 16px;box-shadow:0 4px 0 #6d1712;cursor:pointer}
+#rst:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1712}
+#load{font:10px "Press Start 2P",monospace;color:var(--acc);margin-top:10px}
+</style>
+</head>
+<body>
+<h1>LAJEADO BIT KART<small>Circuito do Centro e Circuito BR-386 (Fruki, Pasqualini, Havan e ponte do Taquari)</small></h1>
+<div class="tv"><canvas id="scr" width="512" height="448" tabindex="0"></canvas></div>
+<div class="bar"><button id="rst" type="button" title="Reinicia a corrida (tecla R)">↺ REINICIAR</button></div>
+<div id="load">Carregando o centro de Lajeado...</div>
+<div class="pad" id="pad">
+ <div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
+ <div><button class="y" data-k="KeyX">ITEM</button><button class="x" data-k="Space">PULO</button><button class="b" data-k="ArrowDown">FREIO</button><button class="a" data-k="ArrowUp">ACEL</button></div>
+</div>
+<p class="help"><b>↑</b> acelera · <b>↓</b> freia · <b>← →</b> vira · <b>Espaço</b> pula e derrapa (segure e solte para o turbo) · <b>X</b> usa item · <b>← →</b> no início escolhe o circuito · <b>Enter</b> confirma · <b>P</b> pausa · <b>M</b> som · <b>R</b> ou ↺ reinicia o jogo todo</p>
+<script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();window.lbkReset&&window.lbkReset();document.getElementById('scr').focus()})</script>
+<script src="game.js"></script>
+</body>
+</html>

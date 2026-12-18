@@ -1,0 +1,40 @@
+# Lajeado Bit Kart
+
+Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com prédios do Overture Maps, fachadas conferidas no Street View, relevo real, torcida, clima e pódio. Versão atual: **0.9.9** (18 dez 2026).
+
+## Circuitos
+
+1. **Centro** (`data.json`, 1,56 km, 3 voltas): Benjamin Constant, Alberto Torres, Bento Gonçalves, Fialho de Vargas e Júlio de Castilhos até o posto Faleiro.
+2. **BR-386** (`data2.json`, 8,2 km): da Fruki pela Pasqualini até o Faleiro, depois a BR até o retorno sob a ponte do Taquari. Fim de tarde até o anoitecer.
+3. **Taquari** (`data3.json`, 7,8 km): centro, Praça da Matriz, beira do rio, Havan, ponte e BR. Inverno com chuva.
+4. **Univates** (`data4.json`, 7,2 km): Pasqualini, campus da Univates e Av. Piraí. Sol ou chuva, com poças.
+
+## Como jogar
+
+Os arquivos `game.js` e `data*.json` são carregados pelo `index.html`, então ele precisa ser servido por um servidor web (abrir o arquivo direto não carrega os JSON). Por exemplo, nesta pasta:
+
+```
+python3 -m http.server 8000
+```
+
+e abra http://localhost:8000.
+
+Versão online: https://claude.ai/artifact/PNFHAo2Y7d6KWUu2yqrpdq
+
+## Pastas
+
+| Caminho | O que é |
+|---|---|
+| `index.html`, `game.js` | Página e código do jogo. A versão fica na const `VERSION`. |
+| `data.json` ... `data4.json` | Pista, prédios, relevo e locais de cada circuito. |
+| `scripts/circuito2..4/` | Scripts que montaram cada circuito (traçado, alargamento, Street View). |
+| `scripts/benjamin/`, `scripts/alberto-torres/` | Ajustes das fachadas pelas fotos. |
+| `scripts/sv-centro-notas.md` | Notas do Street View do centro. |
+| `imagens/` | Capturas de cada versão. |
+| `HISTORICO.md` | Histórico de versões. |
+
+Personagens, itens e nomes são originais: pilotos Capi (capivara), Seu Arno, Vó Lurdes, Duda, Prof. Lia, Jonas, Tchê e Robô Rio; itens chimarrão (turbo), casca de bergamota e pinhão.
+
+## Numeração
+
+MAIOR.MENOR.CORREÇÃO: circuito ou grande novidade sobe o MENOR; ajuste ou correção sobe a CORREÇÃO.

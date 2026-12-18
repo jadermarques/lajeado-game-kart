@@ -1,0 +1,28 @@
+# Lajeado Bit Kart: histórico de versões
+
+| Versão | O que mudou |
+|---|---|
+| 0.1.0 | Primeira versão: circuito do centro (1,56 km, 3 voltas), 8 pilotos, itens chimarrão, bergamota e pinhão. |
+| 0.2.0 | Resolução 512x448 e prédios reais do Overture; largura da pista e paredes pela distância real dos prédios. |
+| 0.3.0 | Fachadas conferidas no Street View, placas maiores, aviso do local na tela e torcida na calçada. |
+| 0.4.0 | Letreiros das lojas nas fachadas, prédios especiais (Benoit, posto Faleiro, HBB, CEAT, Pirâmide, Bifão II), lomba da Bento e botão Reiniciar. |
+| 0.4.1 | Lomba com relevo de verdade e padaria Pão Quente na esquina da Bento. |
+| 0.5.0 | Circuito 2 (BR-386, 8,2 km) e escolha do circuito na tela inicial; ajustes de lojas no centro. |
+| 0.6.0 | Street View a cada 60 m no centro, ~60 letreiros novos, Galo Pneus e Fruki como nas fotos; 130 a 160 km/h e vácuo no circuito 2. |
+| 0.6.1 | Circuito 2 vai do fim da tarde ao anoitecer, com janelas acesas. |
+| 0.6.2 | Reiniciar (botão e tecla R) volta à tela inicial a qualquer momento. |
+| 0.6.3 | Curva suave na entrada da Pasqualini (o kart ficava preso). |
+| 0.7.0 | Prédios variados na Pasqualini e BR, 145 a 180 km/h, BR com 3 faixas, ponte do Taquari elevada, lomba muda a força. |
+| 0.7.1 | Torcida dobrada perto do Faleiro; logo do Banco do Brasil no prédio certo. |
+| 0.8.0 | Circuito 3 do Taquari (inverno, chuva com pista escorregadia, moinhos de Estrela), som de pneu e pódio. |
+| 0.8.1 | Nova rodada de Street View nos circuitos 1 e 2. |
+| 0.9.0 | Circuito 4 da Univates (7,2 km): relevo real, até 200 km/h, sol ou chuva, poças com aquaplanagem, alunos e campus. |
+| 0.9.1 | Número da versão na tela inicial. |
+| 0.9.2 | Av. Benjamin Constant redesenhada pelas fotos (Sorvebom, Unimed, Diamond Tower e outros). |
+| 0.9.3 | Alberto Torres e Bento pelas fotos: sinaleiras, calçamento, lombada, igreja, CEAT, Beef House; retorno do Faleiro alargado no circuito 2. |
+| 0.9.4 | Um jogo por vez: abrir em outra janela encerra a anterior. |
+| 0.9.5 | Sem placas flutuantes; batida por trás empurra o kart da frente; torcida com 24 tipos de pessoas. |
+| 0.9.6 | Letreiro do CEAT apoiado no telhado. |
+| 0.9.7 | Prédio inteiro segue a fachada; letreiro da Pão Quente sem degraus; regras novas para as pessoas. |
+| 0.9.8 | Lado esquerdo da Júlio de Castilhos moderno pelo Street View; pessoas redesenhadas com sombra e rosto. |
+| 0.9.9 | 32 tipos de pessoas, vestidos variados com maioria rosa. |
