@@ -51,6 +51,7 @@ body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=T
 <p class="help"><b>↑</b> acelera · <b>↓</b> freia · <b>← →</b> vira · <b>Espaço</b> pula e derrapa (segure e solte para o turbo) · <b>X</b> usa item · <b>← →</b> no início escolhe o circuito · <b>Enter</b> confirma · <b>P</b> pausa · <b>M</b> som · <b>R</b> ou ↺ reinicia o jogo todo · <b>F</b> tela cheia · <b>C</b> controles (PlayStation, Xbox)</p>
 <script>document.getElementById('ful').addEventListener('click',e=>{e.currentTarget.blur();window.lbkFull&&window.lbkFull();document.getElementById('scr').focus()});document.getElementById('ctl').addEventListener('click',e=>{e.currentTarget.blur();window.lbkPad&&window.lbkPad();document.getElementById('scr').focus()});</script>
 <script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();window.lbkReset&&window.lbkReset();document.getElementById('scr').focus()})</script>
+<script src="peerjs.min.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

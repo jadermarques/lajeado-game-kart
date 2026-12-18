@@ -31,3 +31,4 @@
 | 0.12.0 | Qualidade ALTA (tecla Q): dobro de resolução interna e chão mais nítido, com mapa e física iguais. Padrão ALTA no PC e NORMAL na TV e no celular. |
 | 0.12.1 | Sem sujeira na pista: o chão tapa prédios, árvores e pessoas atrás das lombas (circuito da Univates) e os jatos d'água só aparecem perto do kart. |
 | 0.13.0 | Recordes por circuito e cilindrada guardados no navegador: REC no canto, taça ao lado do tempo ao bater recorde de volta ou de corrida, tela de recordes (tecla T) com as últimas corridas. |
+| 0.14.0 | Corrida online com um amigo (tecla O): nome do jogador, sala com código e link, largada juntos, itens e chuva iguais para os dois, resultado com os nomes. Sala preparada para 8, liberada para 2. |

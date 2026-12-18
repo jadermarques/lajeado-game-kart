@@ -24,7 +24,7 @@ jobs:
       - name: Monta a pasta do site (só o que o jogo usa)
         run: |
           mkdir _site
-          cp index.html game.js data.json data2.json data3.json data4.json .nojekyll _site/
+          cp index.html game.js peerjs.min.js data.json data2.json data3.json data4.json .nojekyll _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

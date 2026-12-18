@@ -1,6 +1,6 @@
 # Lajeado Bit Kart
 
-Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com prédios do Overture Maps, fachadas conferidas no Street View, relevo real, torcida, clima e pódio. Versão atual: **0.13.0** (18 dez 2026).
+Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com prédios do Overture Maps, fachadas conferidas no Street View, relevo real, torcida, clima e pódio. Versão atual: **0.14.0** (18 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart/
 
@@ -23,7 +23,7 @@ e abra http://localhost:8000.
 
 Versão online (GitHub Pages): https://jadermarques.github.io/lajeado-game-kart/
 
-Na tela inicial, ↑ ↓ escolhe o modo de tela (PC, TV ou CELULAR), F liga a tela cheia, T mostra os recordes, Q troca a qualidade (ALTA = dobro de resolução; padrão no PC) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
+Na tela inicial, ↑ ↓ escolhe o modo de tela (PC, TV ou CELULAR), F liga a tela cheia, O abre a corrida online, T mostra os recordes, Q troca a qualidade (ALTA = dobro de resolução; padrão no PC) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
 
 ## Pastas
 
@@ -42,3 +42,7 @@ Personagens, itens e nomes são originais: pilotos Capi (capivara), Seu Arno, V�
 ## Numeração
 
 MAIOR.MENOR.CORREÇÃO: circuito ou grande novidade sobe o MENOR; ajuste ou correção sobe a CORREÇÃO.
+
+## Corrida online
+
+Tecla **O** na tela inicial: cada jogador digita o nome; quem cria a sala recebe um código de 4 números e um link (`?sala=1234`) para mandar ao amigo. Os navegadores se ligam direto (WebRTC). O servidor público gratuito do PeerJS só serve para os dois se acharem; o arquivo `peerjs.min.js` (PeerJS 1.5.5) vai junto no site. Quem cria a sala escolhe circuito e cilindrada e roda os karts do computador; o kart de cada amigo chega pela rede. A sala aceita até `NETMAX` jogadores (hoje 2; o código já suporta 8). Para testar sem internet: `?ps=127.0.0.1:9000` usa um PeerServer local.
