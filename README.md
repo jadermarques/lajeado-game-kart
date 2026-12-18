@@ -1,6 +1,6 @@
 # Lajeado Bit Kart
 
-Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com prédios do Overture Maps, fachadas conferidas no Street View, relevo real, torcida, clima e pódio. Versão atual: **0.12.0** (18 dez 2026).
+Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com prédios do Overture Maps, fachadas conferidas no Street View, relevo real, torcida, clima e pódio. Versão atual: **0.12.1** (18 dez 2026).
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart/
 

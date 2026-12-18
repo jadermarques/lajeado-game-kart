@@ -658,9 +658,10 @@ function makePud(){const n=CIR.pud;for(let q=0;q<n*4&&PUD.length<n;q++){const s=
   for(const p of PUD){const R=p.r*RES,cx=(p.x-BX0)*RES,cy=(p.y-BY0)*RES;for(let yy=Math.floor(cy-R);yy<=cy+R;yy++)for(let xx=Math.floor(cx-R*1.4);xx<=cx+R*1.4;xx++){
       const u=(xx-cx)/(R*1.4),v=(yy-cy)/R,dd=u*u+v*v+.18*Math.sin(xx*.7+yy*.4);if(dd>1||xx<0||yy<0||xx>=TW||yy>=TH)continue;const t=TL[(yy>>8)*TCW+(xx>>8)];if(!t)continue;const ii=((yy&255)<<8)|(xx&255);
       PUDBK.push([t,ii,t[ii]]);const rip=((xx*3+yy*5)&15)<2;t[ii]=dd>.8?hex('#3d4148'):rip?hex('#b8cfe0'):hex(dd<.3?'#6f8fae':'#58789a')}}}
-function splash(k,sd){for(let n=0;n<34;n++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*7;const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd;
+// jato d'água só perto da câmera (longe virava blocos brancos soltos na pista)
+function splash(k,sd){const cx=k.x-cam.x,cy=k.y-cam.y;if(k!==PL&&cx*cx+cy*cy>30*30)return;for(let n=0;n<22;n++){const a=Math.random()*Math.PI*2,sp=2+Math.random()*7;const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd;
     SPL.push({x:k.x,y:k.y,z:.2,vx:nx*sp*1.3+Math.cos(a)*1.6+Math.cos(k.m)*k.v*.8,vy:ny*sp*1.3+Math.sin(a)*1.6+Math.sin(k.m)*k.v*.8,vz:2.5+Math.random()*4.5,t:1.2+Math.random()*.5})}
-  for(let n=0;n<4;n++){const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd,sp=4+n*2.2;SPL.push({wv:2.2+n*.5,x:k.x+nx*.8,y:k.y+ny*.8,z:.1,vx:nx*sp+Math.cos(k.m)*k.v*.9,vy:ny*sp+Math.sin(k.m)*k.v*.9,vz:3+n,t:.9})}}
+  for(let n=0;n<4;n++){const nx=TNY[k.idx]*-sd,ny=TNX[k.idx]*sd,sp=4+n*2.2;SPL.push({wv:1.3+n*.3,x:k.x+nx*.8,y:k.y+ny*.8,z:.1,vx:nx*sp+Math.cos(k.m)*k.v*.9,vy:ny*sp+Math.sin(k.m)*k.v*.9,vz:3+n,t:.9})}}
 const wetAt=s=>{if(!RAIN)return 0;const d=((s-RAIN.a)%L+L)%L;if(d>RAIN.len)return 0;return Math.min(1,d/70,(RAIN.len-d)/70)};
 function winterPost(gw){const k=rainK,dm=256-(k*56|0),g8=gw*8|0;rainF++;
   for(let y=0;y<VH;y++){const o=y*VW,sky=y<SKYY;for(let x=0;x<VW;x++){const i=o+x,c=PX[i];let r=c&255,g=c>>8&255,b=c>>16&255;const lum=(r*77+g*150+b*29)>>8;
@@ -703,7 +704,8 @@ function render(){
     let xa=0,xb=VW;
     if(mode===2){let s1=cs+d,p=ptAt(s1,0);s1+=d-((p[0]-cam.x)*ca+(p[1]-cam.y)*sa);p=ptAt(s1,0);const ii=idxOf(s1),sv=-(p[0]-cam.x)*sa+(p[1]-cam.y)*ca,cr=Math.max(.3,TNX[ii]*ca+TNY[ii]*sa);
       xa=Math.max(0,Math.floor(CX+(sv-DKL[ii]/cr)*F/d));xb=Math.min(VW,Math.ceil(CX+(sv+DKR[ii]/cr)*F/d));if(xb<=xa){ymin=ya;continue}}
-    const w=clamp((d-FGA)/FGB,0,.9)*255|0,iw=256-w;const k=d/F*RES,zv=mode===2?d+.6:1e9;
+    const w=clamp((d-FGA)/FGB,0,.9)*255|0,iw=256-w;// o chão também tapa o que fica atrás de uma lomba (antes prédios e pessoas do outro lado do morro apareciam soltos sobre a pista); folga larga para não cortar o que está ao lado da pista
+    const k=d/F*RES,zv=mode===2?d+.6:mode===1?1e9:d*1.2+3;
     for(let yy=ya;yy<ymin;yy++){const o=yy*VW;
     const dx=-sa*k,dy=ca*k;let wx=(cam.x+ca*d-BX0)*RES-(-sa)*k*CX+dx*xa,wy=(cam.y+sa*d-BY0)*RES-ca*k*CX+dy*xa;
       for(let x=xa;x<xb;x++){const tx=wx|0,ty=wy|0;let c=GROUND;if(tx>=0&&ty>=0&&tx<TW&&ty<TH){const tt=TL[(ty>>8)*TCW+(tx>>8)];if(tt)c=tt[((ty&255)<<8)|(tx&255)]}
@@ -736,7 +738,7 @@ function render(){
     if(PL.fin&&PL.place<=3){const fr2=(time*10|0)&1;for(let n=0;n<14;n++){const q=ptAt(PL.s-1.2-(n>>1)*.8-((n*7)%3)*.3,PL.d+((n&1)?1:-1)*(1.5+((n*37)%11)/5));add(q[0],q[1],Math.abs(Math.sin(time*9+n))*.22,SPRITES['fan'+(n%NF)+((fr2+n)&1)],.95)}}}
   for(const p of PEELS)add(p.x,p.y,0,SPRITES.peel,1.0);
   for(const p of SHOTS)add(p.x,p.y,.2,SPRITES.pinhao,.7);
-  for(const p of SPL){const ex=p.x-cam.x,ey=p.y-cam.y;if(ex*ex+ey*ey<42)continue;p.wv?add(p.x,p.y,p.z,SPRITES['wave'+((p.t*5|0)&1)],p.wv*(1.5-p.t*.5)):add(p.x,p.y,p.z,SPRITES['drop'+((p.t*7|0)&1)],.8)}
+  for(const p of SPL){const ex=p.x-cam.x,ey=p.y-cam.y;const e2=ex*ex+ey*ey;if(e2<42||e2>38*38)continue;p.wv?add(p.x,p.y,p.z,SPRITES['wave'+((p.t*5|0)&1)],p.wv*(1.5-p.t*.5)):add(p.x,p.y,p.z,SPRITES['drop'+((p.t*7|0)&1)],.55)}
   for(const w of WALK){const i=idxOf(w.s),W=w.sd>0?WRA[i]:WLA[i];const q=ptAt(w.s,w.sd*(W-.5+w.o));add(q[0],q[1],0,SPRITES['stu'+w.k+(((time*6+w.ph)|0)&1)],.95)}
   for(const k of KARTS){const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
     let fi=((Math.round(rel/(2*Math.PI)*KF)%KF)+KF)%KF;add(k.x,k.y,k.hz,KSPR[k.ci][fi],3.2,k,elv(k.s));
@@ -1100,7 +1102,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.12.0';
+const VERSION='0.12.1';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');

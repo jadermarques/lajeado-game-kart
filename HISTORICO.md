@@ -29,3 +29,4 @@
 | 0.10.0 | Tela cheia (botão ⛶ e tecla F), modos de tela PC, TV e CELULAR, controle de PlayStation 4 com tela de configuração. |
 | 0.11.0 | Imagem larga: em TV, celular deitado ou tela cheia a imagem acompanha a proporção da tela (até 16:9), sem faixas pretas; publicado no GitHub Pages. |
 | 0.12.0 | Qualidade ALTA (tecla Q): dobro de resolução interna e chão mais nítido, com mapa e física iguais. Padrão ALTA no PC e NORMAL na TV e no celular. |
+| 0.12.1 | Sem sujeira na pista: o chão tapa prédios, árvores e pessoas atrás das lombas (circuito da Univates) e os jatos d'água só aparecem perto do kart. |
