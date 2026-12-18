@@ -26,3 +26,5 @@
 | 0.9.7 | Prédio inteiro segue a fachada; letreiro da Pão Quente sem degraus; regras novas para as pessoas. |
 | 0.9.8 | Lado esquerdo da Júlio de Castilhos moderno pelo Street View; pessoas redesenhadas com sombra e rosto. |
 | 0.9.9 | 32 tipos de pessoas, vestidos variados com maioria rosa. |
+| 0.10.0 | Tela cheia (botão ⛶ e tecla F), modos de tela PC, TV e CELULAR, controle de PlayStation 4 com tela de configuração. |
+| 0.11.0 | Imagem larga: em TV, celular deitado ou tela cheia a imagem acompanha a proporção da tela (até 16:9), sem faixas pretas; publicado no GitHub Pages. |
