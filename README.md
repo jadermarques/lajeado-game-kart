@@ -23,7 +23,7 @@ e abra http://localhost:8000.
 
 Versão online (GitHub Pages): https://jadermarques.github.io/lajeado-game-kart/
 
-Na tela inicial, ↑ ↓ escolhe o modo de tela (PC, TV ou CELULAR), F liga a tela cheia, O abre a corrida online, T mostra os recordes, Q troca a qualidade (ALTA = dobro de resolução; padrão no PC) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
+Na tela inicial, ↑ ↓ escolhe o modo de tela (PC, TV ou CELULAR), F liga a tela cheia, O abre a corrida online, T mostra os recordes, Q troca a qualidade (LEVE = metade da resolução, padrão na TV e no celular; NORMAL; ALTA = dobro, padrão no PC; AUTO = o jogo baixa sozinho se pesar). O modo de tela é escolhido sozinho (TV pelo navegador, celular pela tela de toque) até alguém trocar com ↑ ↓. Para medir o desempenho num aparelho, abra o endereço com `?perf` e veja `lbkPerf` no console (tempo de desenho) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
 
 ## Pastas
 

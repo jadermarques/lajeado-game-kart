@@ -33,6 +33,7 @@ canvas{display:block;width:100%;aspect-ratio:var(--ar,1.142857);image-rendering:
 #stage:fullscreen .pad{position:absolute;left:0;right:0;bottom:10px;width:100%;padding:0 14px;margin:0;opacity:.6}
 #stage:-webkit-full-screen{background:#000;justify-content:center}#stage:-webkit-full-screen .tv{width:min(100vw,calc(100vh*var(--ar,1.1429)));max-width:none;padding:0;border-radius:0;box-shadow:none}
 body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=TV] .help{display:none}body[data-mode=TV] .tv{width:min(100%,calc((100vh - 70px)*var(--ar,1.1429)));max-width:none}
+@media (orientation:landscape){body[data-mode=CELULAR]{padding:6px}body[data-mode=CELULAR] h1,body[data-mode=CELULAR] .help{display:none}body[data-mode=CELULAR] .tv{width:min(100%,calc((100vh - 16px)*var(--ar,1.1429)));max-width:none;padding:4px}body[data-mode=CELULAR] #stage{position:relative}body[data-mode=CELULAR] .pad{position:absolute;left:0;right:0;bottom:8px;width:100%;padding:0 10px;margin:0;opacity:.6}}
 .bar{gap:10px;flex-wrap:wrap}#ful,#ctl{font:11px "Press Start 2P",monospace;color:#fff;background:#4b4796;border:0;border-radius:8px;padding:10px 16px;box-shadow:0 4px 0 #24215a;cursor:pointer}
 #rst{font:11px "Press Start 2P",monospace;color:#fff;background:#c33a32;border:0;border-radius:8px;padding:10px 16px;box-shadow:0 4px 0 #6d1712;cursor:pointer}
 #rst:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1712}

@@ -2,7 +2,8 @@
 // Mundo em metros (x leste, y sul). Dados: ruas e prédios (OpenStreetMap / Overture Maps) em data.json.
 'use strict';
 {
-let RS=1,WL=512,VW=512,CX=256,OX=0;let VH=448,H0=156,F=360;const CAMD=8.0;let CAMH=3.0,camL=0;let RES=3;
+const QRS=[1,2,.5],QNAME=['NORMAL','ALTA','LEVE'];// qualidade: 0 NORMAL, 1 ALTA, 2 LEVE (meia resolução)
+let RS=1,CS=1,WL=512,VW=512,CX=256,OX=0;let VH=448,H0=156,F=360;const CAMD=8.0;let CAMH=3.0,camL=0;let RES=3;
 let SLP=null,ELV=null,camE=0,Y0=H0,camP=0,lastR=0;
 // altura do chão (m) num ponto s do circuito, para a lomba
 let DKL=null,DKR=null,HV=null;
@@ -17,9 +18,10 @@ const cv=document.getElementById('scr'),ctx=cv.getContext('2d');
 const buf=document.createElement('canvas');buf.width=VW;buf.height=VH;let bctx=buf.getContext('2d');
 let IMG=bctx.createImageData(VW,VH),PX=new Uint32Array(IMG.data.buffer),ZB=new Float32Array(VW*VH);
 // imagem larga: em TV, celular deitado ou tela cheia a largura interna acompanha a proporção da tela (512 a 800 px, sempre 448 de altura)
-// RS = escala da qualidade (1 NORMAL, 2 ALTA): só o número de pixels muda, a cena e a física são as mesmas
+// RS = escala da qualidade (0,5 LEVE, 1 NORMAL, 2 ALTA): só o número de pixels muda, a cena e a física são as mesmas
+// CS = escala do canvas da tela (nunca abaixo de 1): na LEVE a cena é ampliada, mas placar e menus continuam nítidos
 function setW(w,force){if(w===WL&&!force)return;WL=w;VW=w*RS;CX=VW/2;OX=(w-512)/2;buf.width=VW;buf.height=VH;bctx=buf.getContext('2d');IMG=bctx.createImageData(VW,VH);PX=new Uint32Array(IMG.data.buffer);ZB=new Float32Array(VW*VH);
-  cv.width=VW;cv.height=VH;document.documentElement.style.setProperty('--ar',String(VW/VH));if(SKY)buildSky()}
+  cv.width=WL*CS;cv.height=448*CS;document.documentElement.style.setProperty('--ar',String(VW/VH));if(SKY)buildSky()}
 const rgb=(r,g,b)=>((255<<24)|(b<<16)|(g<<8)|r)>>>0;
 const hex=h=>rgb(parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16));
 const shade=(c,k)=>rgb(Math.min(255,(c&255)*k)|0,Math.min(255,(c>>8&255)*k)|0,Math.min(255,(c>>16&255)*k)|0);
@@ -631,19 +633,19 @@ function buildKarts(){KSPR=CHARS.map(ch=>{const B=kartModel(ch);const fr=[];for(
 
 // ---------------------------------------------------------------- céu e morros
 let SKY,SKYW;
-function buildSky(){SKYW=Math.round(VW*2*Math.PI/(2*Math.atan(VW/2/F)));const c=cnv(SKYW,H0),g=c.getContext('2d');
+function buildSky(){SKYW=Math.round(VW*2*Math.PI/(2*Math.atan(VW/2/F)));const c=cnv(SKYW,H0),g=c.getContext('2d');g.setTransform(RS,0,0,RS,0,0);const SKYW1=SKYW/RS,H01=H0/RS;{const SKYW=SKYW1,H0=H01;
   const gr=g.createLinearGradient(0,0,0,H0);gr.addColorStop(0,'#2f7de0');gr.addColorStop(.7,'#8cc8f5');gr.addColorStop(1,'#cfe9f7');g.fillStyle=gr;g.fillRect(0,0,SKYW,H0);
   g.fillStyle='#fff';for(let i=0;i<16;i++){const x=rnd()*SKYW,y=12+rnd()*60,w=40+rnd()*80;for(let k=0;k<5;k++){g.fillStyle=k%2?'#fff':'#eef6fd';g.fillRect(x+k*w/6,y-(k%2?6:0),w/2,10)}g.fillStyle='#d6e6f3';g.fillRect(x+w/6,y+8,w*.8,3)}
   const ridge=(base,amp,col,fr,ph)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,H0);for(let x=0;x<=SKYW;x+=2){const t=x/SKYW*2*Math.PI;g.lineTo(x,base-amp*(.5+.5*Math.sin(t*fr+ph))*(.6+.4*Math.sin(t*fr*2.3+ph*2)))}g.lineTo(SKYW,H0);g.fill()};
   ridge(H0-12,44,'#7d9bb8',3,1);ridge(H0-6,32,'#4f7f5a',5,2);ridge(H0,18,'#3c6a42',9,.5);
   // silhueta de prédios do centro ao longe
-  g.fillStyle='#6f8aa3';for(let i=0;i<70;i++){const x=rnd()*SKYW,w=8+rnd()*16,h=12+rnd()*44;g.fillRect(x|0,H0-h|0,w|0,h|0)}
+  g.fillStyle='#6f8aa3';for(let i=0;i<70;i++){const x=rnd()*SKYW,w=8+rnd()*16,h=12+rnd()*44;g.fillRect(x|0,H0-h|0,w|0,h|0)}}
   SKY=new Uint32Array(g.getImageData(0,0,SKYW,H0).data.buffer)}
 
 // ---------------------------------------------------------------- renderização
 let cam={x:0,y:0,a:0};let FOG=hex('#cfe9f7'),FGA=110,FGB=420;let RD,RW;function buildRD(){RD=new Float32Array(VH);RW=new Uint8Array(VH);for(let y=H0+1;y<VH;y++){const d=3*F/(y-H0);RD[y]=d;RW[y]=clamp((d-110)/420,0,.9)*255|0}}buildRD();
 // troca a qualidade sem recarregar: refaz buffers, céu e chão com a nova escala
-function setQ(q){const rs=q?2:1;if(rs===RS)return;RS=rs;VH=448*RS;H0=156*RS;F=360*RS;Y0=H0;buildRD();setW(WL,true);if(LOADED>=0&&D)buildTexture()}
+function setQ(q){const rs=QRS[q]||1;if(rs===RS)return;RS=rs;CS=Math.max(1,rs);if(PERF)PERF.rs=rs;VH=448*RS;H0=156*RS;F=360*RS;rT=0;Y0=H0;buildRD();setW(WL,true);if(LOADED>=0&&D)buildTexture()}
 // fim de tarde até o anoitecer (circuito 2): a hora anda com o progresso da corrida
 let DUSK=-1,NW=0,SKYY=0;const LITW=(0xfe<<24|0x6ad8ff)>>>0,LITW2=(0xfe<<24|0x9ae8ff)>>>0;
 const DK=[[0,1.05,.93,.80],[.45,.95,.70,.62],[.72,.58,.52,.68],[1,.34,.37,.56]];
@@ -672,26 +674,38 @@ function winterPost(gw){const k=rainK,dm=256-(k*56|0),g8=gw*8|0;rainF++;
         if(k>0){r=r*dm>>8;g=g*dm>>8;b=b*(dm+10)>>8;
           if(ZB[i]===1e9&&Math.abs(r-g)<14&&Math.abs(g-b)<22&&lum<150){const h=((Math.imul(x>>1,73856093)^Math.imul(y>>1,19349663))>>>0)&31;const a=h<4?80:26;r+=(a*k*(150-r))>>8;g+=(a*k*(165-g))>>8;b+=(a*k*(185-b))>>8}}}
       PX[i]=(255<<24|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r))>>>0}}
-  if(k>0){const n=170*k|0;let sd=(rainF*7919)|0;const col=(255<<24|0xe6d8c8)>>>0;for(let j=0;j<n;j++){sd=(Math.imul(sd,1103515245)+12345)|0;const x0=(sd>>>8)%VW,y0=(sd>>>17)%VH,len=7+((sd>>>4)&7);
+  if(k>0){const n=170*k*Math.min(1,RS)|0;let sd=(rainF*7919)|0;const col=(255<<24|0xe6d8c8)>>>0;for(let j=0;j<n;j++){sd=(Math.imul(sd,1103515245)+12345)|0;const x0=(sd>>>8)%VW,y0=(sd>>>17)%VH,len=(7+((sd>>>4)&7))*RS|0;
       for(let t=0;t<len;t++){const x=x0-(t>>1),y=y0+t;if(x<0||y>=VH)break;const i=y*VW+x,c=PX[i];PX[i]=(255<<24|(((c>>16&255)+230)>>1)<<16|(((c>>8&255)+220)>>1)<<8|(((c&255)+205)>>1))>>>0}}}}
 // sol forte (circuito 4): cores quentes, céu fundo e o brilho do sol
-function sunPost(a){const off=adiff(-.75,cam.a),sx=Math.abs(off)<1.1?CX+Math.tan(off)*F:-999,sy=Y0-120,A=a*256|0;
-  for(let y=0;y<VH;y++){const o=y*VW,sky=y<SKYY;for(let x=0;x<VW;x++){const i=o+x,c=PX[i];let r=c&255,g=c>>8&255,b=c>>16&255;
-      if(sky&&ZB[i]===1e9){r=r-((r*A*.25)>>8);g=g-((g*A*.12)>>8);const dd=Math.hypot(x-sx,y-sy);if(dd<16){r=255;g=250;b=225}else if(dd<120){const kk=(1-dd/120)*(1-dd/120)*a;r+=(255-r)*kk;g+=(244-g)*kk;b+=(200-b)*kk*.6}}
-      else{r=r+((r*A*.16+A*10)>>8);g=g+((g*A*.08+A*5)>>8);b=b-((b*A*.06)>>8)}
-      PX[i]=(255<<24|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r))>>>0}}}
+// tabelas de cor por canal (calculadas uma vez por quadro) em vez de contas por pixel; brilho do sol só no quadrado em volta dele
+const LR=new Uint8Array(256),LG=new Uint8Array(256),LB=new Uint8Array(256),SR=new Uint8Array(256),SG=new Uint8Array(256);
+function sunPost(a){const off=adiff(-.75,cam.a),sx=Math.abs(off)<1.1?CX+Math.tan(off)*F:-999,sy=Y0-120*RS,A=a*256|0,R1=16*RS,R2=120*RS;
+  for(let v=0;v<256;v++){const r=v+((v*A*.16+A*10)>>8),g=v+((v*A*.08+A*5)>>8),b=v-((v*A*.06)>>8);LR[v]=r>255?255:r;LG[v]=g>255?255:g;LB[v]=b;SR[v]=v-((v*A*.25)>>8);SG[v]=v-((v*A*.12)>>8)}
+  for(let y=0;y<VH;y++){const o=y*VW;
+    if(y>=SKYY){for(let i=o,e=o+VW;i<e;i++){const c=PX[i];PX[i]=(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}continue}
+    const by=Math.abs(y-sy)<R2,xa=by?Math.max(0,Math.floor(sx-R2)):VW,xb=by?Math.min(VW,Math.ceil(sx+R2)):VW;
+    for(let x=0;x<VW;x++){const i=o+x,c=PX[i];
+      if(ZB[i]===1e9){let r=SR[c&255],g=SG[c>>8&255],b=c>>16&255;
+        if(x>=xa&&x<xb){const dd=Math.hypot(x-sx,y-sy);if(dd<R1){r=255;g=250;b=225}else if(dd<R2){const kk=(1-dd/R2)*(1-dd/R2)*a;r+=(255-r)*kk;g+=(244-g)*kk;b+=(200-b)*kk*.6}}
+        PX[i]=(255<<24|(b>255?255:b)<<16|(g>255?255:g)<<8|(r>255?255:r))>>>0}
+      else PX[i]=(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}}}
 function duskPost(){const t=DUSK,m=kf(DK,t),mr=m[1]*256|0,mg=m[2]*256|0,mb=m[3]*256|0,sk=kf(SKT,t),top=sk[1],hor=sk[2];
   const off=Math.floor(((cam.a/(2*Math.PI))*SKYW)%SKYW+SKYW)%SKYW,sa=Math.min(.9,.5+t*.45),ia=1-sa;
-  const sunA=2.705,da=adiff(sunA,cam.a),sunX=Math.abs(da)<1.2?CX+Math.tan(da)*F:-999,sunY=Y0-(1-t/.42)*70,sunOn=t<.5;
-  for(let y=0;y<VH;y++){const o=y*VW,sky=y<SKYY,gk=clamp(y/Math.max(1,Y0),0,1);const gr=top[0]+(hor[0]-top[0])*gk|0,gg=top[1]+(hor[1]-top[1])*gk|0,gb=top[2]+(hor[2]-top[2])*gk|0;
+  const sunA=2.705,da=adiff(sunA,cam.a),sunX=Math.abs(da)<1.2?CX+Math.tan(da)*F:-999,sunY=Y0-(1-t/.42)*70*RS,sunOn=t<.5,R1=13*RS,R2=70*RS;
+  for(let v=0;v<256;v++){LR[v]=Math.min(255,v*mr>>8);LG[v]=Math.min(255,v*mg>>8);LB[v]=Math.min(255,v*mb>>8)}
+  for(let y=0;y<VH;y++){const o=y*VW,sky=y<SKYY,gk=clamp(y/Math.max(1,Y0),0,1);
+    if(!sky){for(let i=o,e=o+VW;i<e;i++){const c=PX[i];PX[i]=(c>>>24)===0xfe?(c|0xff000000)>>>0:(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}continue}
+    const by=sunOn&&Math.abs(y-sunY)<R2,xa=by?Math.max(0,Math.floor(sunX-R2)):VW,xb=by?Math.min(VW,Math.ceil(sunX+R2)):VW;const gr=top[0]+(hor[0]-top[0])*gk|0,gg=top[1]+(hor[1]-top[1])*gk|0,gb=top[2]+(hor[2]-top[2])*gk|0;
     for(let x=0;x<VW;x++){const i=o+x,c=PX[i];
       if(sky&&ZB[i]===1e9){let r=(c&255)*mr>>8,g=(c>>8&255)*mg>>8,b=(c>>16&255)*mb>>8;r=r*ia+gr*sa;g=g*ia+gg*sa;b=b*ia+gb*sa;
-        if(sunOn){const dd=Math.hypot(x-sunX,y-sunY);if(dd<13){r=255;g=222;b=150}else if(dd<70){const k=(1-dd/70)*(1-t*1.6);r+=(255-r)*k*.7;g+=(170-g)*k*.5}}
-        if(t>.6){const hx=((off+x)*73856093^y*19349663)>>>0;if(hx%997<2&&y<Y0-20){const k=(t-.6)/.4;r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}}
+        if(x>=xa&&x<xb){const dd=Math.hypot(x-sunX,y-sunY);if(dd<R1){r=255;g=222;b=150}else if(dd<R2){const k=(1-dd/R2)*(1-t*1.6);r+=(255-r)*k*.7;g+=(170-g)*k*.5}}
+        if(t>.6){const hx=((off+x)*73856093^y*19349663)>>>0;if(hx%997<2&&y<Y0-20*RS){const k=(t-.6)/.4;r+=(255-r)*k;g+=(255-g)*k;b+=(255-b)*k}}
         PX[i]=(255<<24|(Math.min(255,b)|0)<<16|(Math.min(255,g)|0)<<8|(Math.min(255,r)|0))>>>0;continue}
       if((c>>>24)===0xfe){PX[i]=(c|0xff000000)>>>0;continue}
-      PX[i]=(255<<24|Math.min(255,(c>>16&255)*mb>>8)<<16|Math.min(255,(c>>8&255)*mg>>8)<<8|Math.min(255,(c&255)*mr>>8))>>>0}}}
-function render(){
+      PX[i]=(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}}}
+// ?perf no endereço: guarda o tempo de desenho (para medir em aparelhos)
+const PERF=/[?&]perf/.test(location.search)?{n:0,ms:0,auto:/perf=auto/.test(location.search)}:null;if(PERF)window.lbkPerf=PERF;
+function render(){const tp=PERF?performance.now():0;
   const ca=Math.cos(cam.a),sa=Math.sin(cam.a);
   DUSK=CIR&&CIR.dusk?((state==='race'||state==='done'||state==='result')&&PL?clamp(PL.prog/L,0,1):(state==='count'?0:.15)):-1;NW=DUSK<0?0:clamp((DUSK-.42)/.4,0,1);
   // relevo: altura da câmera e do chão à frente (lomba da Bento, descida da Benjamin)
@@ -718,7 +732,7 @@ function render(){
   let ymin=gpass(twoP?1:0);
   // céu
   const off=Math.floor(((cam.a/(2*Math.PI))*SKYW)%SKYW+SKYW)%SKYW,sh=Y0-H0;
-  SKYY=ymin;for(let y=0;y<ymin;y++){const row=clamp(Math.round(y-sh),0,H0-1)*SKYW,o=y*VW;for(let x=0;x<VW;x++){PX[o+x]=SKY[row+(off+x)%SKYW];ZB[o+x]=1e9}}
+  SKYY=ymin;for(let y=0;y<ymin;y++){const row=clamp(Math.round(y-sh),0,H0-1)*SKYW,o=y*VW;let x=0;while(x<VW){const sx=(off+x)%SKYW,n=Math.min(VW-x,SKYW-sx);PX.set(SKY.subarray(row+sx,row+sx+n),o+x);x+=n}ZB.fill(1e9,o,o+VW)}
   if(twoP)gpass(2);
   // fachadas
   // prédios altos ao longe (o Lyall / São Cristóvão no horizonte) e depois os da pista
@@ -751,7 +765,7 @@ function render(){
     blit(s,it.X-w/2,yb-h*(s===undefined?1:(it.e?.72:1)),w,h,it.zz)}
   if(DUSK>=0)duskPost();
   WIN=!!(CIR&&CIR.winter);if(WIN||(CIR&&CIR.wx)){const tk=PL&&state!=='title'?wetAt(PL.s):0;rainK+=(tk-rainK)*.08;if(rainK<.01)rainK=0;if(WIN)winterPost(1);else if(rainK>0)winterPost(rainK);if(!WIN&&rainK<.6)sunPost(1-rainK/.6)}
-  bctx.putImageData(IMG,0,0)}
+  bctx.putImageData(IMG,0,0);if(PERF){PERF.n++;PERF.ms+=performance.now()-tp}}
 function drawQuad(f,X1,X2,i1,i2,uz1,uz2){
   if(X1>X2){[X1,X2]=[X2,X1];[i1,i2]=[i2,i1];[uz1,uz2]=[uz2,uz1]}
   const xa=Math.max(0,Math.ceil(X1)),xb=Math.min(VW-1,Math.floor(X2));const span=X2-X1||1;
@@ -897,9 +911,13 @@ document.querySelectorAll('#pad button').forEach(b=>{const k=b.dataset.k;b.addEv
 cv.addEventListener('pointerdown',e=>{audioInit();const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*WL-OX,y=(e.clientY-r.top)/r.height*448;click(x,y)});
 // configuração guardada no navegador: modo de tela (0 PC, 1 TV, 2 celular) e botões do controle
 const MODES=['PC','TV','CELULAR'],GACT=[['ACELERAR','acc'],['FREAR','brk'],['PULO / DERRAPAGEM','hop'],['USAR ITEM','item'],['PAUSA','pause']],GNAME=['X','BOLINHA','QUADRADO','TRIÂNGULO','L1','R1','L2','R2','SHARE','OPTIONS','L3','R3','CIMA','BAIXO','ESQUERDA','DIREITA','PS','TOUCHPAD'];
-let CFG={mode:0,q:-1,pad:{acc:0,brk:2,hop:5,item:1,pause:9}};try{const c=JSON.parse(localStorage.getItem('lbk-cfg')||'null');if(c){CFG.mode=c.mode|0;CFG.q=c.q??-1;Object.assign(CFG.pad,c.pad||{})}}catch(e){}
+let CFG={mode:0,q:-1,pad:{acc:0,brk:2,hop:5,item:1,pause:9}};try{const c=JSON.parse(localStorage.getItem('lbk-cfg')||'null');if(c){CFG.mode=c.mode|0;CFG.mset=!!c.mset;if(Array.isArray(c.aq))CFG.aq=c.aq;CFG.q=c.q??-1;Object.assign(CFG.pad,c.pad||{})}}catch(e){}
+// modo de tela: enquanto a pessoa não escolher com ↑ ↓, o jogo descobre sozinho (TV pelo navegador, celular pela tela de toque)
+function detMode(){try{const ua=navigator.userAgent||'';if(/Android ?TV|GoogleTV|Google TV|SmartTV|SMART-TV|Smart TV|HbbTV|Tizen|Web0S|webOS|NetCast|BRAVIA|AFT[A-Z]|CrKey|AndroidTV|; ?TV[;)]/i.test(ua))return 1;
+  if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches)return 2}catch(e){}return 0}
+if(!CFG.mset)CFG.mode=detMode();
 function saveCfg(){try{localStorage.setItem('lbk-cfg',JSON.stringify(CFG))}catch(e){}document.body.dataset.mode=MODES[CFG.mode];}
-let MODE=CFG.mode,LITE=false,rT=0,frameN=0,padName='',padSel=0,padWait=false,padBack='title',gpPrev={},gpBtn=[];
+let MODE=CFG.mode,LITE=false,rT=0,frameN=0,AUTOQ=CFG.aq&&CFG.aq[0]===CFG.mode?CFG.aq[1]|0:-1,slowT=0,padName='',padSel=0,padWait=false,padBack='title',gpPrev={},gpBtn=[];
 // controle (PlayStation, Xbox ou genérico): lê os botões a cada quadro e traduz para as teclas do jogo
 function gpPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator.getGamepads():[])if(g&&g.connected){gp=g;break}}catch(e){}
   const G={};if(gp){if(!padName){padName=gp.id.replace(/\s*\(.*$/,'').slice(0,26)||'CONTROLE';audioInit()}
@@ -924,8 +942,8 @@ function padStep(){if(padWait){if(hit('Escape'))padWait=false;padScreen();return
   if(hit('Escape')||hit('KeyC')){state=padBack;for(const k in pressed)pressed[k]=0}padScreen()}
 function openPad(){if(state==='load'||state==='loading'||state==='pad')return;if(state==='race'||state==='count')paused=true;padBack=state;state='pad';padWait=false}
 window.lbkPad=()=>{audioInit();if(state==='pad'){state=padBack}else openPad()};
-// qualidade: ALTA por padrão no PC, NORMAL na TV e no celular (Q troca e fica guardado)
-function qual(){return CFG.q>=0?CFG.q:(MODE===0?1:0)}
+// qualidade: ALTA por padrão no PC, LEVE na TV e no celular (Q troca e fica guardado); no automático o jogo baixa sozinho se pesar
+function qual(){return CFG.q>=0?CFG.q:AUTOQ>=0?AUTOQ:(MODE===0?1:2)}
 function fitW(){try{const fs=!!(document.fullscreenElement||document.webkitFullscreenElement);let w=512;
   if(fs||MODE===1||(MODE===2&&innerWidth>innerHeight)){const ar=fs?screen.width/screen.height:innerWidth/Math.max(1,innerHeight-(MODE===1?70:0));w=Math.max(512,Math.min(800,Math.round(448*ar/4)*4))}setW(w)}catch(e){}}
 window.addEventListener('resize',()=>fitW());document.addEventListener('fullscreenchange',()=>setTimeout(fitW,60));document.addEventListener('webkitfullscreenchange',()=>setTimeout(fitW,60));
@@ -1029,7 +1047,7 @@ function update(dt){
   for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog;k.rub=CIR.draft?1+clamp(diff/260,-.07,.15):1+clamp(diff/500,-.1,.12)}
   for(const k of KARTS){let inp;if(k.net){netKart(k,dt);continue}
     if(k.fin){inp=aiInput(k,dt);inp.acc=k.v<14;inp.brk=k.v>16}
-    else if(k.ai)inp=aiInput(k,dt);
+    else if(k.ai||(PERF&&PERF.auto))inp=aiInput(k,dt);
     else{inp={acc:!!keys.ArrowUp||!!keys.KeyW,brk:!!keys.ArrowDown||!!keys.KeyS,st:(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),hop:!!(keys.Space||keys.ShiftLeft||keys.KeyC),hopP:hit('Space')||hit('ShiftLeft')||hit('KeyC')};
       if(hit('KeyX')||hit('KeyE')||hit('ControlLeft'))useItem(k)}
     physics(k,inp,dt);
@@ -1135,7 +1153,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.14.0';
+const VERSION='0.15.0';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
@@ -1143,7 +1161,7 @@ function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   txt('ESCOLHA O CIRCUITO  '+(pick+1)+'/'+CIRCS.length,256,176,8,'#ffd23f','center');txt('◀ '+C.n+' ▶',256,196,13,'#fff','center');txt(C.sub,256,222,7,'#cfe0ff','center');txt(C.km,256,242,8,'#9fe8a8','center');
   if(Math.floor(time*2)&1)txt('APERTE ENTER',256,296,16,'#fff','center');
   txt('↑ ↓ MODO DE TELA:',150,334,7,'#cfe0ff','center');MODES.forEach((m,i)=>txt(m,268+i*72,334,8,i===CFG.mode?'#ffd23f':'#7a78b8','center'));
-  txt('O ONLINE · T RECORDES · F TELA CHEIA · C CONTROLES · Q QUALIDADE '+(qual()?'ALTA':'NORMAL')+(padName?' · CONTROLE LIGADO':''),256,356,6,padName?'#9fe8a8':'#b9b3ff','center');
+  txt('O ONLINE · T RECORDES · F TELA CHEIA · C CONTROLES · Q QUALIDADE '+QNAME[qual()]+(CFG.q<0?' (AUTO)':'')+(padName?' · CONTROLE LIGADO':''),256,356,6,padName?'#9fe8a8':'#b9b3ff','center');
   txt('← → troca o circuito · 8 pilotos',256,400,8,'#cfe0ff','center');txt('v'+VERSION,504+OX,434,6,'rgba(207,224,255,.55)','right',false)}
 function selectScreen(){ctx.fillStyle='#24206a';ctx.fillRect(-OX,0,WL,448);for(let y=0;y<448;y+=16){ctx.fillStyle=y%32?'#211d62':'#27237a';ctx.fillRect(-OX,y,WL,16)}
   txt('ESCOLHA O PILOTO',256,16,16,'#ffd23f','center');
@@ -1188,7 +1206,7 @@ function musicTick(){if(!AC||!music||state==='load')return;const sp=60/138/2;if(
 
 // ---------------------------------------------------------------- laço principal
 let last=0,accT=0,demoA=0;
-function frame(ts){ctx.setTransform(RS,0,0,RS,OX*RS,0);if(DEAD){sleepScreen();return}requestAnimationFrame(frame);gpPoll();const dt=Math.min(.1,(ts-last)/1000||0);last=ts;step(dt);for(const k in pressed)pressed[k]=0}
+function frame(ts){ctx.setTransform(CS,0,0,CS,OX*CS,0);if(DEAD){sleepScreen();return}requestAnimationFrame(frame);gpPoll();const dt=Math.min(.1,(ts-last)/1000||0);last=ts;step(dt);for(const k in pressed)pressed[k]=0}
 // ---------------------------------------------------------------- corrida online (WebRTC entre os navegadores, com PeerJS só para achar a sala)
 // Topologia em estrela: quem cria a sala (anfitrião) recebe o kart de cada amigo e repassa para os outros.
 // O código já aceita até 8 pessoas; por enquanto a sala fica limitada a NETMAX.
@@ -1327,9 +1345,9 @@ function step(dt){
   if(hit('KeyR')&&state!=='pad'){resetGame();return}
   if(hit('KeyF'))fullScr();if(state==='pad'){time+=dt;padStep();musicTick();return}if(state==='recs'){time+=dt;recsScreen();if(hit('KeyT')||hit('Escape')||ok())state='title';musicTick();return}
   if(hit('KeyT')&&state==='title'){state='recs';sfx('item');return}
-  if(hit('KeyQ')&&state!=='race'&&state!=='count'){CFG.q=qual()?0:1;saveCfg();setQ(qual());sfx('item')}if(hit('KeyC')){openPad();return}
+  if(hit('KeyQ')&&state!=='race'&&state!=='count'){CFG.q=CFG.q===1?-1:[1,2,0][qual()];delete CFG.aq;AUTOQ=-1;LITE=false;saveCfg();LITE=false;setQ(qual());sfx('item')}if(hit('KeyC')){openPad();return}
   if(state==='title'){time+=dt;demoA+=dt;const s=S0+demoA*14,i=Math.floor(((s%L)+L)%L/DS)%N;const p=ptAt(s,0);cam.a=Math.atan2(TNY[i],TNX[i]);cam.x=p[0];cam.y=p[1];
-    KARTS=[];render();titleScreen();if(hit('ArrowLeft')){pick=(pick+CIRCS.length-1)%CIRCS.length;sfx('item')}if(hit('ArrowRight')){pick=(pick+1)%CIRCS.length;sfx('item')}if(hit('ArrowUp')){MODE=CFG.mode=(CFG.mode+1)%3;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('ArrowDown')){MODE=CFG.mode=(CFG.mode+2)%3;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('KeyO')){netOpen();return}if(ok())goPick();musicTick();return}
+    KARTS=[];render();titleScreen();if(hit('ArrowLeft')){pick=(pick+CIRCS.length-1)%CIRCS.length;sfx('item')}if(hit('ArrowRight')){pick=(pick+1)%CIRCS.length;sfx('item')}if(hit('ArrowUp')){MODE=CFG.mode=(CFG.mode+1)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('ArrowDown')){MODE=CFG.mode=(CFG.mode+2)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('KeyO')){netOpen();return}if(ok())goPick();musicTick();return}
   if(state==='loading')return;
   if(state==='select'){time+=dt;selectScreen();netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
     if(NET&&sel!==s0){const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}
@@ -1342,7 +1360,10 @@ function step(dt){
   accT+=dt;while(accT>=DT){update(DT);accT-=DT}
   frameN++;if((MODE||RS>1)&&LITE&&(frameN&1)){musicTick();return}
   const t0=performance.now();render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
-  if(MODE||RS>1){if(!LITE&&rT>12.5)LITE=true;else if(LITE&&rT<5.5)LITE=false}musicTick()}
+  // pesado por mais de 1,5 s: no automático baixa um degrau (ALTA → NORMAL → LEVE); só pula quadros quando já está no mais leve ou a qualidade foi escolhida com Q
+  slowT=rT>13?slowT+dt:Math.max(0,slowT-dt);
+  if(slowT>1.5&&CFG.q<0&&RS>.5){AUTOQ=RS>1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();slowT=0;LITE=false;setQ(AUTOQ)}
+  else if((MODE||RS>1)&&(CFG.q>=0||RS<1)){if(!LITE&&rT>12.5)LITE=true;else if(LITE&&rT<5.5)LITE=false}musicTick()}
 // botão REINICIAR: na corrida recomeça a mesma corrida; nas telas de menu volta para a abertura
 function resetGame(){paused=false;netLeave();for(const k in keys)keys[k]=0;if(state==='load'||state==='loading')return;// volta ao começo do jogo: tela inicial com a escolha do circuito
   PEELS.length=0;SHOTS.length=0;msg='';msgT=0;raceT=0;state='title';demoA=0;menuI=0;sfx&&sfx('item')}
@@ -1373,7 +1394,7 @@ async function boot(saved){
   const ld=document.getElementById('load');
   try{await Promise.race([document.fonts.load('8px "Press Start 2P"'),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   ld.textContent='Montando as ruas e os prédios...';await new Promise(r=>setTimeout(r,20));
-  setQ(qual());SPRITES=makeArt();await loadCircuit(pick);buildSky();buildBanner();fitW();
+  document.body.dataset.mode=MODES[CFG.mode];setQ(qual());SPRITES=makeArt();await loadCircuit(pick);buildSky();buildBanner();fitW();
   ld.textContent='Pintando os karts...';await new Promise(r=>setTimeout(r,20));
   buildKarts();
   ld.remove();saveCfg();state='title';{const q=new URLSearchParams(location.search).get('sala');if(q&&/^\d{4}$/.test(q)){state='net';if(!netName){NP='name';NETIN='name';netBuf='';netAutoJ=q}else netJoin(q)}}snap();cv.focus();shutOthers();cv.addEventListener('pointerdown',wakeHere);requestAnimationFrame(frame)}

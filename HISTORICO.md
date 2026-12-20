@@ -32,3 +32,4 @@
 | 0.12.1 | Sem sujeira na pista: o chão tapa prédios, árvores e pessoas atrás das lombas (circuito da Univates) e os jatos d'água só aparecem perto do kart. |
 | 0.13.0 | Recordes por circuito e cilindrada guardados no navegador: REC no canto, taça ao lado do tempo ao bater recorde de volta ou de corrida, tela de recordes (tecla T) com as últimas corridas. |
 | 0.14.0 | Corrida online com um amigo (tecla O): nome do jogador, sala com código e link, largada juntos, itens e chuva iguais para os dois, resultado com os nomes. Sala preparada para 8, liberada para 2. |
+| 0.15.0 | Mais leve na TV e no celular: o jogo descobre sozinho se está numa TV ou num celular; qualidade nova LEVE (metade da resolução, placar nítido), padrão nesses aparelhos; no automático baixa a qualidade sozinho quando pesa (e lembra); sol e entardecer mais baratos; celular deitado mostra os botões por cima da imagem. Desenho 2,4 a 4 vezes mais rápido na TV. |
