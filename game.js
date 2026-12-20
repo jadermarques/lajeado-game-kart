@@ -324,6 +324,7 @@ function buildScene(){
   if(CIR.tl)for(const [ts,td] of CIR.tl){const q=ptAt(ts,td);SPR.push({x:q[0],y:q[1],z:0,img:'tl',tl:1,w:.85})}
   if(CIR.xcars)for(const [cs,cd,cn] of CIR.xcars){const q=ptAt(cs,cd);SPR.push({x:q[0],y:q[1],z:0,img:'jcar'+cn,w:4.2})}
   if(CIR.church2){const q=ptAt(CIR.church2[0],CIR.church2[1]);SPR.push({x:q[0],y:q[1],z:0,img:'church2',w:9})}
+  SPR.push({x:LEDP[0],y:LEDP[1],z:0,img:'led0',w:8.6,led:1});ledOrd=[...Array(SPRITES.ledN||LEDN).keys()].sort(()=>Math.random()-.5);
   if(CIR.ceatsign)SPR.push({x:CIR.ceatsign[0],y:CIR.ceatsign[1],z:CIR.ceatsign[2],img:'ceatsign',w:CIR.ceatsign[3]});
   if(CIR.banner)SPR.push({x:CIR.banner[0],y:CIR.banner[1],z:5.2,img:'b130',w:1.7});
   for(const p of CIR.PROPS){const q=p[4]==='xy'?[p[1],p[2]]:ptAt(p[1],p[2]);SPR.push({x:q[0],y:q[1],z:0,img:p[0],w:p[3]})}
@@ -542,7 +543,37 @@ function makeArt(){
     g.fillStyle=skin;if(up){g.fillRect(1.4,0,1.6,6);g.fillRect(9,4,1.6,5)}else{g.fillRect(.6,3,1.6,4);g.fillRect(9,4,1.6,5)}
     g.fillStyle='#f4f4f4';if(up){g.fillRect(-1,-1,4,3)}else{g.fillRect(-1.5,1.5,3,4)}
     g.fillStyle='#2f3640';g.fillRect(3,12,2.6,8);g.fillRect(6.4,12,2.6,8);S['fren'+fr]=thresh(toSpr(c))}
+  ledArt(S);
   return S}
+// painel de LED do Posto Faleiro (esquina da Pasqualini com a Júlio): comerciais inventados, 2 quadros cada
+const LEDP=[-271,-228],LEDN=6;
+function ledArt(S){const AD=[
+   [g=>{g.fillStyle='#c22e25';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('CUCA',30,13);g.fillText('DA VÓ',30,26)},
+    g=>{g.fillStyle='#c22e25';g.fillRect(0,0,60,32);g.fillStyle='#e8a23a';g.fillRect(12,14,36,12);g.fillStyle='#fff3c0';g.fillRect(12,12,36,4);g.fillStyle='#ffffff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('QUENTINHA!',30,9)}],
+   [g=>{g.fillStyle='#1f6a2e';g.fillRect(0,0,60,32);g.fillStyle='#8a5a32';g.beginPath();g.arc(16,18,8,0,Math.PI);g.lineTo(8,14);g.lineTo(24,14);g.fill();g.fillStyle='#7ed957';g.fillRect(9,13,14,3);g.fillStyle='#c0c0c0';g.fillRect(19,4,2,11);g.fillStyle='#ffffff';g.font='bold 7px sans-serif';g.textAlign='left';g.fillText('CHIMA',28,15);g.fillText('RRÃO',28,25)},
+    g=>{g.fillStyle='#1f6a2e';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('BOM DIA,',30,14);g.fillText('LAJEADO!',30,25)}],
+   [g=>{g.fillStyle='#1a1a5a';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('LAJEADO',30,12);g.fillStyle='#5fd2ff';g.fillText('BIT KART',30,24)},
+    g=>{g.fillStyle='#1a1a5a';g.fillRect(0,0,60,32);for(let i=0;i<6;i++){g.fillStyle=i%2?'#ffffff':'#111111';g.fillRect(i*10,0,10,4);g.fillStyle=i%2?'#111111':'#ffffff';g.fillRect(i*10,28,10,4)}g.fillStyle='#ffffff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('CAMPEONATO',30,15);g.fillStyle='#ffd23f';g.fillText('2027',30,25)}],
+   [g=>{g.fillStyle='#111111';g.fillRect(0,0,60,32);g.fillStyle='#ffffff';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('PNEUS',30,12);g.fillStyle='#ff9a1f';g.fillText('CAPI',30,24)},
+    g=>{g.fillStyle='#ff9a1f';g.fillRect(0,0,60,32);g.fillStyle='#111111';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('4 POR 3',30,20)}],
+   [g=>{g.fillStyle='#ff7ad9';g.fillRect(0,0,60,32);g.fillStyle='#e8c070';g.beginPath();g.moveTo(10,14);g.lineTo(20,14);g.lineTo(15,29);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(15,11,5,0,7);g.fill();g.fillStyle='#5a2a6a';g.font='bold 7px sans-serif';g.textAlign='left';g.fillText('SORVE',25,15);g.fillText('TERIA',25,25)},
+    g=>{g.fillStyle='#ff7ad9';g.fillRect(0,0,60,32);g.fillStyle='#5a2a6a';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('2 BOLAS',30,14);g.fillStyle='#ffffff';g.fillStyle='#5a2a6a';g.fillText('R$ 9,90',30,26)}],
+   [g=>{g.fillStyle='#0d2a4a';g.fillRect(0,0,60,32);g.fillStyle='#5fd2ff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('DIRIJA COM',30,14);g.fillText('CUIDADO',30,25)},
+    g=>{g.fillStyle='#0d2a4a';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('BOA',30,13);g.fillText('CORRIDA!',30,25)}]];
+  const lo=cnv(60,32),lg=lo.getContext('2d');S.ledC=[];
+  AD.forEach((fr,a)=>fr.forEach((draw,f)=>{lg.clearRect(0,0,60,32);lg.textBaseline='alphabetic';draw(lg);const d=lg.getImageData(0,0,60,32).data;
+    const c=cnv(128,192),g=c.getContext('2d');
+    // poste e moldura
+    g.fillStyle='#3a3f46';g.fillRect(58,70,12,122);g.fillStyle='#565c64';g.fillRect(58,70,3,122);g.fillStyle='#2a2e33';g.fillRect(50,186,28,6);
+    g.fillStyle='#16181c';g.fillRect(0,0,128,72);g.fillStyle='#2c3036';g.fillRect(0,0,128,2);
+    const s=toSpr(c);let R=0,G=0,B=0;
+    // LEDs: cada ponto 2x2 com uma linha mais escura (cara de painel)
+    for(let y=0;y<32;y++)for(let x=0;x<60;x++){const k=(y*60+x)*4;let r=d[k],gg=d[k+1],b=d[k+2];R+=r;G+=gg;B+=b;
+      for(let yy=0;yy<2;yy++)for(let xx=0;xx<2;xx++){const m=(yy&&xx)?.55:(yy||xx)?.8:1;s.px[(4+y*2+yy)*128+4+x*2+xx]=(0xfe<<24|((b*m)|0)<<16|((gg*m)|0)<<8|((r*m)|0))>>>0}}
+    for(let i=0;i<s.px.length;i++){const a=s.px[i]>>>24;if(a===0xfe)continue;s.px[i]=a<128?0:(s.px[i]|0xff000000)>>>0}
+    s.avg=[R/1920,G/1920,B/1920];S['led'+(a*2+f)]=s}));
+  S.ledN=AD.length}
+
 // ícones do HUD (canvas normais)
 function icon(kind){const c=cnv(16,16),g=c.getContext('2d');
   if(kind===1){g.fillStyle='#3b2416';g.fillRect(4,5,8,10);g.fillStyle='#6b4528';g.fillRect(5,6,6,8);g.fillStyle='#4c9a2a';g.fillRect(5,5,6,3);g.fillStyle='#c0c0c0';g.fillRect(9,0,2,7);g.fillRect(9,0,4,1)}
@@ -681,7 +712,8 @@ function duskPost(){const t=DUSK,m=kf(DK,t),mr=m[1]*256|0,mg=m[2]*256|0,mb=m[3]*
       PX[i]=(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}}}
 // ?perf no endereço: guarda o tempo de desenho (para medir em aparelhos)
 const PERF=/[?&]perf/.test(location.search)?{n:0,ms:0,auto:/perf=auto/.test(location.search)}:null;if(PERF){window.lbkPerf=PERF;window.lbkEval=c=>eval(c)}
-function render(){const tp=PERF?performance.now():0;
+let LEDR=null,ledOrd=[];
+function render(){const tp=PERF?performance.now():0;LEDR=null;
   const ca=Math.cos(cam.a),sa=Math.sin(cam.a);
   DUSK=CIR&&CIR.dusk?((state==='race'||state==='done'||state==='result')&&PL?clamp(PL.prog/L,0,1):(state==='count'?0:.15)):-1;NW=DUSK<0?0:clamp((DUSK-.42)/.4,0,1);
   // relevo: altura da câmera e do chão à frente (lomba da Bento, descida da Benjamin)
@@ -724,7 +756,7 @@ function render(){const tp=PERF?performance.now():0;
   // sprites
   const list=[];
   const add=(x,y,z,s,w,extra,el)=>{const dx=x-cam.x,dy=y-cam.y,zz=dx*ca+dy*sa;if(zz<.8||zz>far)return;const sd=-dx*sa+dy*ca;const X=CX+sd*F/zz;if(X<-240||X>VW+240)return;list.push({zz,X,z,s,w,e:extra,r:(el===undefined?elo(x,y):el)-camE})};
-  for(const s of SPR){let key=s.img;if(WIN&&key==='tree')key='treew';if(s.light)key='light'+lightState;else if(s.tl){const c=(time%14);key='tl'+(c<8?2:c<10?1:0)}else if(s.anim!==undefined)key+=((time*(state==='race'?5:2.5)+s.anim)|0)&1;if(s.el===undefined)s.el=elo(s.x,s.y);add(s.x,s.y,s.z,SPRITES[key],s.w,undefined,s.el)}
+  for(const s of SPR){let key=s.img;if(WIN&&key==='tree')key='treew';if(s.led){const n=ledOrd.length||1,ad=ledOrd[Math.floor(time/4.5)%n]||0;key='led'+(ad*2+(((time*1.4)|0)&1))}else if(s.light)key='light'+lightState;else if(s.tl){const c=(time%14);key='tl'+(c<8?2:c<10?1:0)}else if(s.anim!==undefined)key+=((time*(state==='race'?5:2.5)+s.anim)|0)&1;if(s.el===undefined)s.el=elo(s.x,s.y);add(s.x,s.y,s.z,SPRITES[key],s.w,undefined,s.el);if(s.led&&list.length&&list[list.length-1].s===SPRITES[key])list[list.length-1].led=1}
   for(const b of BOXES)if(b.t<=0){if(b.el===undefined)b.el=elo(b.x,b.y);add(b.x,b.y,.4+Math.sin(time*3+b.x)*.15,SPRITES['box'+((time*10|0)&7)],1.3,undefined,b.el)}
   if(CIR.party&&PL&&state!=='title'){const dS=((S0-PL.s)%L+L)%L;if((PL.fin&&PL.place<=3)||(PL.lap>=LAPS&&dS<160&&PL.place<=3)){const i0=idxOf(S0);for(const sd of[-1,1]){const q=ptAt(S0+1.5,sd*(HWA[i0]+.5));add(q[0],q[1],0,SPRITES['flag'+((time*7|0)&1)],2.1)}}
     if(PL.fin&&PL.place<=3){const fr2=(time*10|0)&1;for(let n=0;n<14;n++){const q=ptAt(PL.s-1.2-(n>>1)*.8-((n*7)%3)*.3,PL.d+((n&1)?1:-1)*(1.5+((n*37)%11)/5));add(q[0],q[1],Math.abs(Math.sin(time*9+n))*.22,SPRITES['fan'+(n%NF)+((fr2+n)&1)],.95)}}}
@@ -737,10 +769,22 @@ function render(){const tp=PERF?performance.now():0;
   list.sort((a,b)=>b.zz-a.zz);
   for(const it of list){const sc=F/it.zz,s=it.s;const w=it.w*sc,h=w*s.h/s.w;const yb=Y0+(CAMH-it.z-it.r)*sc;
     if(it.e){drawShadow(it.X,Y0+(CAMH-it.r)*sc,w*.42,it.zz);if(it.e.drift&&it.e.dc>.9)sparks(it.X,Y0+(CAMH-it.r)*sc,w,it.e)}
-    blit(s,it.X-w/2,yb-h*(s===undefined?1:(it.e?.72:1)),w,h,it.zz)}
+    blit(s,it.X-w/2,yb-h*(s===undefined?1:(it.e?.72:1)),w,h,it.zz);if(it.led)LEDR={x0:it.X-w/2,y0:yb-h,w,h,zz:it.zz,yb,s}}
   if(DUSK>=0)duskPost();
   WIN=!!(CIR&&CIR.winter);if(WIN||(CIR&&CIR.wx)){const tk=PL&&state!=='title'?wetAt(PL.s):0;rainK+=(tk-rainK)*.08;if(rainK<.01)rainK=0;if(WIN)winterPost(1);else if(rainK>0)winterPost(rainK);if(!WIN&&rainK<.6)sunPost(1-rainK/.6)}
+  if(LEDR)ledPost();
   bctx.putImageData(IMG,0,0);if(PERF){PERF.n++;PERF.ms+=performance.now()-tp}}
+function ledPost(){const R=LEDR,s=R.s,zz=R.zz;const xa=Math.max(0,Math.ceil(R.x0)),xb=Math.min(VW,Math.floor(R.x0+R.w)),ya=Math.max(0,Math.ceil(R.y0)),yb=Math.min(VH,Math.floor(R.y0+R.h*72/192));
+  const fx=s.w/R.w,fy=s.h/R.h;for(let y=ya;y<yb;y++){const sy=Math.min(s.h-1,((y-R.y0)*fy)|0)*s.w,o=y*VW;for(let x=xa;x<xb;x++){if(Math.abs(ZB[o+x]-zz)>.05)continue;const c=s.px[sy+Math.min(s.w-1,((x-R.x0)*fx)|0)];if((c>>>24)===0xfe)PX[o+x]=(c|0xff000000)>>>0}}
+  // escuro: anoitecer, inverno cinzento ou chuva; molhado reflete mais
+  const dk=Math.max(DUSK>=0?clamp((DUSK-.25)/.45,0,1):0,WIN?.55:0,rainK*.7);if(dk<.04)return;const wet=Math.max(WIN?1:0,rainK,DUSK>=0?.35:0);
+  const [ar,ag,ab]=s.avg,cxm=R.x0+R.w/2,cym=R.y0+R.h*36/192,rad=R.w*.95,sh=R.h*72/192;
+  const add=(o,k)=>{const c=PX[o];PX[o]=(255<<24|Math.min(255,(c>>16&255)+ab*k)<<16|Math.min(255,(c>>8&255)+ag*k)<<8|Math.min(255,(c&255)+ar*k))>>>0};
+  // halo em volta da tela
+  for(let y=Math.max(0,cym-rad|0);y<Math.min(VH,cym+rad);y++)for(let x=Math.max(0,cxm-rad*1.3|0);x<Math.min(VW,cxm+rad*1.3);x++){const o=y*VW+x;if(ZB[o]<zz-2)continue;const dx=(x-cxm)/(R.w*.5+rad*.6),dy=(y-cym)/(sh*.5+rad*.5),q=dx*dx+dy*dy;if(q<1)add(o,dk*.5*(1-q)*(1-q))}
+  // reflexo na pista: faixa que desce da base do poste em direção à câmera, com riscos de piso molhado
+  const len=Math.min(VH-R.yb,R.h*(1+wet*1.6));for(let y=Math.max(0,R.yb|0);y<Math.min(VH,R.yb+len);y++){const t=(y-R.yb)/len,cx2=cxm+(CX-cxm)*t*.45,hw=R.w*(.5+t*1.1),a=dk*(.35+wet*.5)*(1-t)*(1-t),o=y*VW;
+    for(let x=Math.max(0,cx2-hw|0);x<Math.min(VW,cx2+hw);x++){if(ZB[o+x]>=zz)continue;const u=Math.abs(x-cx2)/hw,st=.6+.4*Math.sin(x*.9+y*.15+time*2);add(o+x,a*(1-u*u)*st)}}}
 function drawQuad(f,X1,X2,i1,i2,uz1,uz2){
   if(X1>X2){[X1,X2]=[X2,X1];[i1,i2]=[i2,i1];[uz1,uz2]=[uz2,uz1]}
   const xa=Math.max(0,Math.ceil(X1)),xb=Math.min(VW-1,Math.floor(X2));const span=X2-X1||1;
