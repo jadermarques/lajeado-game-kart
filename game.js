@@ -1123,9 +1123,9 @@ function recsScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);cup(118
     r.runs.slice(0,3).forEach((u,k)=>txt(u.d+'  '+u.pil+'  '+u.p+'º  '+fmt(u.t)+(u.t===r.race?' ★':''),256,368+k*14,7,'#fff','center'))}
   txt('ESC OU T VOLTA',256,424,7,'#b9b3ff','center')}
 function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);
-  if(QL){msg=PL.dq?'SEM TEMPO':'QUALIFICAÇÃO ENCERRADA';msgT=3;sfx('final');return}
-  if(PL.dq){msg=PL.dq===2?'ABANDONO':'DESCLASSIFICADO';msgT=5;sfx('bump');return}
-  msg=PL.place===1?'VITÓRIA!':PL.place+'º LUGAR';msgT=5;sfx(PL.place<=3?'win':'final');
+  if(QL){msg=PL.dq?'SEM TEMPO':'QUALIFICAÇÃO ENCERRADA';msgT=3;musFin(!PL.dq);return}
+  if(PL.dq){msg=PL.dq===2?'ABANDONO':'DESCLASSIFICADO';msgT=5;sfx('bump');musFin(0);return}
+  msg=PL.place===1?'VITÓRIA!':PL.place+'º LUGAR';msgT=5;musFin(PL.place<=3);
   recFinish();bestLap=recOf(recK).lap??best;if(recNew){msg='NOVO RECORDE!';msgT=5}}
 // desclassifica (1 = parado 1min30) ou abandona (2): sai da pista e fica com 0 ponto
 const STOPMAX=90;
@@ -1260,7 +1260,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.20.0';
+const VERSION='0.21.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -1329,8 +1329,8 @@ function click(x,y){if(state==='title'){const i=tmHit(y);if(i>=0){if(TMENU[i].sc
   if(state==='camp'){if(y>366){const i=y>388?1:0;if(CHP==='end'||i===0){menuI=i;pressed.Enter=1}else{menuI=1;pressed.Enter=1}}return}}
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
-let sqG=null,cbG=null;let AC=null,eng=null,engG=null,music=true,mG=null,nextBeat=0,beatI=0;
-function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=.05;mG.connect(AC.destination);
+let sqG=null,cbG=null;let AC=null,eng=null,engG=null,music=true,mG=null;
+function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=MVOL;mG.connect(AC.destination);
   {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
     for(const [fq,q,v] of [[1750,9,1],[2350,12,.8],[3100,10,.45]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}sqG.connect(AC.destination);
     {const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=170;lp2.Q.value=4;const bp2=AC.createBiquadFilter();bp2.type='bandpass';bp2.frequency.value=420;bp2.Q.value=2;const g2=AC.createGain();g2.gain.value=.25;cbG=AC.createGain();cbG.gain.value=0;src.connect(lp2);lp2.connect(cbG);src.connect(bp2);bp2.connect(g2);g2.connect(cbG);cbG.connect(AC.destination)}
@@ -1344,12 +1344,104 @@ function sfx(k){if(!AC)return;const t=AC.currentTime;
   if(k==='spin')[0,1,2,3,4].forEach(i=>tone(700-i*100,.08,'square',.07,t+i*.07));if(k==='drop')tone(200,.1,'triangle',.1);if(k==='shoot')tone(500,.15,'sawtooth',.07);
   if(k==='final')[523,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.08,t+i*.12));if(k==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.2,'square',.08,t+i*.15))}
 function engine(){if(!AC||!engG)return;const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.11:0,AC.currentTime,.04);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
-// trilha: melodia original em lá menor/dó maior, 138 bpm
-const MEL=[69,0,72,74,76,0,74,72,69,0,67,69,72,0,0,0, 69,0,72,74,76,0,79,76,74,0,72,74,76,0,0,0, 77,0,76,74,72,0,74,76,79,0,76,74,72,0,69,0, 67,0,69,72,74,0,72,71,69,0,0,0,0,0,0,0];
-const BAS=[45,45,52,52,48,48,55,55,41,41,48,48,43,43,50,50];
-function musicTick(){if(!AC||!music||state==='load')return;const sp=60/138/2;if(nextBeat<AC.currentTime)nextBeat=AC.currentTime+.05;
-  while(nextBeat<AC.currentTime+.2){const n=MEL[beatI%MEL.length];if(n)tone(440*Math.pow(2,(n-69)/12),sp*.9,'square',.35,nextBeat,mG);
-    if(beatI%2===0){const b=BAS[(beatI>>2)%BAS.length];tone(440*Math.pow(2,(b-69)/12),sp*1.8,'triangle',.6,nextBeat,mG)}nextBeat+=sp;beatI++}}
+// trilhas: uma por circuito, composições originais no espírito das corridas de 16 bits do Super Nintendo
+// (baixo saltando em oitavas, melodia de pulso com vibrato e eco, pratos de virada a cada 8 compassos).
+// Cada trilha: bpm; k = nota MIDI da tônica da melodia; b = tônica do baixo; p = um acorde por compasso ("deslocamento+tipo");
+// L = melodia, compassos de 16 semicolcheias separados por '|': número = semitons acima de k, '.' = pausa, '-' = segura.
+// B = compasso onde começa a parte B (melodia dobrada uma oitava abaixo). Pressão (última volta ou 1/4 final): +14% e meio tom acima.
+const CHD={m:[0,3,7],M:[0,4,7],m7:[0,3,7,10],M7:[0,4,7,11],d7:[0,4,7,10]};
+const BSP={oct:[0,null,12,null,0,null,12,null,0,null,12,null,0,12,0,12],drive:[0,null,0,null,0,null,0,12,0,null,0,null,0,null,12,null],
+  slap:[0,null,12,null,null,0,12,null,0,null,null,12,10,null,7,null],walk:[0,null,null,null,7,null,null,null,12,null,null,null,7,null,null,null],
+  pump:[0,null,0,null,12,null,0,null,0,null,0,null,12,null,7,null]};
+const MTRS=[
+ {n:'CENTRO',bpm:152,k:69,b:33,lw:'p25',lv:.15,bs:'oct',bw:'p50',blp:900,bv:.3,stab:'x.....x.....x...',B:8,
+  dk:'x.....x.x.....x.',ds:'....x.......x...',dh:'x.x.x.x.x.x.x.x.',
+  p:'0m 3M 8M 10M 0m 3M 8M 7M 8M 10M 7m 0m 8M 10M 7M 7M',
+  L:'0 - . 0 3 - 5 - 7 - - - 5 - 3 -|0 - - - -2 - 0 - 3 - - - . . 3 5|7 - . 7 10 - 7 - 5 - - - 3 - 5 -|7 - - - . . 5 7 10 - 12 - 10 - 7 -|'+
+    '12 - . 12 10 - 7 - 5 - 7 - 10 - 7 -|3 - - - 5 - 7 - 3 - - - . . 0 2|3 - - 0 -2 - 0 - 3 - 2 - 0 - -2 -|-1 - - - - - . . -5 - -1 - 2 - 5 -|'+
+    '12 - - - 10 - 12 - 15 - - - 12 - 10 -|14 - - - - - 12 - 10 - - - 7 - 10 -|7 - - - 10 - 7 - 14 - - - 12 - 10 -|12 - - - - - - - . . 7 - 10 - 12 -|'+
+    '15 - - - 14 - 12 - 15 - 17 - 15 - 12 -|14 - - - 17 - - - 14 - 12 - 10 - - -|11 - - - 14 - - - 11 - 7 - 8 - 11 -|14 - - - - - - - - - - - 12 - 11 -'},
+ {n:'BR-386',bpm:162,k:64,b:28,lw:'saw',llp:3200,lv:.12,bs:'drive',bw:'saw',blp:700,bv:.34,pad:1,B:8,
+  dk:'x...x...x...x...',ds:'....x.......x...',dh:'x.o.x.o.x.o.x.o.',
+  p:'0m 8M 10M 7M 0m 8M 10M 7M 8M 10M 0m 0m 8M 10M 7M 7M',
+  L:'7 - - 7 - - 5 - 7 - - 10 - - 7 -|3 - - 3 - - 2 - 3 - - 7 - - 3 -|2 - - 2 - - 0 - 2 - - 5 - - 10 -|11 - - - - - 7 - 11 - - - 14 - - -|'+
+    '7 - - 7 - - 5 - 7 - - 10 - - 7 -|3 - - 3 - - 2 - 3 - - 7 - - 3 -|2 - - 2 - - 0 - 2 - - 5 - - 10 -|14 - - - 12 - 11 - 8 - - - 7 - - -|'+
+    '15 - - - 14 - 12 - 15 - - - 19 - - -|17 - - - 15 - 14 - 17 - - - 22 - - -|19 - - - - - - - 15 - 17 - 19 - 22 -|24 - - - - - - - . . 22 - 19 - 17 -|'+
+    '15 - 12 - 15 - 19 - 24 - - - 22 - 19 -|17 - 14 - 17 - 22 - 26 - - - 24 - 22 -|23 - - - - - 19 - 14 - - - 11 - - -|14 - - - 15 - 14 - 11 - - - 7 - 11 -'},
+ {n:'TAQUARI',bpm:140,k:74,b:38,lw:'p50',llp:2200,lv:.13,bs:'slap',bw:'p25',blp:1000,bv:.3,arp:1,pad:1,B:8,
+  dk:'x......x..x.....',ds:'....x.......x..x',dh:'hhhhhhhhhhhhhhhh',
+  p:'0m7 8M7 10M 7d7 0m7 8M7 10M 7d7 5m7 7m7 8M7 10M 5m7 7d7 0m 0m',
+  L:'0 - - - - - - - 2 - 3 - 7 - 5 -|5 - - - - - 3 - 2 - - - -2 - 0 -|2 - - - - - 0 - -2 - - - 0 - 2 -|-1 - - - - - - - -5 - - - . . . .|'+
+    '0 - - - 3 - 7 - 12 - - - 10 - 9 -|7 - - - - - 5 - 3 - 2 - 0 - 2 -|7 - - - 5 - - - 2 - - - 5 - 7 -|9 - - - 7 - - - 5 - - - -1 - - -|'+
+    '10 - - - 12 - 10 - 7 - - - 5 - 7 -|12 - - - 14 - 12 - 10 - - - 7 - 10 -|15 - - - - - 14 - 12 - - - 10 - 12 -|14 - - - - - - - 17 - 15 - 14 - 12 -|'+
+    '10 - - - 15 - 14 - 12 - 10 - 7 - 10 -|11 - - - 14 - - - 17 - 14 - 11 - 7 -|12 - - - - - - - 10 - 9 - 7 - 5 -|3 - - - 2 - - - 0 - - - . . . .'},
+ {n:'UNIVATES',bpm:168,k:67,b:31,lw:'p25',lv:.14,bs:'pump',bw:'p50',blp:950,bv:.3,arp:1,stab:'..x..x....x..x..',B:8,
+  dk:'x.....x...x.....',ds:'....x.......x.x.',dh:'x.xxx.xxx.xxx.xx',
+  p:'0M 7M 9m 5M 0M 7M 5M 7M 9m 5M 0M 7M 9m 5M 2m 7M',
+  L:'7 - 9 - 12 - - 9 - - 7 - 4 - 7 -|14 - - 11 - - 9 - 7 - - - . . 7 9|11 - - 12 - - 14 - 16 - - - 14 - 12 -|12 - - - - - - - 11 - - - 9 - 7 -|'+
+    '7 - 9 - 12 - - 9 - - 7 - 4 - 7 -|14 - - 11 - - 9 - 14 - - - 16 - 19 -|19 - - - 16 - - - 14 - 12 - 16 - - -|14 - - - - - 12 - 11 - - - 9 - 11 -|'+
+    '16 - - - 14 - 16 - 19 - - - 16 - 14 -|12 - - - - - 11 - 12 - 14 - 16 - - -|19 - - - 21 - 19 - 16 - - - 14 - 12 -|14 - - - - - - - 9 - 11 - 14 - 16 -|'+
+    '19 - 16 - 19 - 23 - 21 - - - 19 - 16 -|24 - - - 23 - 21 - 19 - - - 16 - 19 -|21 - - - 19 - - - 16 - - - 14 - 12 -|14 - - - - - - - 11 - 12 - 14 - 16 -'}];
+// finais: vinheta alegre (sobe e cai no acorde maior, depois volta da vitória em maior) ou lamento (lento, menor, sem bateria)
+const MJ={bpm:150,lw:'p25',lv:.16,bs:'walk',bw:'p50',blp:900,bv:.3,stab:'x...x...x...x...',once:1,crash:1,
+  dk:'x...x...x...x...',ds:'............xxxx',dh:'x.x.x.x.x.x.x.x.',p:'5M 7M 0M',
+  L:'12 - 9 - 5 - 9 - 12 - 17 - - - 16 -|14 - 11 - 7 - 11 - 14 - 19 - - - 17 -|16 - - - - - - - - - - - - - - -'};
+const MH={bpm:132,lw:'p25',lv:.12,bs:'walk',bw:'p50',blp:900,bv:.26,arp:1,
+  dk:'x.......x.......',ds:'....x.......x...',dh:'x.x.x.x.x.x.x.x.',p:'0M 7M 9m 5M',
+  L:'0 - 4 - 7 - 4 - 12 - - - 11 - 7 -|7 - 11 - 14 - 11 - 7 - - - 2 - 4 -|9 - 12 - 16 - 12 - 9 - - - 7 - 4 -|5 - 9 - 12 - 9 - 7 - - - . . . .'};
+const MSD={bpm:84,lw:'p50',llp:1600,lv:.12,bs:'walk',bw:'tri',bv:.4,pad:1,p:'0m 5m 7M 0m',
+  L:'7 - - - 8 - 7 - 5 - - - 3 - - -|5 - - - 3 - 2 - 0 - - - 2 - 3 -|2 - - - -1 - - - 2 - - - 5 - - -|0 - - - - - - - - - - - . . . .'};
+function cTrk(S,k,b){const T=Object.assign({},S);T.k=k;T.b=b;T.P=S.p.split(' ').map(c=>{const m=/^(-?\d+)(.+)$/.exec(c);return[+m[1],CHD[m[2]]]});
+  T.F=S.L.split('|').flatMap(bar=>{const t=bar.trim().split(/\s+/).map(x=>x==='.'||x==='-'?x:+x);if(t.length!==16)console.warn('compasso',S.n,bar);return t});return T}
+const MTRK=MTRS.map(S=>cTrk(S,S.k,S.b)),MTEND={};
+function endTrk(ci,h){const key=ci+(h?'h':'s');if(MTEND[key])return MTEND[key];const T=MTRK[ci]||MTRK[0],k=60+(T.k-60+12)%12,b=36+(T.b-36+12)%12;
+  const r=h?cTrk(MJ,k,b):cTrk(MSD,k,b);if(h)r.next=cTrk(MH,k,b);return MTEND[key]=r}
+// ---- motor da trilha (WebAudio); as notas são agendadas ~0,25 s à frente
+let MU={key:'',T:null,s:0,t:0,rate:1,tp:0,press:false,end:null,ac:null};
+const MVOL=.055;
+function musSetup(X,out){if(MU.ac===X)return;MU.ac=X;MU.bus=X.createGain();MU.bus.gain.value=1;MU.bus.connect(out);
+  const d=X.createDelay(1),fb=X.createGain(),lp=X.createBiquadFilter();d.delayTime.value=.3;fb.gain.value=.32;lp.type='lowpass';lp.frequency.value=2600;
+  MU.send=X.createGain();MU.send.gain.value=.3;MU.send.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(MU.bus);MU.dly=d;
+  const nb=X.createBuffer(1,X.sampleRate,X.sampleRate),a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;MU.nz=nb;
+  MU.pw={};for(const [n,du] of [['p50',.5],['p25',.25],['p12',.125]]){const re=new Float32Array(40),im=new Float32Array(40);for(let i=1;i<40;i++)re[i]=2*Math.sin(Math.PI*i*du)/(Math.PI*i);MU.pw[n]=X.createPeriodicWave(re,im)}}
+function mNote(m,t,d,w,v,o){const X=MU.ac,os=X.createOscillator(),g=X.createGain();o=o||{};
+  if(MU.pw[w])os.setPeriodicWave(MU.pw[w]);else os.type=w==='tri'?'triangle':w==='saw'?'sawtooth':w;os.frequency.value=440*Math.pow(2,(m-69)/12);
+  let nd=os;if(o.lp){const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);nd=f}nd.connect(g);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setTargetAtTime(v*(o.sus??.7),t+.01,o.dec||.09);g.gain.setTargetAtTime(0,t+d,.03);
+  g.connect(MU.bus);if(o.send)g.connect(MU.send);
+  if(o.vib&&d>.22){const l=X.createOscillator(),lg=X.createGain();l.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.16);lg.gain.linearRampToValueAtTime(16,t+.4);l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+d+.2)}
+  os.start(t);os.stop(t+d+.2)}
+function mNoise(t,v,hp,dec,len){const X=MU.ac,s=X.createBufferSource(),f=X.createBiquadFilter(),g=X.createGain();s.buffer=MU.nz;f.type='highpass';f.frequency.value=hp;
+  g.gain.setValueAtTime(v,t);g.gain.setTargetAtTime(0,t+.002,dec);s.connect(f);f.connect(g);g.connect(MU.bus);s.start(t,Math.random()*.5);s.stop(t+(len||dec*6))}
+function mKick(t,v){const X=MU.ac,o=X.createOscillator(),g=X.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.11);
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(MU.bus);o.start(t);o.stop(t+.3)}
+function mSnare(t,v){mNoise(t,v,900,.05);mNote(50,t,.05,'tri',v*.8,{sus:.2,dec:.03})}
+// um passo (semicolcheia) da trilha T
+function musStep(T,s,t,sp){const N=T.F.length,j=s%N,bar=j>>4,i=j&15,[cr,ct]=T.P[bar%T.P.length],tp=MU.tp,fill=T.ds&&bar%8===7&&i>=12;
+  const n=T.F[j];if(typeof n==='number'){let h=1;while(h<16&&T.F[(j+h)%N]==='-')h++;const m=T.k+n+tp;mNote(m,t,h*sp*.94,T.lw,T.lv,{vib:1,send:1,lp:T.llp});
+    if(T.B&&bar>=T.B)mNote(m-12,t,h*sp*.94,'p50',T.lv*.42,{lp:1800})}
+  const bp=BSP[T.bs][i];if(bp!=null){const hold=T.bs==='walk'?4:1;mNote(T.b+cr+bp+tp,t,sp*hold*.85,T.bw,T.bv,{lp:T.blp,sus:.55,dec:.12})}
+  if(T.arp){const c=ct,u=(i/c.length|0)%2;mNote(T.k-12+cr+c[i%c.length]+12*u+tp,t,sp*.6,'p12',.045,{sus:.3,dec:.05,send:1})}
+  if(T.pad&&i===0)for(const c of ct)mNote(T.k-12+cr+c+tp,t,16*sp*.97,'saw',.035,{lp:1300,sus:.85,dec:.4});
+  if(T.stab&&T.stab[i]==='x')for(const c of ct)mNote(T.k-12+cr+c+tp,t,sp*1.6,'p25',.04,{sus:.35,dec:.06});
+  if(T.dk){if(T.dk[i]==='x'||fill&&i===12)mKick(t,.55);
+    if(fill)mSnare(t,.16+.05*(i-12));else if(T.ds[i]==='x')mSnare(t,.3);
+    const hh=MU.press?(i%2?'x':T.dh[i]):T.dh[i];if(hh==='o')mNoise(t,.07,6500,.07);else if(hh!=='.')mNoise(t,hh==='h'&&i%2?.03:.055,7500,.018);
+    if(i===0&&(j===0&&T.crash!==0||T.B&&bar===T.B))mNoise(t,.13,4500,.35,1.6)}}
+// avança o agendador até X.currentTime+ahead; w = {key,T,press}
+function musRun(X,w,ahead){if(w.key!==MU.key){MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06}
+  MU.press=w.press;if(MU.t<X.currentTime)MU.t=X.currentTime+.04;
+  while(MU.T&&MU.t<X.currentTime+ahead){if((MU.s&15)===0){MU.rate=MU.press?1.14:1;MU.tp=MU.press?1:0;MU.dly.delayTime.setValueAtTime(Math.min(.9,3*60/(MU.T.bpm*MU.rate)/4),MU.t)}
+    const sp=60/(MU.T.bpm*MU.rate)/4;musStep(MU.T,MU.s,MU.t,sp);MU.t+=sp;MU.s++;
+    if(MU.T.once&&MU.s>=MU.T.F.length){MU.T=MU.T.next;MU.s=0;if(!MU.T)break}}}
+// qual trilha tocar agora
+function musWant(){const RS=state==='count'||state==='race'||state==='done'||state==='result';
+  if(state==='count'||state==='race'&&!(PL&&PL.fin))MU.end=null;
+  if(MU.end&&(state==='done'||state==='result'||state==='camp'&&CHP==='qres'))return{key:'end'+CI+MU.end.h,T:endTrk(CI,MU.end.h),press:false};
+  if(RS){const press=state==='race'&&PL&&!PL.fin&&!PL.dq&&PL.prog>=(LAPS>1?(LAPS-1)*L:.75*L);return{key:'t'+CI,T:MTRK[CI]||MTRK[0],press}}
+  const ci=state==='circ'||state==='select'?pick:(state==='camp'||state==='cmenu')&&CH?CH.round%MTRK.length:0;return{key:'t'+ci,T:MTRK[ci]||MTRK[0],press:false}}
+function musFin(h){MU.end={h:h?1:0}}
+function musicTick(){if(!AC||!mG||state==='load')return;musSetup(AC,mG);if(!music){MU.key='';return}musRun(AC,musWant(),.25)}
 
 // ---------------------------------------------------------------- laço principal
 let last=0,accT=0,demoA=0;
@@ -1541,7 +1633,7 @@ function step(dt){
   if(state==='net'){netStep(dt);return}
   if(netProbe)netProbeStop();
   if(NET)netTick();
-  if(hit('KeyM')){music=!music;if(mG)mG.gain.value=music?.05:0}
+  if(hit('KeyM')){music=!music;if(mG)mG.gain.value=music?MVOL:0}
   if(hit('KeyR')&&state!=='pad'){resetGame();return}
   if(hit('KeyF'))fullScr();if(state==='pad'){time+=dt;padStep();musicTick();return}if(state==='recs'){time+=dt;recsScreen();if(hit('KeyT')||hit('Escape')||ok())state='title';musicTick();return}
   if(hit('KeyT')&&state==='title'){state='recs';sfx('item');return}
