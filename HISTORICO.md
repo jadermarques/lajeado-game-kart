@@ -34,3 +34,4 @@
 | 0.14.0 | Corrida online com um amigo (tecla O): nome do jogador, sala com código e link, largada juntos, itens e chuva iguais para os dois, resultado com os nomes. Sala preparada para 8, liberada para 2. |
 | 0.15.0 | Mais leve na TV e no celular: o jogo descobre sozinho se está numa TV ou num celular; qualidade nova LEVE (metade da resolução, placar nítido), padrão nesses aparelhos; no automático baixa a qualidade sozinho quando pesa (e lembra); sol e entardecer mais baratos; celular deitado mostra os botões por cima da imagem. Desenho 2,4 a 4 vezes mais rápido na TV. |
 | 0.16.0 | Parciais: a cada 1/4 da volta aparece por 6 s uma telinha com os 8 carros e a diferença de tempo de cada um para você (- na sua frente, + atrás). |
+| 0.16.1 | Telinha das parciais mais estreita, mais alta e mais transparente; mostra o seu nome (o do jogo online) e, online, o nome real do amigo. |
