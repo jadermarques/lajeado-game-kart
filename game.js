@@ -546,7 +546,7 @@ function makeArt(){
   ledArt(S);
   return S}
 // painel de LED do Posto Faleiro (esquina da Pasqualini com a Júlio): comerciais inventados, 2 quadros cada
-const LEDP=[-271,-228],LEDN=6;
+const LEDP=[-271,-228],LEDN=5;
 function ledArt(S){const AD=[
    [g=>{g.fillStyle='#c22e25';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('CUCA',30,13);g.fillText('DA VÓ',30,26)},
     g=>{g.fillStyle='#c22e25';g.fillRect(0,0,60,32);g.fillStyle='#e8a23a';g.fillRect(12,14,36,12);g.fillStyle='#fff3c0';g.fillRect(12,12,36,4);g.fillStyle='#ffffff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('QUENTINHA!',30,9)}],
@@ -554,8 +554,6 @@ function ledArt(S){const AD=[
     g=>{g.fillStyle='#1f6a2e';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('BOM DIA,',30,14);g.fillText('LAJEADO!',30,25)}],
    [g=>{g.fillStyle='#1a1a5a';g.fillRect(0,0,60,32);g.fillStyle='#ffd23f';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('LAJEADO',30,12);g.fillStyle='#5fd2ff';g.fillText('BIT KART',30,24)},
     g=>{g.fillStyle='#1a1a5a';g.fillRect(0,0,60,32);for(let i=0;i<6;i++){g.fillStyle=i%2?'#ffffff':'#111111';g.fillRect(i*10,0,10,4);g.fillStyle=i%2?'#111111':'#ffffff';g.fillRect(i*10,28,10,4)}g.fillStyle='#ffffff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('CAMPEONATO',30,15);g.fillStyle='#ffd23f';g.fillText('2027',30,25)}],
-   [g=>{g.fillStyle='#111111';g.fillRect(0,0,60,32);g.fillStyle='#ffffff';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('PNEUS',30,12);g.fillStyle='#ff9a1f';g.fillText('CAPI',30,24)},
-    g=>{g.fillStyle='#ff9a1f';g.fillRect(0,0,60,32);g.fillStyle='#111111';g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('4 POR 3',30,20)}],
    [g=>{g.fillStyle='#ff7ad9';g.fillRect(0,0,60,32);g.fillStyle='#e8c070';g.beginPath();g.moveTo(10,14);g.lineTo(20,14);g.lineTo(15,29);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(15,11,5,0,7);g.fill();g.fillStyle='#5a2a6a';g.font='bold 7px sans-serif';g.textAlign='left';g.fillText('SORVE',25,15);g.fillText('TERIA',25,25)},
     g=>{g.fillStyle='#ff7ad9';g.fillRect(0,0,60,32);g.fillStyle='#5a2a6a';g.font='bold 8px sans-serif';g.textAlign='center';g.fillText('2 BOLAS',30,14);g.fillStyle='#ffffff';g.fillStyle='#5a2a6a';g.fillText('R$ 9,90',30,26)}],
    [g=>{g.fillStyle='#0d2a4a';g.fillRect(0,0,60,32);g.fillStyle='#5fd2ff';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('DIRIJA COM',30,14);g.fillText('CUIDADO',30,25)},
@@ -1341,7 +1339,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.21.1';
+const VERSION='0.22.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
