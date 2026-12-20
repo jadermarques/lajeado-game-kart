@@ -2,6 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lajeado Bit Kart</title>
 <meta name="claude:search" content="Jogo de corrida de kart em pseudo-3D no estilo 16 bits, com pista plana girando em perspectiva. O jogador escolhe um piloto e disputa três voltas contra sete rivais por ruas reais do centro de uma cidade, com prédios, placas, itens e derrapagem com turbo. Tela retrô pixelada dentro de uma moldura de console.">
@@ -53,6 +54,8 @@ body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=T
 <script>document.getElementById('ful').addEventListener('click',e=>{e.currentTarget.blur();window.lbkFull&&window.lbkFull();document.getElementById('scr').focus()});document.getElementById('ctl').addEventListener('click',e=>{e.currentTarget.blur();window.lbkPad&&window.lbkPad();document.getElementById('scr').focus()});</script>
 <script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();window.lbkReset&&window.lbkReset();document.getElementById('scr').focus()})</script>
 <script src="peerjs.min.js"></script>
-<script src="game.js"></script>
+<!-- carrega o game.js com a marca da versão publicada (v.txt, gerado na publicação e lido sem cache): versão nova aparece na hora -->
+<script>(function(){function go(v){window.LBK_V=v;var s=document.createElement('script');s.src='game.js'+(v?'?v='+v:'');document.body.appendChild(s)}
+fetch('v.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){go((t||'').trim().replace(/[^0-9a-z]/gi,''))},function(){go('')})})();</script>
 </body>
 </html>

@@ -1248,7 +1248,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.18.0';
+const VERSION='0.18.1';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}CHSEL=true;state='select'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -1556,7 +1556,7 @@ document.addEventListener('visibilitychange',()=>{if(!AC||DEAD)return;try{docume
 function snap(){window.claude?.hot?.snapshot?.(()=>({sel,cc,ci:CI}))}
 // troca de circuito: carrega os dados e remonta pista, chão, prédios e placas
 async function loadCircuit(ci){CI=ci;CIR=CIRCS[ci];SV=CIR.SV;SPEC=CIR.SPEC;SIGNS=CIR.SIGNS;LM2=CIR.LM2;
-  if(!CIR.data){const r=await fetch(CIR.file);CIR.data=await r.json()}D=CIR.data;
+  if(!CIR.data){const r=await fetch(CIR.file+(window.LBK_V?'?v='+window.LBK_V:''));CIR.data=await r.json()}D=CIR.data;
   FAC.length=0;SPR.length=0;TREES.length=0;PLACES=[];EDG=[];camP=0;seed=12345;demoA=0;
   FOG=hex(CIR.winter?'#c4ccd3':'#cfe9f7');FGA=CIR.winter?70:110;FGB=CIR.winter?330:420;RAIN=null;
   buildTrack();buildTexture();buildScene();buildMini();LOADED=ci}
