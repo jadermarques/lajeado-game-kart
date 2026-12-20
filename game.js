@@ -266,7 +266,7 @@ const PROPS4=[["utotem", 504.0, -2005.7, 2.4, "xy"], ["uboard", 824.3, -2037.5, 
 const LM24=[['GALO PNEUS',2788,1],['POSTO FALEIRO',3538,1],['BENOIT',3482,1],['UNIVATES',6200,1],['PRAÇA DA PONTE',1660,-1],['CENTRO CULTURAL UNIVATES',6470,1],['SICREDI UNIVATES',6740,1],['PRÉDIO 13 UNIVATES',6840,-1],['ED. LYALL',1700,1]];
 const SPEC4=Object.assign({},SPEC1,SPEC2,{'Prédio 1':[13,'#f4f4f2',2,'#1f4fa8'],'Prédio 2':[16,'#f4f4f2',4,'#1f4fa8'],'Prédio 3':[16,'#eeeeec',2,'#1f4fa8'],'Prédio 7':[13,'#f4f4f2',2,'#1f4fa8'],'Prédio 8':[16,'#f2f2f0',4,'#1f4fa8'],'Prédio 9':[19,'#f4f4f2',2,'#1f4fa8'],'Prédio 11':[16,'#c46a3a',2,'#f4f4f2'],'Prédio 12':[19,'#f4f4f2',4,'#c46a3a'],'Prédio 13 - Ginásio das Piscinas':[12,'#c46a3a',3,'#f4f4f2'],'Univates - Prédio 16':[19,'#f4f4f2',4,'#e8762a'],'Univates - Centro Cultural':[18,'#f2f3f4',3,'#a9d0e8'],'Anfiteatro Univates':[10,'#f4f4f2',3,'#1f4fa8'],'Lyall 300':[160,'#cfdbe4',2,'#2a4a6a'],'Residencial São Cristóvão':[150,'#eef0f2',2,'#3a3a3a']});
 const CIRCS=[
- {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Fialho · Júlio',file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,push:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
+ {n:'CIRCUITO DO CENTRO',sub:'Benjamin · Alberto Torres · Bento · Fialho · Júlio',file:'data.json',km:'1,5 km por volta · 3 voltas',laps:3,sz:150,boxs:[300,760,1150],res:3,tex:200,hill:1,fans:.42,vac:1,party:1,crowd:[[-95,125]],SV:SV1,SPEC:SPEC1,SIGNS:SIGNS1,LM2:LM21,PROPS:PROPS1,cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{'BANCO DO BRASIL':['#ffe600','#1f3f9a']},drop:[216],patio:[836,868],openX:[[664,684]],tl:[[665,-5.8],[665,5.8],[683,-5.8],[683,5.8]],xcars:[[673,11.5,0],[673,17.5,1],[673,23.5,2]],zebra:[666.5,681.5],bump:[[664,684,.6]],cobble:[[530,772]],church2:[687,14.5],xsigns:[['CEAT',138.4,130,'#8f949a','#ffffff',17.4,2.7,8],['CEAT',101.1,119.1,'#8f949a','#ffffff',17.3,2.4,8],['COLÉGIO EVANGÉLICO ALBERTO TORRES',135,127.6,'#8f949a','#ffffff',15.6,.9,8],['ALBERT SABIN',146,149,'#25292e','#ffffff',3.4,.9,10]],banner:[105.2,131.6],ceatsign:[113.6,137.2,20.6,11]},
  {n:'CIRCUITO BR-386',sub:'Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari',file:'data2.json',km:'8,2 km · volta única · até 180 km/h na BR',laps:1,vmul:[1.83,1.782,1.613],draft:1,svd:45,dusk:1,vary:VARY2,sz:8050,boxs:[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],res:2,tex:140,hill:0,fans:.05,hw2:1,hump:[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],SV:SV2,SPEC:SPEC2,SIGNS:SIGNS2,LM2:LM22,PROPS:PROPS2,cut:['POSTO FALEIRO','HAVAN']},
  {n:'CIRCUITO DO TAQUARI',sub:'Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte',file:'data3.json',km:'7,8 km · volta única · inverno, pode chover',laps:1,vmul:[1.83,1.782,1.613],draft:1,svd:45,winter:1,rain:.85,vary:VARY3,sz:640,boxs:[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],res:2,tex:140,hill:0,fans:.12,hw2:1,hump:[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],wide:[[2380,3050]],flatX:[[1950,2450]],SV:SV3,SPEC:SPEC3,SIGNS:SIGNS3,LM2:LM23,PROPS:PROPS3,cut:['POSTO FALEIRO','HAVAN','PARQUE BEIRA RIO','PRAÇA DA MATRIZ','IGREJA MATRIZ']},
  {n:'CIRCUITO DA UNIVATES',sub:'Faleiro · Pasqualini · Univates · Piraí · Lyall',file:'data4.json',km:'7,2 km · volta única · sobe e desce, até 200 km/h',laps:1,vmul:[1.7,1.65,1.5],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,rain:.7,pud:26,vary:[[0,8000,VPQ,VPQT,.34]],sz:3654,boxs:[4200,5000,5900,6600,300,1100,1900,2600,3200],res:2,tex:140,hill:0,fans:.3,hw2:1,stu:[[5960,6700],[6960,7200],[0,470]],chairs:[[4620,5840],[640,1360],[2110,2580],[2620,3500]],crowd:[[3560,3760]],SV:SV4,SPEC:SPEC4,SIGNS:SIGNS4,LM2:LM24,PROPS:PROPS4,cut:['PONTE DO RIO TAQUARI','HAVAN','POSTO FALEIRO','PRAÇA DA LYALL','UNIVATES']}];
@@ -757,8 +757,7 @@ function render(){const tp=PERF?performance.now():0;
   for(const p of SPL){const ex=p.x-cam.x,ey=p.y-cam.y;const e2=ex*ex+ey*ey;if(e2<42||e2>38*38)continue;p.wv?add(p.x,p.y,p.z,SPRITES['wave'+((p.t*5|0)&1)],p.wv*(1.5-p.t*.5)):add(p.x,p.y,p.z,SPRITES['drop'+((p.t*7|0)&1)],.55)}
   for(const w of WALK){const i=idxOf(w.s),W=w.sd>0?WRA[i]:WLA[i];const q=ptAt(w.s,w.sd*(W-.5+w.o));add(q[0],q[1],0,SPRITES['stu'+w.k+(((time*6+w.ph)|0)&1)],.95)}
   for(const k of KARTS){const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
-    let fi=((Math.round(rel/(2*Math.PI)*KF)%KF)+KF)%KF;add(k.x,k.y,k.hz,KSPR[k.ci][fi],3.2,k,elv(k.s));
-    if(k.pushT>0){const fr2=(time*9|0)&1,e2=elv(k.s);for(let n=0;n<3;n++){const t=(n-1)*.85-.3;add(k.x+k.pnx*.95+TNX[k.idx]*t,k.y+k.pny*.95+TNY[k.idx]*t,0,SPRITES['fan'+((k.ci+n*3)%NF)+fr2],.95,undefined,e2)}}}
+    let fi=((Math.round(rel/(2*Math.PI)*KF)%KF)+KF)%KF;add(k.x,k.y,k.hz,KSPR[k.ci][fi],3.2,k,elv(k.s));}
   list.sort((a,b)=>b.zz-a.zz);
   for(const it of list){const sc=F/it.zz,s=it.s;const w=it.w*sc,h=w*s.h/s.w;const yb=Y0+(CAMH-it.z-it.r)*sc;
     if(it.e){drawShadow(it.X,Y0+(CAMH-it.r)*sc,w*.42,it.zz);if(it.e.drift&&it.e.dc>.9)sparks(it.X,Y0+(CAMH-it.r)*sc,w,it.e)}
@@ -977,10 +976,10 @@ function physics(k,inp,dt){
   if(RAIN){const w0=wetAt(k.s);if(w0>0)vmax*=1-w0*(k.ai?.1:.05)} // BR-386: até 180 km/h
   if(k===PL){const z=sl>.045?1:sl<-.045?-1:0;if(z||Math.abs(sl)<.01)k.slz=z;
     if(CIR.hump){const b=ELV[pr.i]>2;if(b&&!k.onB){msg='PONTE DO RIO TAQUARI';msgT=1.8}k.onB=b}}
-  // torcida empurra de volta quem saiu da pista
-  if(CIR.push){if(off&&k.hz===0)k.offT=(k.offT||0)+dt;else k.offT=0;
-    if(k.offT>.3&&!(k.pushT>0)){k.pushT=.9;const sg=Math.sign(pr.d)||1;k.pnx=pr.nx*sg;k.pny=pr.ny*sg;if(k===PL){msg='A TORCIDA EMPURRA!';msgT=1.1;sfx('boost')}}
-    if(k.pushT>0){k.pushT-=dt;if(off){k.x-=k.pnx*3.4*dt;k.y-=k.pny*3.4*dt}const ta=Math.atan2(TNY[pr.i],TNX[pr.i]);k.a+=adiff(ta,k.a)*Math.min(1,3*dt);if(k.v<9)k.v+=22*dt;vmax=Math.max(vmax,vmax0*.8)}}
+  // fora da pista: sem empurrão da torcida; se ficar parado muito tempo, dica de ré e, depois de 6 s, volta para a pista
+  if(k===PL&&!k.fin&&state==='race'){const slow=Math.abs(k.v)<1.5&&k.spin<=0;k.offT=slow&&(off||Math.abs(pr.d)>HWA[pr.i]-1)?(k.offT||0)+dt:0;
+    if(k.offT>1.6&&k.offT-dt<=1.6){msg='SEGURE ↓ PARA DAR RÉ';msgT=2.5}
+    if(k.offT>6){const p=ptAt(k.s+2,clamp(pr.d,-HWA[pr.i]+1.5,HWA[pr.i]-1.5));k.x=p[0];k.y=p[1];k.a=k.m=Math.atan2(TNY[pr.i],TNX[pr.i]);k.v=0;k.offT=0;msg='DE VOLTA À PISTA';msgT=1.5}}
   if(CIR.draft||CIR.vac){const vth=CC[cc].v*vm*.5;let dr=false;for(const o of KARTS){if(o===k)continue;const ds=o.prog-k.prog;if(k.v>vth&&ds>3&&ds<24&&Math.abs(o.d-k.d)<1.7&&o.v>vth*.8){dr=true;break}}
     if(dr){vmax*=1.075;k.dt2=(k.dt2||0)+dt}else k.dt2=0;if(k===PL&&k.dt2>.6&&!k.drMsg){k.drMsg=1;msg='VÁCUO!';msgT=.9}if(!dr)k.drMsg=0;k.draft=dr}
   if(k.boost>0){k.boost-=dt;k.v=Math.min(vmax,k.v+40*dt)}
@@ -993,7 +992,7 @@ function physics(k,inp,dt){
   if(inp.hopP&&k.hz===0&&k.v>3){k.hv=6;k.hz=.01;if(k===PL)sfx('hop')}
   if(inp.hop&&!k.drift&&k.hz>0&&k.hv<0&&Math.abs(inp.st)>.3&&k.v>10)k.drift=Math.sign(inp.st);
   if(k.drift&&(!inp.hop||k.v<8)){if(k.dc>1){k.boost=Math.max(k.boost,k.dc>2?1.1:.6);if(k===PL)sfx('boost')}k.drift=0;k.dc=0}
-  const sp=clamp(Math.abs(k.v)/9,0,1);let turn;
+  const av=Math.abs(k.v),sp=av<9?Math.max(av/9,Math.min(1,av/2.5)*.75):1;let turn;
   if(k.drift){turn=k.drift*(1.15+.95*(k.steer*k.drift))*sp;k.dc+=dt*(1+(k.steer*k.drift>.3?.9:0))}
   else turn=k.steer*2.15*sp*(1-.25*Math.abs(k.v)/vmax0);
   if(k.v<0)turn=-turn;
@@ -1008,9 +1007,12 @@ function physics(k,inp,dt){
 function moveK(k,dt){
   k.x+=Math.cos(k.m)*k.v*dt;k.y+=Math.sin(k.m)*k.v*dt;
   const p=proj(k.x,k.y,k.idx);
-  const WALL=Math.max(HWA[p.i]+.3,(p.d>0?WRA[p.i]:WLA[p.i])-1.0);if(Math.abs(p.d)>WALL){const e=Math.abs(p.d)-WALL,sg=Math.sign(p.d);k.x-=p.nx*sg*e;k.y-=p.ny*sg*e;if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=.6;
-    const ta=Math.atan2(TNY[p.i],TNX[p.i]);const tgt=Math.cos(adiff(k.m,ta))>0?ta:ta+Math.PI;k.m+=adiff(tgt,k.m)*.5;k.a+=adiff(tgt,k.a)*.25}
-  for(const t of TREES){const dx=k.x-t[0],dy=k.y-t[1],d=Math.hypot(dx,dy);if(d<1.0&&d>0){k.x=t[0]+dx/d*1.0;k.y=t[1]+dy/d*1.0;if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=.5}}
+  const WALL=Math.max(HWA[p.i]+.3,(p.d>0?WRA[p.i]:WLA[p.i])-1.0);if(Math.abs(p.d)>WALL){const e=Math.abs(p.d)-WALL,sg=Math.sign(p.d);k.x-=p.nx*sg*e;k.y-=p.ny*sg*e;
+    // só perde velocidade quem vai contra a parede; dando ré ou manobrando para longe dela o kart sai livre
+    const into=(Math.cos(k.m)*p.nx+Math.sin(k.m)*p.ny)*sg*Math.sign(k.v);
+    if(into>.12){if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}k.v*=Math.abs(k.v)>5?.6:.85;
+      if(Math.abs(k.v)>6){const ta=Math.atan2(TNY[p.i],TNX[p.i]);const tgt=Math.cos(adiff(k.m,ta))>0?ta:ta+Math.PI;k.m+=adiff(tgt,k.m)*.5;k.a+=adiff(tgt,k.a)*.25}}}
+  for(const t of TREES){const dx=k.x-t[0],dy=k.y-t[1],d=Math.hypot(dx,dy);if(d<1.0&&d>0){k.x=t[0]+dx/d*1.0;k.y=t[1]+dy/d*1.0;if(k.v>6&&k.bump<=0){k.bump=.3;if(k===PL)sfx('bump')}const into=(Math.cos(k.m)*-dx+Math.sin(k.m)*-dy)/d*Math.sign(k.v);if(into>.12)k.v*=.5}}
   k.bump-=dt;
   const q=proj(k.x,k.y,k.idx);let ds=q.s-k.s;if(ds<-L/2)ds+=L;if(ds>L/2)ds-=L;k.prog+=ds;k.s=q.s;k.idx=q.i;k.d=q.d}
 
@@ -1176,7 +1178,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.16.1';
+const VERSION='0.16.2';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
