@@ -1083,6 +1083,7 @@ function update(dt){
   const ta=Math.atan2(TNY[PL.idx],TNX[PL.idx]);if(Math.cos(adiff(PL.m,ta))<-.3&&PL.v>3)wrongT+=dt;else wrongT=0;
   const nm=NAME[PL.idx];if(nm!==lastName){lastName=nm;nameT=3}nameT-=dt;msgT-=dt;
   if(state==='done'&&finT>5)showResults();
+  {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=((PL.s%L)+L)%L;return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4;cobK+=((on?1:0)-cobK)*Math.min(1,dt*6);if(!on&&cobK<.01)cobK=0}
   updCam(dt);engine()}
 function updCam(dt){const t=PL.spin>0?PL.m:PL.a+(PL.drift?-PL.drift*.18:0);cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a)}
 // ---------------------------------------------------------------- recordes (guardados neste navegador, por circuito e cilindrada)
@@ -1127,6 +1128,8 @@ function drawMini(X,Y){ctx.save();ctx.translate(X,Y);ctx.lineJoin='round';const 
 const ICONS=[null,icon(1),icon(2),icon(3)];
 // telinha das parciais: diferença de tempo de cada kart para o jogador no último 1/4 de volta
 let gapT=0,gapN=0;
+// paralelepípedo (Alberto Torres): trepidação leve da imagem e ronco grave; cobK vai de 0 a 1
+let cobK=0;function cobY(){if(!cobK||!PL||paused)return 0;const a=cobK*clamp(Math.abs(PL.v)/16,0,1);return a?(Math.random()-.5)*2.2*a+Math.sin(time*47)*.5*a:0}
 function gapRows(){const n=gapN,Tp=PL.cpT[n],P=n*L/4;
   return KARTS.map(k=>{let g,est=false;if(k===PL)g=0;else if(k.cpT[n]!=null)g=k.cpT[n]-Tp;else{g=(raceT-Tp)+Math.max(0,P-k.prog)/Math.max(k.v,4);est=true}
     return{k,g,est,n:(k.pname||(k===PL&&netName)||(k===PL?'VOCÊ':CHARS[k.ci].n)).toUpperCase()}}).sort((a,b)=>a.g-b.g||(a.k===PL?-1:1))}
@@ -1178,7 +1181,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.16.2';
+const VERSION='0.16.3';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
@@ -1209,10 +1212,12 @@ function click(x,y){if(state==='title'){if(y>168&&y<264){pick=(pick+1)%CIRCS.len
   if(state==='result'){const Y=y;if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}}}
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
-let sqG=null;let AC=null,eng=null,engG=null,music=true,mG=null,nextBeat=0,beatI=0;
+let sqG=null,cbG=null;let AC=null,eng=null,engG=null,music=true,mG=null,nextBeat=0,beatI=0;
 function audioInit(){if(AC)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();eng=AC.createOscillator();eng.type='sawtooth';const lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;engG=AC.createGain();engG.gain.value=0;eng.connect(lp);lp.connect(engG);engG.connect(AC.destination);eng.start();mG=AC.createGain();mG.gain.value=.05;mG.connect(AC.destination);
   {const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;const src=AC.createBufferSource();src.buffer=b;src.loop=true;sqG=AC.createGain();sqG.gain.value=0;
-    for(const [fq,q,v] of [[1750,9,1],[2350,12,.8],[3100,10,.45]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}sqG.connect(AC.destination);src.start()}}catch(e){AC=null}}
+    for(const [fq,q,v] of [[1750,9,1],[2350,12,.8],[3100,10,.45]]){const bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fq;bp.Q.value=q;const g=AC.createGain();g.gain.value=v;src.connect(bp);bp.connect(g);g.connect(sqG)}sqG.connect(AC.destination);
+    {const lp2=AC.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=170;lp2.Q.value=4;const bp2=AC.createBiquadFilter();bp2.type='bandpass';bp2.frequency.value=420;bp2.Q.value=2;const g2=AC.createGain();g2.gain.value=.25;cbG=AC.createGain();cbG.gain.value=0;src.connect(lp2);lp2.connect(cbG);src.connect(bp2);bp2.connect(g2);g2.connect(cbG);cbG.connect(AC.destination)}
+    src.start()}}catch(e){AC=null}}
 function tone(f,d,type,vol,t0,dest){if(!AC)return;const t=t0||AC.currentTime;const o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(dest||AC.destination);o.start(t);o.stop(t+d+.02)}
 function noise(d,vol){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource(),g=AC.createGain();g.gain.value=vol;s.buffer=b;s.connect(g);g.connect(AC.destination);s.start()}
 function sfx(k){if(!AC)return;const t=AC.currentTime;
@@ -1221,7 +1226,7 @@ function sfx(k){if(!AC)return;const t=AC.currentTime;
   if(k==='box')[0,1,2,3].forEach(i=>tone(600+i*200,.06,'square',.06,t+i*.05));if(k==='item')tone(1200,.1,'square',.06);
   if(k==='spin')[0,1,2,3,4].forEach(i=>tone(700-i*100,.08,'square',.07,t+i*.07));if(k==='drop')tone(200,.1,'triangle',.1);if(k==='shoot')tone(500,.15,'sawtooth',.07);
   if(k==='final')[523,659,784,1047].forEach((f,i)=>tone(f,.15,'square',.08,t+i*.12));if(k==='win')[523,659,784,1047,784,1047].forEach((f,i)=>tone(f,.2,'square',.08,t+i*.15))}
-function engine(){if(!AC||!engG)return;const on=state==='race'||state==='done'||state==='count';if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.11:0,AC.currentTime,.04);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0),AC.currentTime,.05)}
+function engine(){if(!AC||!engG)return;const on=state==='race'||state==='done'||state==='count';const cb=on&&!paused&&PL?cobK*clamp(Math.abs(PL.v)/18,0,1):0;if(cbG)cbG.gain.setTargetAtTime(cb*.32,AC.currentTime,.06);if(sqG)sqG.gain.setTargetAtTime(on&&!paused&&state==='race'&&PL?(PL.sq||0)*.11:0,AC.currentTime,.04);engG.gain.setTargetAtTime(on&&!paused?.035:0,AC.currentTime,.05);eng.frequency.setTargetAtTime(50+Math.abs(PL?PL.v:0)*5.5+(PL&&PL.boost>0?40:0)+(cb?(Math.random()-.5)*9*cb:0),AC.currentTime,.03)}
 // trilha: melodia original em lá menor/dó maior, 138 bpm
 const MEL=[69,0,72,74,76,0,74,72,69,0,67,69,72,0,0,0, 69,0,72,74,76,0,79,76,74,0,72,74,76,0,0,0, 77,0,76,74,72,0,74,76,79,0,76,74,72,0,69,0, 67,0,69,72,74,0,72,71,69,0,0,0,0,0,0,0];
 const BAS=[45,45,52,52,48,48,55,55,41,41,48,48,43,43,50,50];
@@ -1384,7 +1389,7 @@ function step(dt){
   const esc=hit('Escape'),pk=hit('KeyP');if(NET){if(esc){netLeave();state='net';NP='menu';return}}else if(paused&&esc){paused=false;state='select';return}if(!NET&&(pk||esc))paused=!paused;
   accT+=dt;while(accT>=DT){update(DT);accT-=DT}
   frameN++;if((MODE||RS>1)&&LITE&&(frameN&1)){musicTick();return}
-  const t0=performance.now();render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
+  const t0=performance.now();render();ctx.imageSmoothingEnabled=false;{const sy=cobY();if(sy)ctx.drawImage(buf,-OX,-2+sy,WL,452);else ctx.drawImage(buf,-OX,0,WL,448)};hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
   // pesado por mais de 1,5 s: no automático baixa um degrau (ALTA → NORMAL → LEVE); só pula quadros quando já está no mais leve ou a qualidade foi escolhida com Q
   slowT=rT>13?slowT+dt:Math.max(0,slowT-dt);
   if(slowT>1.5&&CFG.q<0&&RS>.5){AUTOQ=RS>1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();slowT=0;LITE=false;setQ(AUTOQ)}
@@ -1398,7 +1403,7 @@ const LBK_ID=Math.random().toString(36).slice(2);let DEAD=false,BC=null;
 try{BC=new BroadcastChannel('lajeado-bit-kart');BC.onmessage=e=>{if(e.data&&e.data.t==='stop'&&e.data.id!==LBK_ID)sleepHere()}}catch(e){}
 try{window.addEventListener('storage',e=>{if(e.key==='lbk-last'&&e.newValue&&e.newValue.split(':')[0]!==LBK_ID)sleepHere()})}catch(e){}
 function shutOthers(){try{BC&&BC.postMessage({t:'stop',id:LBK_ID})}catch(e){}try{localStorage.setItem('lbk-last',LBK_ID+':'+Date.now())}catch(e){}}
-function sleepHere(){if(DEAD)return;DEAD=true;for(const k in keys)keys[k]=0;try{AC&&AC.close()}catch(e){}AC=null;eng=engG=mG=sqG=null}
+function sleepHere(){if(DEAD)return;DEAD=true;for(const k in keys)keys[k]=0;try{AC&&AC.close()}catch(e){}AC=null;eng=engG=mG=sqG=cbG=null}
 function sleepScreen(){ctx.fillStyle='rgba(16,14,48,.92)';ctx.fillRect(-OX,0,WL,448);txt('JOGO ENCERRADO NESTA JANELA',256,190,12,'#ffd23f','center');
   txt('O KART FOI ABERTO OU REINICIADO EM OUTRA',256,226,7,'#fff','center');txt('CLIQUE AQUI PARA JOGAR NESTA JANELA',256,262,8,'#8fe0ff','center')}
 function wakeHere(){if(!DEAD)return;DEAD=false;shutOthers();state=state==='load'?'load':'title';last=0;requestAnimationFrame(frame)}

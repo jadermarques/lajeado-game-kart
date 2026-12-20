@@ -36,3 +36,4 @@
 | 0.16.0 | Parciais: a cada 1/4 da volta aparece por 6 s uma telinha com os 8 carros e a diferença de tempo de cada um para você (- na sua frente, + atrás). |
 | 0.16.1 | Telinha das parciais mais estreita, mais alta e mais transparente; mostra o seu nome (o do jogo online) e, online, o nome real do amigo. |
 | 0.16.2 | Sem a torcida que empurra (todos os circuitos). Fora da pista dá para manobrar: o kart vira mesmo devagar, a parede só segura quem vai contra ela, e dando ré o kart sai livre. Parado mais de 1,6 s fora da pista aparece a dica de ré; depois de 6 s ele volta sozinho para a pista. |
+| 0.16.3 | Paralelepípedo da Alberto Torres (circuito do centro): a imagem trepida de leve e entra um ronco grave do calçamento, mais forte com mais velocidade; no asfalto tudo volta ao normal. |
