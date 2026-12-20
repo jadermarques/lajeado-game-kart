@@ -37,3 +37,4 @@
 | 0.16.1 | Telinha das parciais mais estreita, mais alta e mais transparente; mostra o seu nome (o do jogo online) e, online, o nome real do amigo. |
 | 0.16.2 | Sem a torcida que empurra (todos os circuitos). Fora da pista dá para manobrar: o kart vira mesmo devagar, a parede só segura quem vai contra ela, e dando ré o kart sai livre. Parado mais de 1,6 s fora da pista aparece a dica de ré; depois de 6 s ele volta sozinho para a pista. |
 | 0.16.3 | Paralelepípedo da Alberto Torres (circuito do centro): a imagem trepida de leve e entra um ronco grave do calçamento, mais forte com mais velocidade; no asfalto tudo volta ao normal. |
+| 0.16.4 | Circuito do centro: a curva à esquerda depois da Bento agora é na Rua Saldanha Marinho (esquina da Pão Quente com a Vovó Faz Bolo), não mais na Fialho de Vargas. Traçado refeito pelo mapa de ruas (Overture) entre a Bento e a Júlio; a volta ficou 4 m mais longa. Script em scripts/saldanha/. |
