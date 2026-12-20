@@ -1207,6 +1207,43 @@ function gapRows(){const n=gapN,Tp=PL.cpT[n],P=n*L/4;
   return KARTS.map(k=>{let g,est=false;if(k===PL)g=0;else if(k.cpT[n]!=null)g=k.cpT[n]-Tp;else{g=(raceT-Tp)+Math.max(0,P-k.prog)/Math.max(k.v,4);est=true}
     return{k,g,est,n:(k.pname||(k===PL&&netName)||(k===PL?'VOCÊ':CHARS[k.ci].n)).toUpperCase()}}).sort((a,b)=>a.g-b.g||(a.k===PL?-1:1))}
 function sec(g){return Math.abs(g).toFixed(1).replace('.',',')+'s'}
+// indicador de vácuo: só mostra, não mexe na física (lê as mesmas regras do vácuo em physics: 3 a 24 m atrás, até 1,7 m de lado, acima de metade da velocidade)
+let vacA=0,vacL=null,vacThr=null,vacThrT=0;
+function vacInfo(){if(!(CIR.draft||CIR.vac)||!PL||PL.fin||PL.spin>0||state!=='race')return null;
+  const vm=CIR.vmul?CIR.vmul[cc]:1,vth=CC[cc].v*vm*.5;let best=null;
+  for(const o of KARTS){if(o===PL)continue;const ds=o.prog-PL.prog,dd=o.d-PL.d;if(ds>1.5&&ds<40&&Math.abs(dd)<4.5&&(!best||ds<best.ds))best={o,ds,dd}}
+  // defesa: alguém atrás pegando o seu vácuo (mesma regra, vista do outro lado); funciona igual no online
+  let thr=null;for(const o of KARTS){if(o===PL)continue;const ds=PL.prog-o.prog,dd=o.d-PL.d;if(ds>3&&ds<24&&Math.abs(dd)<1.7&&o.v>vth&&PL.v>vth*.8&&(!thr||ds<thr.ds))thr={o,ds,dd:-dd}}
+  const atk=best&&PL.draft;
+  if(thr&&!atk){const room=[PL.d+HWA[PL.idx],HWA[PL.idx]-PL.d];thr.side=room[0]>room[1]?-1:1;thr.st=4;thr.t='VÁCUO EM VOCÊ';thr.back=1;vacThr=thr.o;vacThrT=0;return thr}
+  if(vacThr&&!atk){vacThrT+=1/60;const o=vacThr,ds=PL.prog-o.prog;if(vacThrT<1.4&&ds>0&&ds<30)return{o,ds,dd:o.d-PL.d,st:5,t:'VÁCUO CORTADO',back:1};vacThr=null}
+  if(!best)return null;const{o,ds,dd}=best;let st,t;
+  if(PL.draft){const room=[o.d+HWA[o.idx],HWA[o.idx]-o.d];const side=room[0]>room[1]?-1:1;
+    if(PL.dt2>.8&&ds<10&&PL.v>=o.v-.3){st=3;t='ULTRAPASSE'}else{st=2;t='NO VÁCUO'}best.side=side}
+  else if(ds>=24){st=0;t='APROXIME'}
+  else if(PL.v<=vth){st=1;t='ACELERE'}
+  else if(o.v<=vth*.8){st=1;t='LENTO DEMAIS'}
+  else{st=1;t=Math.abs(dd)>=1.7?'ALINHE ATRÁS':'APROXIME'}
+  best.st=st;best.t=t;return best}
+function drawVac(){const v=vacInfo();vacA+=((v?1:0)-vacA)*.18;if(v)vacL=v;if(vacA<.03||!vacL)return;const V=vacL;
+  const C=['#9aa0b4','#ffd23f','#5fe07a','#5fe07a','#ff7a3c','#5fe07a'][V.st];const x=262,y=402,w=140,h=40;
+  ctx.save();ctx.globalAlpha=vacA;ctx.fillStyle='rgba(8,10,40,.45)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=C;ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
+  // radar: pista vista de cima, 40 m à frente, ±4,5 m de lado; faixa do vácuo em destaque
+  const rx=x+5,ry=y+4,rw=30,rh=32,mx=rw/9,my=rh/40,cx=rx+rw/2;
+  ctx.fillStyle='rgba(255,255,255,.08)';ctx.fillRect(rx,ry,rw,rh);
+  let oy;if(V.back){const my2=rh/30;ctx.fillStyle=V.st===4?'rgba(255,122,60,.4)':'rgba(255,255,255,.12)';ctx.fillRect(cx-1.7*mx,ry+4+3*my2,3.4*mx,21*my2);
+    ctx.fillStyle='#fff';ctx.fillRect(cx-2,ry+1,4,4);ctx.fillStyle=CHARS[V.o.ci].kart;oy=ry+3+Math.min(28,V.ds)*my2;ctx.fillRect(cx+V.dd*mx-2,oy-2,4,4);
+    if(V.st===4&&((time*5|0)&1)){const d=V.side;ctx.fillStyle=C;ctx.beginPath();ctx.moveTo(cx+d*12,ry+3);ctx.lineTo(cx+d*6,ry-1);ctx.lineTo(cx+d*6,ry+7);ctx.fill()}}
+  else{ctx.fillStyle=V.st>=2?'rgba(95,224,122,.35)':'rgba(255,255,255,.14)';ctx.fillRect(cx-1.7*mx+V.dd*mx,ry+rh-24*my,3.4*mx,21*my);
+  ctx.fillStyle='#fff';ctx.fillRect(cx-2,ry+rh-4,4,4);
+  ctx.fillStyle=CHARS[V.o.ci].kart;oy=ry+rh-Math.min(40,V.ds)*my;ctx.fillRect(cx+V.dd*mx-2,oy-2,4,4)}
+  txt(V.t,x+42,y+6,7,(V.st===3||V.st===4)&&((time*5|0)&1)?'#ffffff':C,'left');
+  if(V.st>=4){const nm=(V.o.pname||CHARS[V.o.ci].n).toUpperCase().slice(0,9);txt(V.st===4?V.side<0?'DESVIE À ESQ.':'DESVIE À DIR.':nm+' PERDEU',x+42,y+25,6,V.st===4?'#ffd0b8':'#cfe0ff','left',false);ctx.restore();return}
+  if(V.st===3){ctx.font='7px '+FONT;const tw=ctx.measureText(V.t).width,ax=x+42+tw+8,d=V.side;ctx.fillStyle=C;ctx.beginPath();ctx.moveTo(ax+d*5,y+9.5);ctx.lineTo(ax-d*2,y+5);ctx.lineTo(ax-d*2,y+14);ctx.fill();
+    const bx=cx+(V.dd+d*2.2)*mx;ctx.beginPath();ctx.moveTo(bx+d*3,oy+6);ctx.lineTo(bx-d*1,oy+3);ctx.lineTo(bx-d*1,oy+9);ctx.fill()}
+  if(V.st>=2){const f=Math.min(1,(PL.dt2||0)/.8);ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x+42,y+25,w-50,8);ctx.fillStyle=f>=1?'#5fe07a':'#ffd23f';ctx.fillRect(x+43,y+26,(w-52)*f,6)}
+  else txt(Math.round(V.ds)+' m'+(Math.abs(V.dd)>=1.7?' · LADO '+Math.abs(V.dd).toFixed(1).replace('.',','):''),x+42,y+25,6,'#cfe0ff','left',false);
+  ctx.restore()}
 function drawGaps(HL){if(!(gapT>0)||!PL||PL.cpT[gapN]==null)return;const R=gapRows(),a=Math.min(1,gapT*2,(6-gapT)*4);
   ctx.save();ctx.globalAlpha=a;const x=HL+8,y=120,w=158,rh=19,h=40+R.length*rh+14;
   ctx.fillStyle='rgba(8,10,40,.42)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(255,210,63,.7)';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
@@ -1244,7 +1281,7 @@ function hud(){
       ctx.moveTo(256+c*R0,cy+sn*R0);ctx.lineTo(256+c*R1,cy+sn*R1)}ctx.stroke()}
   if(NET)txt('ONLINE'+(NET.ping?' '+NET.ping+' ms':''),HR+492,88,6,'#9fe8a8','right');
   drawMini(HR+400,300);
-  drawGaps(HL);
+  drawGaps(HL);drawVac();
   // placa de rua
   if(CIR.party&&PL&&PL.fin&&PL.place<=3&&(state==='done'||state==='result')){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9','#ffffff','#ff9f0a'];
     for(let i=0;i<230;i++){const h1=(i*0.6180339)%1,h2=(i*0.754877)%1,sp=70+h2*90;const y=((time*sp+h1*470)%470)-12,x=((h2*WL+Math.sin(time*2.2+i)*18+(i%2?-1:1)*y*.12)%WL+WL)%WL-OX;ctx.fillStyle=CF[i%7];const w=(Math.sin(time*9+i)*.5+.5)*6+1.5;ctx.fillRect(x,y,w,4)}}
