@@ -896,12 +896,12 @@ function newRace(net){
   const NS=net&&net.t==='start'?net.slots:null,me=NET?NET.myId:0;
   const slots=NS?NS.map(q=>q.ci):[...order.slice(0,4),sel,...order.slice(4)];
   slots.forEach((ci,g)=>{const pid=NS?NS[g].pid:(ci===sel?0:-1);const s=S0-6-g*7,d=gridD(g);const p=ptAt(s,d);const a=Math.atan2(TNY[Math.floor(((s%L)+L)%L/DS)],TNX[Math.floor(((s%L)+L)%L/DS)]);
-    const k={ci,x:p[0],y:p[1],a,m:a,v:0,hz:0,hv:0,drift:0,dc:0,boost:0,spin:0,item:0,roul:0,lap:0,idx:-1,s:0,d:0,prog:0,half:false,fin:0,lapStart:0,laps:[],steer:0,ai:NS?(pid===-1&&NET.host):ci!==sel,pid,net:NS?(pid!==me&&!(pid===-1&&NET.host)):false,pname:NS&&pid>=0?((NET.players.find(p=>p.id===pid)||{}).name||''):'',
+    const k={ci,x:p[0],y:p[1],a,m:a,v:0,hz:0,hv:0,drift:0,dc:0,boost:0,spin:0,item:0,roul:0,lap:0,idx:-1,s:0,d:0,prog:0,cpN:0,cpT:[],half:false,fin:0,lapStart:0,laps:[],steer:0,ai:NS?(pid===-1&&NET.host):ci!==sel,pid,net:NS?(pid!==me&&!(pid===-1&&NET.host)):false,pname:NS&&pid>=0?((NET.players.find(p=>p.id===pid)||{}).name||''):'',
       lane:(rnd()-.5)*5,laneT:0,skill:.94+((ci*37)%7)/100,itemT:2+rnd()*4,bump:0,place:g+1};
     const pr=proj(k.x,k.y,-1);k.idx=pr.i;k.s=pr.s;k.prog=-((S0-pr.s+L)%L);KARTS.push(k);if(NS?pid===me:!k.ai)PL=k});
   BOXES=[];for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
   cam.a=PL.a;cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a);
-  state='count';count=4.8;raceT=0;finT=0;results=null;lightState=0;msg='';rocket=0}
+  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg='';rocket=0}
 let rocket=0;
 const keys={},pressed={};
 function kd(c){if(!keys[c])pressed[c]=1;keys[c]=1;audioInit()}function ku(c){keys[c]=0}
@@ -1072,6 +1072,9 @@ function update(dt){
   for(let i=SHOTS.length-1;i>=0;i--){const p=SHOTS[i];p.life-=dt;const pr=proj(p.x,p.y,p.idx);p.idx=pr.i;const ta=Math.atan2(TNY[pr.i],TNX[pr.i]);p.a+=adiff(ta,p.a)*Math.min(1,4*dt);
     p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;let gone=p.life<0||Math.abs(pr.d)>(pr.d>0?WRA[pr.i]:WLA[pr.i]);
     for(const k of KARTS){if(k.net)continue;if(k===p.o&&p.life>3.2)continue;if(Math.hypot(k.x-p.x,k.y-p.y)<1.4){spinOut(k);gone=true;if(NET&&p.id)netEv({e:'rm',id:p.id});break}}if(gone)SHOTS.splice(i,1)}
+  // parciais: a cada 1/4 da volta guarda a hora em que cada kart passou
+  {const Q=L/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4){gapN=k.cpN;gapT=6}}}}
+  if(gapT>0)gapT-=dt;
   // colocação
   const rk=[...KARTS].sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
   // contramão
@@ -1120,6 +1123,25 @@ function drawMini(X,Y){ctx.save();ctx.translate(X,Y);ctx.lineJoin='round';const 
   for(const k of[...KARTS].reverse()){const x=(k.x-m.x0)*m.sc,y=(k.y-m.y0)*m.sc;ctx.fillStyle='#000';ctx.fillRect(x-4,y-4,8,8);ctx.fillStyle=CHARS[k.ci].kart;ctx.fillRect(x-3,y-3,6,6);if(k===PL){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.strokeRect(x-5,y-5,10,10)}}
   ctx.restore()}
 const ICONS=[null,icon(1),icon(2),icon(3)];
+// telinha das parciais: diferença de tempo de cada kart para o jogador no último 1/4 de volta
+let gapT=0,gapN=0;
+function gapRows(){const n=gapN,Tp=PL.cpT[n],P=n*L/4;
+  return KARTS.map(k=>{let g,est=false;if(k===PL)g=0;else if(k.cpT[n]!=null)g=k.cpT[n]-Tp;else{g=(raceT-Tp)+Math.max(0,P-k.prog)/Math.max(k.v,4);est=true}
+    return{k,g,est,n:k.pname||CHARS[k.ci].n}}).sort((a,b)=>a.g-b.g||(a.k===PL?-1:1))}
+function sec(g){return Math.abs(g).toFixed(1).replace('.',',')+'s'}
+function drawGaps(HL){if(!(gapT>0)||!PL||PL.cpT[gapN]==null)return;const R=gapRows(),a=Math.min(1,gapT*2,(6-gapT)*4);
+  ctx.save();ctx.globalAlpha=a;const x=HL+10,y=148,w=206,rh=13,h=34+R.length*rh+14;
+  ctx.fillStyle='rgba(8,10,40,.78)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='#ffd23f';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
+  const q=(gapN-1)%4+1,lp=Math.floor((gapN-1)/4)+1;
+  txt(q===4?'VOLTA '+lp+' COMPLETA':'PARCIAL '+q+'/4'+(LAPS>1?' · VOLTA '+lp:''),x+w/2,y+6,7,'#ffd23f','center',false);
+  const me=R.findIndex(r=>r.k===PL);let top;
+  if(me===0)top=R.length>1?'VOCÊ LIDERA POR '+sec(R[1].g):'VOCÊ NA FRENTE';else top='O 1º ESTÁ '+sec(R[0].g)+' À FRENTE';
+  txt(top,x+w/2,y+19,6,me===0?'#9fe8a8':'#fff','center',false);
+  R.forEach((r,i)=>{const yy=y+32+i*rh,mine=r.k===PL;if(mine){ctx.fillStyle='rgba(255,210,63,.28)';ctx.fillRect(x+4,yy-2,w-8,rh)}
+    ctx.fillStyle=CHARS[r.k.ci].kart;ctx.fillRect(x+30,yy+1,6,7);
+    txt((i+1)+'º',x+8,yy,7,mine?'#ffd23f':'#cfe0ff','left',false);txt(mine?'VOCÊ':r.n.slice(0,10),x+42,yy,7,mine?'#ffd23f':'#fff','left',false);
+    if(!mine)txt((r.g<0?'-':'+')+sec(r.g),x+w-8,yy,7,r.g<0?'#ff9a3c':'#7ee08a','right',false)});
+  txt('- na sua frente   + atrás',x+w/2,y+h-12,6,'#9a96c6','center',false);ctx.restore()}
 function hud(){
   const HL=-OX,HR=OX;txt('VOLTA '+Math.min(LAPS,Math.max(1,PL.lap))+'/'+LAPS,HL+14,12,16,'#ffd23f');
   txt(fmt(raceT),HL+14,36,16,'#fff');
@@ -1138,6 +1160,7 @@ function hud(){
       ctx.moveTo(256+c*R0,cy+sn*R0);ctx.lineTo(256+c*R1,cy+sn*R1)}ctx.stroke()}
   if(NET)txt('ONLINE'+(NET.ping?' '+NET.ping+' ms':''),HR+492,88,6,'#9fe8a8','right');
   drawMini(HR+400,300);
+  drawGaps(HL);
   // placa de rua
   if(CIR.party&&PL&&PL.fin&&PL.place<=3&&(state==='done'||state==='result')){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9','#ffffff','#ff9f0a'];
     for(let i=0;i<230;i++){const h1=(i*0.6180339)%1,h2=(i*0.754877)%1,sp=70+h2*90;const y=((time*sp+h1*470)%470)-12,x=((h2*WL+Math.sin(time*2.2+i)*18+(i%2?-1:1)*y*.12)%WL+WL)%WL-OX;ctx.fillStyle=CF[i%7];const w=(Math.sin(time*9+i)*.5+.5)*6+1.5;ctx.fillRect(x,y,w,4)}}
@@ -1153,7 +1176,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.15.0';
+const VERSION='0.16.0';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
