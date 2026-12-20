@@ -49,7 +49,25 @@ function buildTrack(){
   for(let i=0;i<N;i+=3){let best=18,nm='';for(const s of segs){const d=dseg(TX[i],TY[i],s[0],s[1],s[2],s[3]);if(d<best){best=d;nm=s[4]}}for(let k=0;k<3&&i+k<N;k++)NAME[i+k]=nm}
   for(let i=0;i<N;i++)if(!NAME[i])NAME[i]=NAME[(i+N-1)%N];
   NAME=NAME.map(n=>n.replace(/^Rodovia Governador Leonel de Moura Brizola$/i,'Rodovia BR-386').replace('Avenida','Av.').replace('Senador Alberto','Sen. Alberto').toUpperCase());
-  S0=SZ=CIR.sz;BOXS=CIR.boxs;LAPS=CIR.laps}
+  S0=SZ=CIR.sz;BOXS=CIR.boxs;LAPS=CIR.laps;buildLine()}
+// traçado ideal: a linha de menor curvatura dentro do asfalto (abre, tangencia e abre de novo), por relaxação.
+// RL = deslocamento lateral da linha em cada amostra; KR = curvatura da linha. A IA segue esta linha e mede por ela a velocidade de curva.
+let RL=null,KR=null;
+function buildLine(){const n=N;RL=new Float32Array(n);KR=new Float32Array(n);const lim=new Float32Array(n);for(let i=0;i<n;i++)lim[i]=Math.max(0,HWA[i]-1.0);
+  for(const [st,it] of [[24,60],[12,120],[6,160],[3,200]])for(let r=0;r<it;r++)for(let i=0;i<n;i++){const a=(i+n-st)%n,b=(i+st)%n;
+    const mx=(TX[a]-TNY[a]*RL[a]+TX[b]-TNY[b]*RL[b])*.5,my=(TY[a]+TNX[a]*RL[a]+TY[b]+TNX[b]*RL[b])*.5;
+    const d=-(mx-TX[i])*TNY[i]+(my-TY[i])*TNX[i];let v=RL[i]+(d-RL[i])*.7;RL[i]=v<-lim[i]?-lim[i]:v>lim[i]?lim[i]:v}
+  // refino pela curvatura de verdade (raio do círculo por 3 pontos): a relaxação acima puxa demais para dentro nos retornos fechados
+  {const px=i=>TX[i]-TNY[i]*RL[i],py=i=>TY[i]+TNX[i]*RL[i];
+   const men=(a,b,c)=>{const ax=px(a),ay=py(a),bx=px(b),by=py(b),cx=px(c),cy=py(c);const cr=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax);const l=Math.hypot(bx-ax,by-ay)*Math.hypot(cx-bx,cy-by)*Math.hypot(cx-ax,cy-ay);return l>1e-9?2*cr/l:0};
+   for(const st of [8,4])for(const dl of [.6,.25,.1])for(let r=0;r<10;r++)for(let i=0;i<n;i++){const a=(i+n-st)%n,a2=(i+n-2*st)%n,b=(i+st)%n,b2=(i+2*st)%n,d0=RL[i];
+     const E=()=>{const k1=men(a,i,b),k2=men(a2,a,i),k3=men(i,b,b2);return k1*k1+k2*k2+k3*k3};let be=E(),bd=d0;
+     for(const d of [d0-dl,d0+dl]){if(d<-lim[i]||d>lim[i])continue;RL[i]=d;const e=E();if(e<be){be=e;bd=d}}RL[i]=bd}}
+  // alisa as quinas onde a linha encosta no limite da pista
+  for(let r=0;r<6;r++){const T=Float32Array.from(RL);for(let i=0;i<n;i++){let a=0;for(let j=-3;j<=3;j++)a+=T[(i+j+n)%n];const v=a/7;RL[i]=v<-lim[i]?-lim[i]:v>lim[i]?lim[i]:v}}
+  const PX=new Float32Array(n),PY=new Float32Array(n);for(let i=0;i<n;i++){PX[i]=TX[i]-TNY[i]*RL[i];PY[i]=TY[i]+TNX[i]*RL[i]}
+  const H=new Float32Array(n);for(let i=0;i<n;i++){const a=(i+n-2)%n,b=(i+2)%n;H[i]=Math.atan2(PY[b]-PY[a],PX[b]-PX[a])}
+  for(let i=0;i<n;i++){const a=(i+n-4)%n,b=(i+4)%n;let ln=0;for(let j=a;j!==b;j=(j+1)%n){const q=(j+1)%n;ln+=Math.hypot(PX[q]-PX[j],PY[q]-PY[j])}KR[i]=adiff(H[b],H[a])/Math.max(1,ln)}}
 const idxOf=s=>Math.floor((((s%L)+L)%L)/DS)%N;
 function dseg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,t=clamp(((px-ax)*dx+(py-ay)*dy)/l,0,1);return Math.hypot(px-ax-t*dx,py-ay-t*dy)}
 // projeção na pista: i (amostra), s (m), d (lateral, + = direita)
@@ -657,7 +675,7 @@ function duskPost(){const t=DUSK,m=kf(DK,t),mr=m[1]*256|0,mg=m[2]*256|0,mb=m[3]*
       if((c>>>24)===0xfe){PX[i]=(c|0xff000000)>>>0;continue}
       PX[i]=(255<<24|LB[c>>16&255]<<16|LG[c>>8&255]<<8|LR[c&255])>>>0}}}
 // ?perf no endereço: guarda o tempo de desenho (para medir em aparelhos)
-const PERF=/[?&]perf/.test(location.search)?{n:0,ms:0,auto:/perf=auto/.test(location.search)}:null;if(PERF)window.lbkPerf=PERF;
+const PERF=/[?&]perf/.test(location.search)?{n:0,ms:0,auto:/perf=auto/.test(location.search)}:null;if(PERF){window.lbkPerf=PERF;window.lbkEval=c=>eval(c)}
 function render(){const tp=PERF?performance.now():0;
   const ca=Math.cos(cam.a),sa=Math.sin(cam.a);
   DUSK=CIR&&CIR.dusk?((state==='race'||state==='done'||state==='result')&&PL?clamp(PL.prog/L,0,1):(state==='count'?0:.15)):-1;NW=DUSK<0?0:clamp((DUSK-.42)/.4,0,1);
@@ -709,7 +727,7 @@ function render(){const tp=PERF?performance.now():0;
   for(const p of SHOTS)add(p.x,p.y,.2,SPRITES.pinhao,.7);
   for(const p of SPL){const ex=p.x-cam.x,ey=p.y-cam.y;const e2=ex*ex+ey*ey;if(e2<42||e2>38*38)continue;p.wv?add(p.x,p.y,p.z,SPRITES['wave'+((p.t*5|0)&1)],p.wv*(1.5-p.t*.5)):add(p.x,p.y,p.z,SPRITES['drop'+((p.t*7|0)&1)],.55)}
   for(const w of WALK){const i=idxOf(w.s),W=w.sd>0?WRA[i]:WLA[i];const q=ptAt(w.s,w.sd*(W-.5+w.o));add(q[0],q[1],0,SPRITES['stu'+w.k+(((time*6+w.ph)|0)&1)],.95)}
-  for(const k of KARTS){const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
+  for(const k of KARTS){if(k.dq)continue;const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
     let fi=((Math.round(rel/(2*Math.PI)*KF)%KF)+KF)%KF;add(k.x,k.y,k.hz,KSPR[k.ci][fi],3.2,k,elv(k.s));}
   list.sort((a,b)=>b.zz-a.zz);
   for(const it of list){const sc=F/it.zz,s=it.s;const w=it.w*sc,h=w*s.h/s.w;const yb=Y0+(CAMH-it.z-it.r)*sc;
@@ -837,23 +855,42 @@ function buildBanner(){const c=cnv(128,14),g=c.getContext('2d');g.font='14px '+F
 // ---------------------------------------------------------------- corrida
 const CC=[{n:'50cc',v:22},{n:'100cc',v:26.5},{n:'150cc',v:31}];
 let pick=0,KARTS=[],PL,BOXES=[],PEELS=[],SHOTS=[],time=0,state='load',raceT=0,count=0,lightState=0,cc=1,sel=0,menuI=0,results=null,msg='',msgT=0,paused=false,finT=0,bestLap=null,lastName='',nameT=0,wrongT=0;
+// dificuldade por cilindrada: v = velocidade máx. da IA, al = quanto da aderência a IA usa nas curvas, var = quanto ela se afasta do traçado ideal,
+// rub = ajuda/atraso do elástico (atrás, à frente), q = tempo de qualificação da IA (multiplica a volta simulada)
+const GRIP=26;// aderência lateral do kart no seco (m/s²): passar disso faz o kart escorregar para fora e perder velocidade
+const DIF=[{v:.95,al:.58,var:1.7,rub:[.06,.10],q:1.045},{v:.99,al:.68,var:1.1,rub:[.07,.13],q:1.012},{v:1.015,al:.75,var:.7,rub:[.07,.15],q:1.0}];
+// opções da próxima corrida (campeonato): {q:1} qualificação, {grid:[ci...],rain} largada pela ordem da qualificação
+let NXT=null,QL=null,CH=null,CHP='',FF=0;
+function mkKart(ci,g,pid,NS,me){const s=S0-6-g*7,d=gridD(g);const p=ptAt(s,d);const a=Math.atan2(TNY[Math.floor(((s%L)+L)%L/DS)],TNX[Math.floor(((s%L)+L)%L/DS)]);
+  const k={ci,x:p[0],y:p[1],a,m:a,v:0,hz:0,hv:0,drift:0,dc:0,boost:0,spin:0,item:0,roul:0,lap:0,idx:-1,s:0,d:0,prog:0,cpN:0,cpT:[],half:false,fin:0,lapStart:0,laps:[],steer:0,ai:NS?(pid===-1&&NET.host):ci!==sel,pid,net:NS?(pid!==me&&!(pid===-1&&NET.host)):false,pname:NS&&pid>=0?((NET.players.find(p=>p.id===pid)||{}).name||''):'',
+    lane:(rnd()-.5)*2,laneT:0,skill:.94+((ci*37)%7)/100,itemT:2+rnd()*4,bump:0,place:g+1,dq:0,stopT:0,pk:null};
+  const pr=proj(k.x,k.y,-1);k.idx=pr.i;k.s=pr.s;k.prog=-((S0-pr.s+L)%L);return k}
 function newRace(net){
   if(net&&net.t==='start'&&!NET)net=null;if(net&&net.t==='start')cc=net.cc;
+  const O=(!net&&NXT)||{};NXT=null;QL=O.q?{t0:0,sim:null,ai:null}:null;LAPS=O.q?2:CIR.laps;
   recStart();paused=false;
   RAIN=null;restorePud();
   if(net&&net.t==='start'){RAIN=net.rain;if(RAIN&&CIR.pud){if(net.pud){PUD=net.pud.map(a=>({s:a[0],d:a[1],r:a[2],x:a[3],y:a[4]}));paintPud()}else makePud()}}
+  else if(O.rain!==undefined){RAIN=O.rain;if(RAIN&&CIR.pud)makePud()}
   else if(CIR.rain&&Math.random()<CIR.rain){const len=1700+Math.random()*1500;RAIN={a:(S0+500+Math.random()*(L-len-700))%L,len};if(CIR.pud)makePud()}
+  if(CH)CH.rain=RAIN;
   KARTS=[];PEELS=[];SHOTS=[];const order=[];for(let i=0;i<8;i++)if(i!==sel)order.push(i);
-  const grid=[0,1,2,3,4,5,6,7];// player sai em 5º
   const NS=net&&net.t==='start'?net.slots:null,me=NET?NET.myId:0;
-  const slots=NS?NS.map(q=>q.ci):[...order.slice(0,4),sel,...order.slice(4)];
-  slots.forEach((ci,g)=>{const pid=NS?NS[g].pid:(ci===sel?0:-1);const s=S0-6-g*7,d=gridD(g);const p=ptAt(s,d);const a=Math.atan2(TNY[Math.floor(((s%L)+L)%L/DS)],TNX[Math.floor(((s%L)+L)%L/DS)]);
-    const k={ci,x:p[0],y:p[1],a,m:a,v:0,hz:0,hv:0,drift:0,dc:0,boost:0,spin:0,item:0,roul:0,lap:0,idx:-1,s:0,d:0,prog:0,cpN:0,cpT:[],half:false,fin:0,lapStart:0,laps:[],steer:0,ai:NS?(pid===-1&&NET.host):ci!==sel,pid,net:NS?(pid!==me&&!(pid===-1&&NET.host)):false,pname:NS&&pid>=0?((NET.players.find(p=>p.id===pid)||{}).name||''):'',
-      lane:(rnd()-.5)*5,laneT:0,skill:.94+((ci*37)%7)/100,itemT:2+rnd()*4,bump:0,place:g+1};
-    const pr=proj(k.x,k.y,-1);k.idx=pr.i;k.s=pr.s;k.prog=-((S0-pr.s+L)%L);KARTS.push(k);if(NS?pid===me:!k.ai)PL=k});
-  BOXES=[];for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
+  // player sai em 5º; no campeonato pela ordem da qualificação; na qualificação sai sozinho
+  const slots=NS?NS.map(q=>q.ci):O.q?[sel]:O.grid?O.grid:[...order.slice(0,4),sel,...order.slice(4)];
+  slots.forEach((ci,g)=>{const pid=NS?NS[g].pid:(ci===sel?0:-1);const k=mkKart(ci,g,pid,NS,me);KARTS.push(k);if(NS?pid===me:!k.ai)PL=k});
+  BOXES=[];if(!O.q)for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
+  if(QL)QL.sim=simStart();
   cam.a=PL.a;cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a);
-  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg='';rocket=0}
+  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0}
+// volta simulada: um kart da IA sozinho na pista, com a mesma física, 2 voltas; dá o tempo de referência da qualificação.
+// roda aos pedaços (um pouco a cada quadro) para não travar a tela
+function simStart(){const k=mkKart(0,0,-1,null,0);k.ai=true;k.skill=.97;k.rub=1;k.sim=1;return{k,t:0,ts:[],lap:0,done:false,best:null}}
+function simRun(S,steps){if(!S||S.done)return;const sv=KARTS,k=S.k;KARTS=[k];
+  try{for(let n=0;n<steps;n++){k.rub=1;const inp=aiInput(k,DT);physics(k,inp,DT);S.t+=DT;
+    const nl=Math.floor(k.prog/L)+1;if(k.prog>0&&nl>S.lap){S.ts.push(S.t);S.lap=nl;if(S.ts.length>=3){S.done=true;break}}
+    if(S.t>60+3*L/2){S.done=true;break}}}finally{KARTS=sv}
+  if(S.done){const lp=[];for(let i=1;i<S.ts.length;i++)lp.push(S.ts[i]-S.ts[i-1]);S.laps=lp;S.best=lp.length?Math.min(...lp):S.t}}
 let rocket=0;
 const keys={},pressed={};
 function kd(c){if(!keys[c])pressed[c]=1;keys[c]=1;audioInit()}function ku(c){keys[c]=0}
@@ -877,7 +914,7 @@ function gpPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator
     const nb=gp.buttons.map((x,i)=>b(i));if(padWait){for(let i=0;i<nb.length;i++)if(nb[i]&&!gpBtn[i]){CFG.pad[GACT[padSel][1]]=i;padWait=false;saveCfg();sfx('item')}gpBtn=nb;return}gpBtn=nb;
     if(b(14)||ax<-.4)G.ArrowLeft=1;if(b(15)||ax>.4)G.ArrowRight=1;
     if(race){if(b(P.acc)||b(7))G.ArrowUp=1;if(b(P.brk)||b(6))G.ArrowDown=1;if(b(P.hop))G.Space=1;if(b(P.item))G.KeyX=1;if(b(P.pause))G.KeyP=1}
-    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='pad'||state==='net'||state==='title'||state==='recs'))G.Escape=1}}
+    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='pad'||state==='net'||state==='title'||state==='recs'||state==='cmenu'||state==='camp'||(state==='select'&&CHSEL)))G.Escape=1}}
   else padName='';
   for(const k in G)if(!gpPrev[k])kd(k);for(const k in gpPrev)if(!G[k])ku(k);gpPrev=G}
 function padScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);txt('CONTROLES',256,26,22,'#ffd23f','center');
@@ -912,10 +949,10 @@ function useItem(k){const it=k.item;if(!it||k.roul>0)return;k.item=0;
 function spinOut(k){if(k.spin>0)return;k.spin=1.1;k.drift=0;k.dc=0;k.boost=0;if(k===PL)sfx('spin')}
 
 function physics(k,inp,dt){
-  const vm=CIR.vmul?CIR.vmul[cc]:1,vmax0=CC[cc].v*vm*(k.ai?k.skill*k.rub:1);
+  const vm=CIR.vmul?CIR.vmul[cc]:1,vmax0=CC[cc].v*vm*(k.ai?k.skill*k.rub*DIF[cc].v:1);
   // pulo
   k.hv-=30*dt;k.hz=Math.max(0,k.hz+k.hv*dt);if(k.hz===0)k.hv=0;
-  if(k.ai&&!k.fin||k.fin){if(Math.abs(k.v)<2&&k.spin<=0)k.stuck=(k.stuck||0)+dt;else k.stuck=0;if(k.stuck>1.5){const p=ptAt(k.s+3,clamp(k.lane,-3,3));k.x=p[0];k.y=p[1];k.a=k.m=Math.atan2(TNY[k.idx],TNX[k.idx]);k.v=4;k.stuck=0}}
+  if(k.ai&&!k.fin||k.fin){if(Math.abs(k.v)<2&&k.spin<=0)k.stuck=(k.stuck||0)+dt;else k.stuck=0;if(k.stuck>1.5){const p=ptAt(k.s+3,clamp(RL[k.idx]+k.lane,-3,3));k.x=p[0];k.y=p[1];k.a=k.m=Math.atan2(TNY[k.idx],TNX[k.idx]);k.v=4;k.stuck=0}}
   if(k.spin>0){k.spin-=dt;k.a+=13*dt;k.v*=Math.pow(.25,dt);moveK(k,dt);return}
   const pr=proj(k.x,k.y,k.idx);const off=Math.abs(pr.d)>HWA[pr.i]+.4;
   let vmax=vmax0*(off?.55:1)+(k.boost>0?(vm>1?6:8):0);
@@ -949,13 +986,17 @@ function physics(k,inp,dt){
   if(k.drift){turn=k.drift*(1.15+.95*(k.steer*k.drift))*sp;k.dc+=dt*(1+(k.steer*k.drift>.3?.9:0))}
   else turn=k.steer*2.15*sp*(1-.25*Math.abs(k.v)/vmax0);
   if(k.v<0)turn=-turn;
+  // aderência: força lateral (v x giro) acima do limite = o kart escorrega para fora (gira menos) e perde velocidade.
+  // quem abre a curva, tangencia e freia antes passa mais rápido; derrapando dá para fechar mais, mas também arrasta
+  const wt=RAIN?wetAt(k.s):0;{const G=GRIP*(1-.45*wt)*(k.aq>0?.5:1)*(off?.8:1),al=Math.abs(turn*k.v);k.slide=0;
+    if(al>G&&k.v>6){const ex=al/G;if(!k.drift){turn*=(1+.3*(ex-1))/ex;k.v-=(al-G)*.32*dt;k.slide=ex-1}else if(ex>1.35)k.v-=(al-1.35*G)*.12*dt}}
   k.a+=turn*dt;if(!k.drift)k.v-=Math.abs(turn)*k.v*.05*dt;
-  const wt=RAIN?wetAt(k.s):0;if(k===PL&&RAIN){const z=wt>.5?1:wt<.05?0:k.wz;if(z!==k.wz&&k.wz!==undefined){msg=z?'CHUVA! PISTA MOLHADA':'PISTA SECA';msgT=1.8;if(z)sfx('item')}k.wz=z}
+  if(k===PL&&RAIN){const z=wt>.5?1:wt<.05?0:k.wz;if(z!==k.wz&&k.wz!==undefined){msg=z?'CHUVA! PISTA MOLHADA':'PISTA SECA';msgT=1.8;if(z)sfx('item')}k.wz=z}
   if(PUD.length&&k.hz===0){let hit=null;for(const p of PUD){const ds=Math.abs(((p.s-k.s+L*1.5)%L)-L/2);if(ds<p.r*1.4+.6&&Math.abs(p.d-k.d)<p.r+.5){hit=p;break}}
     if(hit&&!k.inP&&k.v>6){k.aq=.75+Math.min(.5,k.v/60);k.yk=(Math.random()<.5?-1:1)*(.8+Math.random()*1.1)*Math.min(1,k.v/30);k.v*=.86;splash(k,Math.sign(k.d)||1);if(k===PL){msg='POÇA! AQUAPLANAGEM';msgT=1.2;sfx('bump')}}k.inP=!!hit}
   if(k.aq>0){k.aq-=dt;k.a+=k.yk*dt;k.yk*=Math.pow(.35,dt)}
   const grip=(k.drift?3.2:12)*(1-wt*.72)*(k.aq>0?.12:1);k.m+=adiff(k.a,k.m)*Math.min(1,grip*dt);if(wt>0&&k.v>0)k.v-=wt*Math.abs(adiff(k.a,k.m))*k.v*.9*dt;
-  if(k===PL){const vf=clamp(k.v/vmax0,0,1.2),slip=Math.abs(adiff(k.a,k.m));let q=0;if(k.v>9){q=Math.max(clamp((Math.abs(turn)*vf-1.15)/.6,0,1),k.drift?.8:0,clamp((slip-.1)/.25,0,1),inp.brk&&k.v>14?.7*vf:0)}k.sq=(k.sq||0)+(q-(k.sq||0))*Math.min(1,dt*9)}
+  if(k===PL){const vf=clamp(k.v/vmax0,0,1.2),slip=Math.abs(adiff(k.a,k.m));let q=0;if(k.v>9){q=Math.max(clamp((Math.abs(turn)*vf-1.15)/.6,0,1),k.drift?.8:0,clamp((slip-.1)/.25,0,1),clamp(k.slide*2,0,.9),inp.brk&&k.v>14?.7*vf:0)}k.sq=(k.sq||0)+(q-(k.sq||0))*Math.min(1,dt*9)}
   moveK(k,dt)}
 function moveK(k,dt){
   k.x+=Math.cos(k.m)*k.v*dt;k.y+=Math.sin(k.m)*k.v*dt;
@@ -970,16 +1011,17 @@ function moveK(k,dt){
   const q=proj(k.x,k.y,k.idx);let ds=q.s-k.s;if(ds<-L/2)ds+=L;if(ds>L/2)ds-=L;k.prog+=ds;k.s=q.s;k.idx=q.i;k.d=q.d}
 
 function aiInput(k,dt){
-  k.laneT-=dt;if(k.laneT<0){k.laneT=2+rnd()*3;k.lane=clamp(k.lane+(rnd()-.5)*4,-HWA[k.idx]+1.4,HWA[k.idx]-1.4)}
-  const i1=(k.idx+1)%N,spc=Math.max(1,Math.hypot(TX[i1]-TX[k.idx],TY[i1]-TY[k.idx])/DS);const la=(6+Math.max(0,k.v)*.45)/spc;const tg=ptAt(k.s+la,k.lane);
+  // segue o traçado ideal (RL) com um desvio que muda de tempos em tempos; quanto mais difícil, mais colado na linha
+  const DF=DIF[cc],sw=DF.var*(1.3-(k.skill-.94)*5);k.laneT-=dt;if(k.laneT<0){k.laneT=2+rnd()*3;k.lane=(rnd()-.5)*2*sw}
+  const i1=(k.idx+1)%N,spc=Math.max(1,Math.hypot(TX[i1]-TX[k.idx],TY[i1]-TY[k.idx])/DS);const la=(6+Math.max(0,k.v)*.45)/spc;const ja=idxOf(k.s+la);
   // desvia de karts e cascas à frente
   let dodge=0;for(const o of KARTS){if(o===k)continue;let ds=o.prog-k.prog;if(ds>0&&ds<12&&Math.abs(o.d-k.d)<2.2)dodge+=(k.d>o.d?1:-1)*1.8}
   for(const p of PUD){let ds=p.s-k.s;if(ds<0)ds+=L;if(ds<30&&Math.abs(p.d-k.d)<p.r+1.5&&k.skill>.93)dodge+=(k.d>p.d?1:-1)*3.2}
   for(const p of PEELS){const pp=proj(p.x,p.y,k.idx);let ds=pp.s-k.s;if(ds<0)ds+=L;if(ds<22&&Math.abs(pp.d-k.d)<2)dodge+=(k.d>pp.d?1:-1)*2.5}
-  const hw=HWA[idxOf(k.s+la)]-1.1;const t2=ptAt(k.s+la,clamp(k.lane+dodge,-hw,hw));
+  const hw=HWA[ja]-1.0;const t2=ptAt(k.s+la,clamp(RL[ja]+k.lane+dodge,-hw,hw));
   const want=Math.atan2(t2[1]-k.y,t2[0]-k.x);const st=clamp(adiff(want,k.a)*2.6,-1,1);
   // velocidade-alvo pela curvatura à frente
-  let vt=99;const AL=12+(k.skill-.94)*40;for(let s=0;s<70;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(K[i]));const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*14*s))}
+  let vt=99;const AL=GRIP*DF.al*(1+(k.skill-.97)*2)*(RAIN?1-.45*wetAt(k.s):1);for(let s=0;s<90;s+=4){const i=Math.floor(((k.s+s)%L+L)%L/DS)%N;const r=1/Math.max(1e-4,Math.abs(KR[i])+Math.abs(k.lane)*.002);const vc=Math.sqrt(AL*r);vt=Math.min(vt,Math.sqrt(vc*vc+2*14*s))}
   const acc=k.v<vt,brk=k.v>vt+2;
   // itens
   k.itemT-=dt;let use=false;if(k.item&&k.roul<=0&&k.itemT<0){if(k.item===1&&vt>25)use=true;if(k.item===2&&(rnd()<.01||KARTS.some(o=>o!==k&&k.prog-o.prog>0&&k.prog-o.prog<25)))use=true;
@@ -999,8 +1041,9 @@ function update(dt){
   if(paused)return;
   raceT+=dt;if(state==='done')finT+=dt;
   // rubber band
-  for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog;k.rub=CIR.draft?1+clamp(diff/260,-.07,.15):1+clamp(diff/500,-.1,.12)}
-  for(const k of KARTS){let inp;if(k.net){netKart(k,dt);continue}
+  for(const k of KARTS){if(!k.ai){k.rub=1;continue}const diff=PL.prog-k.prog,R=DIF[cc].rub;k.rub=QL?1:CIR.draft?1+clamp(diff/260,-R[0],R[1]):1+clamp(diff/500,-R[0]-.03,R[1]-.03)}
+  if(QL&&QL.sim&&!QL.sim.done)simRun(QL.sim,400);
+  for(const k of KARTS){let inp;if(k.dq)continue;if(k.net){netKart(k,dt);continue}
     if(k.fin){inp=aiInput(k,dt);inp.acc=k.v<14;inp.brk=k.v>16}
     else if(k.ai||(PERF&&PERF.auto))inp=aiInput(k,dt);
     else{inp={acc:!!keys.ArrowUp||!!keys.KeyW,brk:!!keys.ArrowDown||!!keys.KeyS,st:(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),hop:!!(keys.Space||keys.ShiftLeft||keys.KeyC),hopP:hit('Space')||hit('ShiftLeft')||hit('KeyC')};
@@ -1014,28 +1057,32 @@ function update(dt){
     if(nl>Math.max(1,k.lap)&&k.prog>0){if(k.lap>=1){k.laps.push(raceT-k.lapStart);k.lapStart=raceT;if(k===PL)recLap(k.laps[k.laps.length-1]);if(k===PL&&!k.fin){if(nl===LAPS){msg='VOLTA FINAL!';msgT=2;sfx('final')}}}k.lap=nl;
       if(k.lap>LAPS&&!k.fin){k.fin=raceT;if(k===PL){finishRace()}}}
     if(k.lap===0&&k.prog>0){k.lap=1;k.lapStart=raceT}
+    // parado (sem andar 8 m para a frente) por 1min30 = desclassificado, mesmo liderando
+    if(!k.ai&&!k.fin&&state==='race'){if(k.pk==null||k.prog>k.pk+8){k.pk=k.prog;k.stopT=0}else{k.stopT+=dt;if(k.stopT>=STOPMAX)dsq(k,1)}}
   }
   // kart x kart
-  for(let i=0;i<KARTS.length;i++)for(let j=i+1;j<KARTS.length;j++){const a=KARTS[i],b=KARTS[j];const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+  for(let i=0;i<KARTS.length;i++)for(let j=i+1;j<KARTS.length;j++){const a=KARTS[i],b=KARTS[j];if(a.dq||b.dq)continue;const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
     if(d<1.6&&d>0){const e=(1.6-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*e;a.y-=ny*e;b.x+=nx*e;b.y+=ny*e;const bk=a.prog<b.prog?a:b,fr=bk===a?b:a,sg=bk===a?1:-1,rear=(nx*Math.cos(fr.m)+ny*Math.sin(fr.m))*sg>.55&&bk.v>fr.v-.5;
       // batida por trás: quem bateu perde velocidade; o da frente ganha um empurrão
       if(rear){const cl=Math.max(0,bk.v-fr.v);fr.v+=Math.min(3.5,1.2+cl*.45);bk.v=bk.v*.62-.8;const ex=e*2;bk.x-=nx*sg*ex*.5;bk.y-=ny*sg*ex*.5;}
       else{const av=(a.v+b.v)/2;a.v=a.v*.8+av*.2-.4;b.v=b.v*.8+av*.2-.4}if((a===PL||b===PL)&&a.bump<=0){sfx('bump');a.bump=.4}}}
   // caixas
-  for(const b of BOXES){if(b.t>0){b.t-=dt;continue}for(const k of KARTS){if(k.net)continue;if(Math.hypot(k.x-b.x,k.y-b.y)<1.6){b.t=3;if(NET)netEv({e:'box',i:BOXES.indexOf(b)});if(!k.item){k.item=itemRoll(k);k.roul=k===PL?1.2:.5;if(k===PL)sfx('box')}break}}}
+  for(const b of BOXES){if(b.t>0){b.t-=dt;continue}for(const k of KARTS){if(k.net||k.dq)continue;if(Math.hypot(k.x-b.x,k.y-b.y)<1.6){b.t=3;if(NET)netEv({e:'box',i:BOXES.indexOf(b)});if(!k.item){k.item=itemRoll(k);k.roul=k===PL?1.2:.5;if(k===PL)sfx('box')}break}}}
   for(let i=PEELS.length-1;i>=0;i--){const p=PEELS[i];p.t-=dt;for(const k of KARTS){if(k.net)continue;if((k!==p.o||p.t<0)&&k.hz<.3&&Math.hypot(k.x-p.x,k.y-p.y)<1.2){spinOut(k);PEELS.splice(i,1);if(NET&&p.id)netEv({e:'rm',id:p.id});break}}}
   for(let i=SHOTS.length-1;i>=0;i--){const p=SHOTS[i];p.life-=dt;const pr=proj(p.x,p.y,p.idx);p.idx=pr.i;const ta=Math.atan2(TNY[pr.i],TNX[pr.i]);p.a+=adiff(ta,p.a)*Math.min(1,4*dt);
     p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;let gone=p.life<0||Math.abs(pr.d)>(pr.d>0?WRA[pr.i]:WLA[pr.i]);
     for(const k of KARTS){if(k.net)continue;if(k===p.o&&p.life>3.2)continue;if(Math.hypot(k.x-p.x,k.y-p.y)<1.4){spinOut(k);gone=true;if(NET&&p.id)netEv({e:'rm',id:p.id});break}}if(gone)SHOTS.splice(i,1)}
   // parciais: a cada 1/4 da volta guarda a hora em que cada kart passou
-  {const Q=L/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4){gapN=k.cpN;gapT=6}}}}
+  {const Q=L/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4&&!QL){gapN=k.cpN;gapT=6}}}}
   if(gapT>0)gapT-=dt;
   // colocação
-  const rk=[...KARTS].sort((a,b)=>(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
+  const rk=[...KARTS].sort((a,b)=>(a.dq||b.dq)?(a.dq?1:0)-(b.dq?1:0)||b.prog-a.prog:(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
   // contramão
   const ta=Math.atan2(TNY[PL.idx],TNX[PL.idx]);if(Math.cos(adiff(PL.m,ta))<-.3&&PL.v>3)wrongT+=dt;else wrongT=0;
   const nm=NAME[PL.idx];if(nm!==lastName){lastName=nm;nameT=3}nameT-=dt;msgT-=dt;
-  if(state==='done'&&finT>5)showResults();
+  if(state==='done'&&finT>(QL?3:5)&&!FF){if(QL)qualiDone();else{
+    // campeonato: se o jogador saiu (abandono ou desclassificação), a corrida dos outros é terminada na hora para valer a ordem final
+    if(CH&&PL.dq&&!NET){FF=1;let n=0;try{while(KARTS.some(k=>!k.fin&&!k.dq)&&n<60*900){update(DT);n++}}finally{FF=0}}showResults()}}
   {const on=CIR.cobble&&PL.hz===0&&state!=='title'&&CIR.cobble.some(([a,b])=>{const s0=((PL.s%L)+L)%L;return s0>=a&&s0<b})&&Math.abs(PL.d)<HWA[PL.idx]+.4;cobK+=((on?1:0)-cobK)*Math.min(1,dt*6);if(!on&&cobK<.01)cobK=0}
   updCam(dt);engine()}
 function updCam(dt){const t=PL.spin>0?PL.m:PL.a+(PL.drift?-PL.drift*.18:0);cam.a+=adiff(t,cam.a)*Math.min(1,(PL.spin>0?3:7)*dt);cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a)}
@@ -1063,9 +1110,70 @@ function recsScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);cup(118
   const r=REC[(LOADED>=0?LOADED:pick)+'-'+cc];if(r&&r.runs.length){txt('ÚLTIMAS CORRIDAS · '+CIRCS[LOADED>=0?LOADED:pick].n.replace('CIRCUITO ','')+' '+CC[cc].n,256,352,7,'#ffd23f','center');
     r.runs.slice(0,3).forEach((u,k)=>txt(u.d+'  '+u.pil+'  '+u.p+'º  '+fmt(u.t)+(u.t===r.race?' ★':''),256,368+k*14,7,'#fff','center'))}
   txt('ESC OU T VOLTA',256,424,7,'#b9b3ff','center')}
-function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);msg=PL.place===1?'VITÓRIA!':PL.place+'º LUGAR';msgT=5;sfx(PL.place<=3?'win':'final');
+function finishRace(){state='done';finT=0;const lp=PL.laps;const best=Math.min(...lp);
+  if(QL){msg=PL.dq?'SEM TEMPO':'QUALIFICAÇÃO ENCERRADA';msgT=3;sfx('final');return}
+  if(PL.dq){msg=PL.dq===2?'ABANDONO':'DESCLASSIFICADO';msgT=5;sfx('bump');return}
+  msg=PL.place===1?'VITÓRIA!':PL.place+'º LUGAR';msgT=5;sfx(PL.place<=3?'win':'final');
   recFinish();bestLap=recOf(recK).lap??best;if(recNew){msg='NOVO RECORDE!';msgT=5}}
-function showResults(){state='result';menuI=0;const rk=[...KARTS].sort((a,b)=>a.place-b.place);results=rk.map(k=>({n:k.pname||CHARS[k.ci].n,t:k.fin||null,me:k===PL,ci:k.ci,gap:k.fin?0:(PL.prog-k.prog)}))}
+// desclassifica (1 = parado 1min30) ou abandona (2): sai da pista e fica com 0 ponto
+const STOPMAX=90;
+function dsq(k,why){if(k.dq)return;k.dq=why;k.v=0;if(k===PL){finishRace()}}
+function showResults(){state='result';menuI=0;const rk=[...KARTS].sort((a,b)=>a.place-b.place);results=rk.map(k=>({n:k.pname||CHARS[k.ci].n,t:k.fin||null,me:k===PL,ci:k.ci,dq:k.dq,gap:k.fin?0:(PL.prog-k.prog)}));
+  if(CH&&!NET)chScore()}
+// ---------------------------------------------------------------- campeonato: os 4 circuitos em sequência, qualificação antes de cada um
+// pontos: 1º 10, 2º 5, 3º 3; os demais, abandono e desclassificação 0. Empate: mais vitórias, depois mais 2º, mais 3º, melhor média.
+// fica salvo neste navegador ('lbk-camp') para continuar outro dia
+const PTS=[10,5,3];
+function chSave(){try{CH?localStorage.setItem('lbk-camp',JSON.stringify({sel:CH.sel,cc:CH.cc,round:CH.round,pts:CH.pts,pl:CH.pl,last:CH.last})):localStorage.removeItem('lbk-camp')}catch(e){}}
+function chLoad(){try{const o=JSON.parse(localStorage.getItem('lbk-camp')||'null');if(o&&o.pts&&o.round<=CIRCS.length)return o}catch(e){}return null}
+function chNew(){CH={sel,cc,round:0,pts:[0,0,0,0,0,0,0,0],pl:[[],[],[],[],[],[],[],[]],last:null};chSave();chGo()}
+function chResume(o){CH=Object.assign({last:null},o);sel=CH.sel;cc=CH.cc;chGo()}
+function chGo(){CH.rain=undefined;CH.grid=null;CH.q=null;if(CH.round>=CIRCS.length){state='camp';CHP='end';menuI=0;sfx('win');return}
+  const ci=CH.round;pick=ci;const go=()=>{state='camp';CHP='intro';menuI=0};if(LOADED===ci){go();return}
+  state='loading';ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[ci].n,256,240,10,'#fff','center');
+  setTimeout(async()=>{await loadCircuit(ci);go();snap()},40)}
+// classificação: ordem dos 8 pilotos
+function chTable(){return[0,1,2,3,4,5,6,7].map(ci=>{const pl=CH.pl[ci],c=p=>pl.filter(x=>x===p).length,ok=pl.filter(x=>x>0);
+  return{ci,pts:CH.pts[ci],w:c(1),s2:c(2),s3:c(3),avg:ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:9}}).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.s2-a.s2||b.s3-a.s3||a.avg-b.avg||a.ci-b.ci)}
+function chScore(){if(CH.scored===CH.round)return;CH.scored=CH.round;const last={ci:CH.round,r:[]};
+  results.forEach((r,i)=>{const p=r.dq?0:(i<PTS.length?PTS[i]:0);r.pts=p;CH.pts[r.ci]+=p;CH.pl[r.ci].push(r.dq?0:i+1);last.r.push([r.ci,r.dq?0:i+1,p])});
+  CH.last=last;CH.round++;chSave()}
+// qualificação: o jogador corre 2 voltas sozinho; os rivais recebem o tempo da volta simulada x dificuldade x habilidade de cada um
+function qualiDone(){const S=QL.sim;while(S&&!S.done)simRun(S,4000);const ref=S&&S.best?S.best:60;const me=PL.laps.length&&!PL.dq?Math.min(...PL.laps):null;
+  const rows=[];for(let ci=0;ci<8;ci++){if(ci===sel){rows.push({ci,t:me,me:true});continue}const sk=.94+((ci*37)%7)/100;
+    rows.push({ci,t:ref*DIF[cc].q*(1+(.97-sk)*1.1)*(1+(rnd()-.5)*.012)})}
+  rows.sort((a,b)=>(a.t==null)-(b.t==null)||a.t-b.t);CH.q=rows;CH.grid=rows.map(r=>r.ci);CH.rain=RAIN;QL=null;LAPS=CIR.laps;state='camp';CHP='qres';menuI=0;sfx(rows[0].me?'win':'item')}
+function chStartQuali(){NXT={q:1};newRace()}
+function chStartRace(){NXT={grid:CH.grid,rain:CH.rain};newRace()}
+// ao abandonar (Esc na pausa): na qualificação vale a melhor volta feita; na corrida, 0 ponto
+function chAbandon(){paused=false;if(PL.fin||PL.dq)return;if(QL){if(PL.laps.length)PL.fin=raceT;else PL.dq=2;finishRace()}else dsq(PL,2)}
+function chBg(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);for(let y=0;y<448;y+=16){ctx.fillStyle=y%32?'#18164a':'#1c1a52';ctx.fillRect(-OX,y,WL,16)}}
+function chStand(y0,hl,n){const T=chTable();T.slice(0,n||8).forEach((r,i)=>{const y=y0+i*22,me=r.ci===CH.sel;if(me){ctx.fillStyle='#3a35a0';ctx.fillRect(86,y-5,340,20)}
+  ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(96,y-1,10,10);txt((i+1)+'º',118,y,9,i===0?'#ffd23f':'#fff');txt(me?CHARS[r.ci].n+' (VOCÊ)':CHARS[r.ci].n,150,y,9,me?'#ffd23f':'#fff');
+  const lr=hl&&CH.last&&CH.last.r.find(q=>q[0]===r.ci);if(lr&&lr[2])txt('+'+lr[2],360,y,8,'#9fe8a8','right');txt(r.pts+' pts',420,y,9,'#fff','right')})}
+function campScreen(){chBg();const C=CIRCS[Math.min(CH.round,CIRCS.length-1)];
+  txt('CAMPEONATO · '+CC[CH.cc].n,256,14,12,'#ffd23f','center');
+  if(CHP==='intro'){txt('ETAPA '+(CH.round+1)+' DE '+CIRCS.length,256,40,10,'#9fe8a8','center');txt(C.n,256,60,13,'#fff','center');txt(C.sub,256,82,7,'#cfe0ff','center');
+    txt('PRIMEIRO A QUALIFICAÇÃO: 2 VOLTAS SOZINHO,',256,104,7,'#fff','center');txt('SEM ITENS. A MELHOR VOLTA DEFINE O GRID.',256,116,7,'#fff','center');
+    if(CIRCS[CH.round].laps===1)txt('Circuito longo: na pausa (P), Esc encerra após a 1ª volta',256,130,6,'#b9b3ff','center');
+    txt('CLASSIFICAÇÃO',256,148,9,'#ffd23f','center');chStand(166,false);
+    txt('1º 10 pts · 2º 5 · 3º 3 · demais, abandono e desclassificado 0',256,350,6,'#b9b3ff','center');
+    const o=['IR PARA A QUALIFICAÇÃO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
+  else if(CHP==='qres'){txt('QUALIFICAÇÃO · '+C.n,256,38,10,'#fff','center');txt('GRID DE LARGADA',256,58,9,'#9fe8a8','center');
+    const p0=CH.q[0].t;CH.q.forEach((r,i)=>{const y=82+i*28;if(r.me){ctx.fillStyle='#3a35a0';ctx.fillRect(66,y-6,380,24)}ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(76,y,12,12);
+      txt((i+1)+'º',98,y,10,i===0?'#ffd23f':'#fff');txt(r.me?CHARS[r.ci].n+' (VOCÊ)':CHARS[r.ci].n,140,y,10,r.me?'#ffd23f':'#fff');
+      txt(r.t==null?'SEM TEMPO':i===0?fmt(r.t):'+'+(r.t-p0).toFixed(3).replace('.',','),436,y,9,'#cfe0ff','right')});
+    if(CH.q[0].me&&(time*3|0)&1)txt('POLE POSITION!',256,316,12,'#ffd23f','center');
+    const o=['LARGAR','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
+  else if(CHP==='table'){txt('CLASSIFICAÇÃO APÓS A ETAPA '+CH.round+' DE '+CIRCS.length,256,40,9,'#fff','center');chStand(70,true);
+    const o=[CH.round<CIRCS.length?'PRÓXIMA ETAPA':'VER O CAMPEÃO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
+  else if(CHP==='end'){const T=chTable(),w=T[0],me=w.ci===CH.sel;cup(232,40,4,true);txt(me?'VOCÊ É O CAMPEÃO!':'CAMPEÃO: '+CHARS[w.ci].n,256,104,me?16:13,'#ffd23f','center');
+    const mine=T.findIndex(r=>r.ci===CH.sel)+1;if(!me)txt('Você terminou em '+mine+'º lugar',256,128,8,'#fff','center');chStand(150,false);txt('ENTER volta ao início',256,400,9,(time*2|0)&1?'#ffd23f':'#fff','center');
+    if(me){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9'];for(let i=0;i<120;i++){const h1=(i*.618)%1,h2=(i*.7548)%1;const y=((time*(60+h2*80)+h1*470)%470)-12,x=(h2*WL+Math.sin(time*2+i)*14)%WL-OX;ctx.fillStyle=CF[i%5];ctx.fillRect(x,y,4,4)}}}}
+function campStep(){campScreen();const n=CHP==='end'?1:2;if(hit('ArrowUp')||hit('ArrowDown')){menuI=(menuI+1)%n;sfx('item')}
+  if(hit('Escape')){state='title';return}
+  if(ok()){sfx('item');if(CHP==='end'){CH=null;chSave();state='title';return}if(menuI===1){state='title';return}
+    if(CHP==='intro')chStartQuali();else if(CHP==='qres')chStartRace();else if(CHP==='table')chGo()}}
 
 // ---------------------------------------------------------------- HUD e telas (desenho em 2x)
 const fmt=t=>{if(t==null||!isFinite(t))return"--'--\"--";const m=Math.floor(t/60),s=Math.floor(t%60),c=Math.floor(t*100%100);return m+"'"+String(s).padStart(2,'0')+'"'+String(c).padStart(2,'0')};
@@ -1101,14 +1209,20 @@ function drawGaps(HL){if(!(gapT>0)||!PL||PL.cpT[gapN]==null)return;const R=gapRo
     if(!mine)txt((r.g<0?'-':'+')+sec(r.g),x+w-6,yy,7,r.g<0?'#ff9a3c':'#7ee08a','right')});
   txt('- à frente  + atrás',x+w/2,y+h-13,6,'#9a96c6','center',false);ctx.restore()}
 function hud(){
-  const HL=-OX,HR=OX;txt('VOLTA '+Math.min(LAPS,Math.max(1,PL.lap))+'/'+LAPS,HL+14,12,16,'#ffd23f');
+  const HL=-OX,HR=OX;txt((QL?'QUALI · VOLTA ':'VOLTA ')+Math.min(LAPS,Math.max(1,PL.lap))+'/'+LAPS,HL+14,12,QL?12:16,'#ffd23f');
   txt(fmt(raceT),HL+14,36,16,'#fff');
   {const r=REC[recK];if(recNew||recLapNew)cup(HL+176,34,1.7,recFlash>0);if(r&&r.race!=null)txt('REC '+fmt(r.race),HL+16,58,8,'#ffd23f');if(recFlash>0){recFlash-=1/60;if((time*6|0)&1)txt(recNew?'NOVO RECORDE!':'RECORDE DE VOLTA!',HL+16,72,8,'#fff6c0')}}
   // item
   ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(HR+420,10,72,72);ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.strokeRect(HR+422,12,68,68);
   if(PL.item){const ic=PL.roul>0?ICONS[1+((time*14|0)%3)]:ICONS[PL.item];ctx.imageSmoothingEnabled=false;ctx.drawImage(ic,HR+432,22,48,48)}
   // posição
-  const p=PL.place;const col=p===1?'#ffd23f':p<=3?'#ff9a3c':'#7fd6ff';txt(p+'º',HL+18,370,52,col);
+  if(QL){const lp=PL.laps,b=lp.length?Math.min(...lp):null;txt('MELHOR VOLTA',HL+18,350,8,'#9fe8a8');txt(fmt(b),HL+18,364,14,'#fff');if(PL.lap>=1&&!PL.fin)txt('VOLTA ATUAL '+fmt(raceT-PL.lapStart),HL+18,388,8,'#cfe0ff')}
+  else if(PL.dq)txt(PL.dq===2?'ABANDONO':'DESQ.',HL+18,380,20,'#ff7a6a');
+  else{const p=PL.place;const col=p===1?'#ffd23f':p<=3?'#ff9a3c':'#7fd6ff';txt(p+'º',HL+18,370,52,col)}
+  if(CH&&!NET&&!QL)txt('CAMPEONATO · ETAPA '+(CH.round+1)+'/'+CIRCS.length,HR+492,98,6,'#ffd23f','right');
+  // parado: aviso a partir de 30 s; com 1min30 desclassifica
+  if(PL.stopT>30&&!PL.fin&&!PL.dq&&state==='race'&&!paused){const r=Math.ceil(STOPMAX-PL.stopT);ctx.fillStyle='rgba(120,0,0,.78)';ctx.fillRect(96,206,320,52);
+    txt('KART PARADO!',256,212,14,(time*4|0)&1?'#fff':'#ffd23f','center');txt('DESCLASSIFICAÇÃO EM '+r+' s',256,236,10,'#fff','center')}
   // velocidade
   txt(Math.max(0,Math.round(PL.v*3.6))+' km/h',HL+150,416,12,'#fff');
   // turbo da derrapagem
@@ -1129,12 +1243,21 @@ function hud(){
   if(msgT>0&&msg)txt(msg,256,150,24,'#ffd23f','center');
   if(wrongT>1&&Math.floor(time*3)&1)txt('CONTRAMÃO!',256,190,22,'#ff4a3a','center');
   if(state==='count'&&lightState>=1&&lightState<=3)txt(String(4-lightState),256,170,40,'#fff','center')
-  if(paused){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-OX,0,WL,448);txt('PAUSA',256,190,28,'#ffd23f','center');txt('P para voltar · Esc para o menu',256,240,10,'#fff','center');txt('R volta ao início a corrida',256,264,10,'#ffd23f','center')}
+  if(paused){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(-OX,0,WL,448);txt('PAUSA',256,190,28,'#ffd23f','center');txt(CH?(QL?(PL.laps.length?'P volta · Esc encerra a qualificação':'P volta · Esc desiste (larga em último)'):'P volta · Esc abandona (0 ponto)'):'P para voltar · Esc para o menu',256,240,10,'#fff','center');txt('R volta ao início a corrida',256,264,10,'#ffd23f','center')}
 }
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.17.1';
+const VERSION='0.18.0';
+function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}CHSEL=true;state='select'}
+let CHSEL=false;
+function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
+  if(o){txt('Campeonato salvo: '+CHARS[o.sel].n+' · '+CC[o.cc].n,256,150,8,'#fff','center');txt(o.round>=CIRCS.length?'Todas as etapas corridas':'Próxima: etapa '+(o.round+1)+' de '+CIRCS.length+' · '+CIRCS[o.round].n,256,168,7,'#cfe0ff','center');
+    const t=[0,1,2,3,4,5,6,7].map(ci=>({ci,p:o.pts[ci]})).sort((a,b)=>b.p-a.p),me=t.findIndex(r=>r.ci===o.sel)+1;txt('Você está em '+me+'º com '+o.pts[o.sel]+' pts',256,186,7,'#9fe8a8','center')}
+  const opt=['CONTINUAR','NOVO CAMPEONATO','VOLTAR'];opt.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,240+i*26,12,menuI===i?'#ffd23f':'#fff','center'));
+  txt('O novo campeonato apaga o salvo',256,330,7,'#b9b3ff','center');
+  if(hit('ArrowUp')){menuI=(menuI+2)%3;sfx('item')}if(hit('ArrowDown')){menuI=(menuI+1)%3;sfx('item')}if(hit('Escape')){state='title';return}
+  if(ok()){sfx('item');if(menuI===0&&o)chResume(o);else if(menuI===1){CHSEL=true;state='select'}else state='title'}}
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
@@ -1146,7 +1269,7 @@ function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   txt('← → troca o circuito · 8 pilotos',256,400,8,'#cfe0ff','center');txt('v'+VERSION,504+OX,434,6,'rgba(207,224,255,.55)','right',false);if(TMOPEN)titleMenu()}
 // menu principal: abre com ENTER na tela inicial (itens em TMENU)
 let TMOPEN=false,tmI=0;
-const TMENU=[{n:'CORRIDA AVULSA',d:'Você contra os pilotos do computador',go:()=>goPick()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()}];
+const TMENU=[{n:'CORRIDA AVULSA',d:'Você contra os pilotos do computador',go:()=>{CH=null;goPick()}},{n:'CAMPEONATO',d:'Os 4 circuitos, com qualificação e pontos',go:()=>campMenu()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()}];
 const TMY=272;
 function titleMenu(){const h=46+TMENU.length*30;ctx.fillStyle='rgba(10,8,40,.93)';ctx.fillRect(-OX,TMY-4,WL,h+32);ctx.fillStyle='#0d0b2a';ctx.fillRect(96,TMY,320,h);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(96,TMY,320,h);
   txt('COMO VOCÊ QUER JOGAR?',256,TMY+10,10,'#ffd23f','center');
@@ -1155,25 +1278,27 @@ function titleMenu(){const h=46+TMENU.length*30;ctx.fillStyle='rgba(10,8,40,.93)
 function tmHit(y){for(let i=0;i<TMENU.length;i++){const yy=TMY+34+i*30;if(y>yy-5&&y<yy+23)return i}return -1}
 function tmGo(i){TMOPEN=false;tmI=i;sfx('item');TMENU[i].go()}
 function selectScreen(){ctx.fillStyle='#24206a';ctx.fillRect(-OX,0,WL,448);for(let y=0;y<448;y+=16){ctx.fillStyle=y%32?'#211d62':'#27237a';ctx.fillRect(-OX,y,WL,16)}
-  txt('ESCOLHA O PILOTO',256,16,16,'#ffd23f','center');
+  txt(CHSEL?'CAMPEONATO · ESCOLHA O PILOTO':'ESCOLHA O PILOTO',256,16,CHSEL?12:16,'#ffd23f','center');
   for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,x=20+cx*120,y=50+cy*150;const on=i===sel;ctx.fillStyle=on?'#ffd23f':'#0f0d33';ctx.fillRect(x,y,112,138);ctx.fillStyle=on?'#3a35a0':'#181550';ctx.fillRect(x+4,y+4,104,130);
     ctx.imageSmoothingEnabled=false;ctx.drawImage(PORT[i],x+8,y+8,96,80);txt(CHARS[i].n,x+56,y+94,8,on?'#ffd23f':'#fff','center');
     ctx.font='6px '+FONT;ctx.fillStyle='#bfc4ff';ctx.textAlign='center';const w=CHARS[i].d.split(' ');let l1='',l2='';for(const s of w){if((l1+' '+s).length<16&&!l2)l1+=(l1?' ':'')+s;else l2+=(l2?' ':'')+s}ctx.fillText(l1,x+56,y+110);ctx.fillText(l2,x+56,y+120)}
-  txt('CATEGORIA:  ◀ '+CC[cc].n+' ▶',256,362,12,'#fff','center');txt('↑ ↓ troca a categoria',256,384,8,'#bfc4ff','center');
+  txt('CATEGORIA:  ◀ '+CC[cc].n+' ▶  '+['FÁCIL','MÉDIO','DIFÍCIL'][cc],256,362,12,'#fff','center');txt('↑ ↓ troca a categoria',256,384,8,'#bfc4ff','center');
   const best=(REC[CI+'-'+cc]||{}).lap;
   txt('Melhor volta: '+(best?fmt(best):'--'),256,404,8,'#9fe8a8','center');
-  txt('ENTER para correr',256,424,10,Math.floor(time*2)&1?'#ffd23f':'#fff','center')}
+  txt(CHSEL?'ENTER começa o campeonato · Esc volta':'ENTER para correr',256,424,10,Math.floor(time*2)&1?'#ffd23f':'#fff','center')}
 function resultScreen(){ctx.fillStyle='rgba(10,8,40,.82)';ctx.fillRect(40,30,432,388);ctx.strokeStyle='#ffd23f';ctx.lineWidth=4;ctx.strokeRect(40,30,432,388);
-  txt('RESULTADO · '+CC[cc].n,256,46,14,'#ffd23f','center');
+  txt((CH&&!NET?'ETAPA '+CH.round+' · ':'RESULTADO · ')+CC[cc].n,256,46,14,'#ffd23f','center');
   results.forEach((r,i)=>{const y=80+i*30;if(r.me){ctx.fillStyle='#3a35a0';ctx.fillRect(56,y-6,400,26)}ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(66,y,14,14);
-    txt((i+1)+'º',92,y,12,i===0?'#ffd23f':'#fff');txt(r.n,140,y,12,'#fff');txt(r.t?fmt(r.t):'+'+Math.max(1,Math.round(r.gap))+' m',440,y,10,'#cfe0ff','right')});
+    txt(r.dq?'--':(i+1)+'º',92,y,12,i===0?'#ffd23f':'#fff');txt(r.n,140,y,12,'#fff');txt(r.dq?(r.dq===2?'ABANDONO':'DESCLASSIF.'):r.t?fmt(r.t):PL.dq?'NA PISTA':'+'+Math.max(1,Math.round(r.gap))+' m',CH?380:440,y,10,r.dq?'#ff7a6a':'#cfe0ff','right');if(CH&&!NET)txt(r.pts?'+'+r.pts:'0',440,y,10,r.pts?'#9fe8a8':'#6a6696','right')});
   const lp=PL.laps;txt('Suas voltas: '+lp.map(fmt).join('  '),256,330,8,'#fff','center');{const r=REC[recK]||{};txt('Recorde: '+fmt(r.race)+'  ·  volta '+fmt(r.lap),256,348,8,recNew||recLapNew?'#ffd23f':'#9fe8a8','center');if(recNew||recLapNew){cup(64,326,2,true);cup(424,326,2,true)}}
-  const opts=['CORRER DE NOVO','TROCAR PILOTO'];opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,374+i*20,10,menuI===i?'#ffd23f':'#fff','center'))}
+  const opts=CH&&!NET?['VER A CLASSIFICAÇÃO']:['CORRER DE NOVO','TROCAR PILOTO'];opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,374+i*20,10,menuI===i?'#ffd23f':'#fff','center'))}
 function click(x,y){if(state==='title'){if(TMOPEN){const i=tmHit(y);if(i>=0){tmGo(i);return}}if(y>168&&y<264){pick=(pick+1)%CIRCS.length;sfx('item');return}if(TMOPEN){TMOPEN=false;return}TMOPEN=true;sfx('item');return}
   if(state==='net'){for(const h of netHits)if(y>=h[0]&&y<h[1]){h[2](x);return}return}
-  if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(sel===i){newRace();return}sel=i;sfx('item');return}}
-    if(Y>350&&Y<395){cc=(cc+(X>256?1:2))%3;sfx('item');return}if(Y>410){newRace()}return}
-  if(state==='result'){const Y=y;if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}}}
+  if(state==='cmenu'){const i=Math.floor((y-232)/26);if(i>=0&&i<3){menuI=i;pressed.Enter=1}return}
+  if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(sel===i){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}return}sel=i;sfx('item');return}}
+    if(Y>350&&Y<395){cc=(cc+(X>256?1:2))%3;sfx('item');return}if(Y>410){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}return}
+  if(state==='result'){const Y=y;if(CH&&!NET){if(Y>365){state='camp';CHP='table';menuI=0}return}if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}return}
+  if(state==='camp'){if(y>366){const i=y>388?1:0;if(CHP==='end'||i===0){menuI=i;pressed.Enter=1}else{menuI=1;pressed.Enter=1}}return}}
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
 let sqG=null,cbG=null;let AC=null,eng=null,engG=null,music=true,mG=null,nextBeat=0,beatI=0;
@@ -1220,7 +1345,7 @@ function netOpts(){const q=new URLSearchParams(location.search),ps=q.get('ps');
   const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
   if(ps){const [h,p]=ps.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:false})}return o}
 function netNoteSet(t){netNote=t;netNoteT=4}
-function netOpen(){audioInit&&audioInit();state='net';netMenuI=0;netMoved=false;netScanT=0;NETIN=null;if(!netName){NP='name';NETIN='name';netBuf=''}else NP='menu'}
+function netOpen(){CH=null;CHSEL=false;audioInit&&audioInit();state='net';netMenuI=0;netMoved=false;netScanT=0;NETIN=null;if(!netName){NP='name';NETIN='name';netBuf=''}else NP='menu'}
 function netLeave(){netScanT=0;if(!NET)return;const N=NET;NET=null;try{for(const c of N.conns)c.close()}catch(e){}try{N.conn&&N.conn.close()}catch(e){}try{N.peer.destroy()}catch(e){}
   for(const k of KARTS)if(k.net){k.net=false;k.ai=true;k.rub=1}}
 function netErr(t){netLeave();state='net';NP='menu';NETIN=null;netNoteSet(t)}
@@ -1270,8 +1395,8 @@ function netJoin(code){if(typeof Peer==='undefined'){netNoteSet('SEM INTERNET PA
     c.on('open',()=>{clearTimeout(to);c.send({t:'hello',name:netName,sel})});c.on('data',d=>netData(d,c));c.on('close',()=>netLost(c));c.on('error',()=>netLost(c))});
   peer.on('error',e=>{if(NET!==N)return;clearTimeout(to);netErr(e.type==='peer-unavailable'?netRoomName(code)+' NÃO ENCONTRADA':'ERRO DE CONEXÃO ('+e.type+')')})}
 // ---- mensagens
-function kpack(k,g){const r=v=>Math.round(v*100)/100;return[g,r(k.x),r(k.y),r(k.a),r(k.m),r(k.v),r(k.hz),r(k.prog),k.lap,r(k.fin),r(k.spin),k.drift>0?1:k.drift<0?-1:0,r(k.boost)]}
-function kapply(a){const k=KARTS[a[0]];if(!k||!k.net)return;const s={x:a[1],y:a[2],a:a[3],m:a[4],v:a[5],hz:a[6],prog:a[7],lap:a[8],fin:a[9],spin:a[10],drift:a[11],boost:a[12],t:performance.now()};
+function kpack(k,g){const r=v=>Math.round(v*100)/100;return[g,r(k.x),r(k.y),r(k.a),r(k.m),r(k.v),r(k.hz),r(k.prog),k.lap,r(k.fin),r(k.spin),k.drift>0?1:k.drift<0?-1:0,r(k.boost),k.dq|0]}
+function kapply(a){const k=KARTS[a[0]];if(!k||!k.net)return;const s={x:a[1],y:a[2],a:a[3],m:a[4],v:a[5],hz:a[6],prog:a[7],lap:a[8],fin:a[9],spin:a[10],drift:a[11],boost:a[12],dq:a[13]|0,t:performance.now()};if(s.dq&&!k.dq)k.dq=s.dq;
   if(!k.sn||Math.hypot(k.x-s.x,k.y-s.y)>12){k.x=s.x;k.y=s.y;k.a=s.a;k.m=s.m}k.sn=s}
 function netKart(k,dt){const s=k.sn;if(!s)return;const age=Math.min(.25,(performance.now()-s.t)/1000);
   const tx=s.x+Math.cos(s.m)*s.v*age,ty=s.y+Math.sin(s.m)*s.v*age,f=Math.min(1,dt*14);k.x+=(tx-k.x)*f;k.y+=(ty-k.y)*f;
@@ -1396,14 +1521,17 @@ function step(dt){
     else{if(hit('ArrowUp')){MODE=CFG.mode=(CFG.mode+1)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('ArrowDown')){MODE=CFG.mode=(CFG.mode+2)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(ok()){TMOPEN=true;sfx('item')}}
     if(hit('KeyO')){TMOPEN=false;netOpen();return}musicTick();return}
   if(state==='loading')return;
+  if(state==='camp'){time+=dt;campStep();musicTick();return}
+  if(state==='cmenu'){time+=dt;cmenuStep();musicTick();return}
   if(state==='select'){time+=dt;selectScreen();netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
     if(NET&&sel!==s0){const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}
     if(!NET||NET.host){const c0=cc;if(hit('ArrowUp')){cc=(cc+1)%3;sfx('item')}if(hit('ArrowDown')){cc=(cc+2)%3;sfx('item')}if(NET&&cc!==c0)netSendAll({t:'cc',cc})}
-    if(NET){if(hit('Escape')){netLeave();state='net';NP='menu'}else if(NET.host&&ok())netStart()}else if(ok())newRace();musicTick();return}
+    if(NET){if(hit('Escape')){netLeave();state='net';NP='menu'}else if(NET.host&&ok())netStart()}else if(CHSEL&&hit('Escape')){CHSEL=false;state='title'}else if(ok()){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}musicTick();return}
   if(state==='result'){render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);resultScreen();time+=dt;
     if(NET&&!NET.host){ctx.fillStyle='rgba(10,8,40,.95)';ctx.fillRect(60,366,392,44);txt('ESPERANDO '+((NET.players.find(p=>p.id===0)||{}).name||'O ANFITRIÃO'),256,380,9,'#fff','center');musicTick();return}
+    if(CH&&!NET){if(ok()){state='camp';CHP='table';menuI=0;sfx('item')}musicTick();return}
     if(hit('ArrowUp')||hit('ArrowDown'))menuI^=1;if(ok()){if(NET){if(menuI===0)netStart();else{netSendAll({t:'toselect'});state='select'}}else if(menuI===0)newRace();else state='select'}musicTick();return}
-  const esc=hit('Escape'),pk=hit('KeyP');if(NET){if(esc){netLeave();state='net';NP='menu';return}}else if(paused&&esc){paused=false;state='select';return}if(!NET&&(pk||esc))paused=!paused;
+  const esc=hit('Escape'),pk=hit('KeyP');if(NET){if(esc){netLeave();state='net';NP='menu';return}}else if(paused&&esc){if(CH){chAbandon();return}paused=false;state='select';return}if(!NET&&(pk||esc))paused=!paused;
   accT+=dt;while(accT>=DT){update(DT);accT-=DT}
   frameN++;if((MODE||RS>1)&&LITE&&(frameN&1)){musicTick();return}
   const t0=performance.now();render();ctx.imageSmoothingEnabled=false;{const sy=cobY();if(sy)ctx.drawImage(buf,-OX,-2+sy,WL,452);else ctx.drawImage(buf,-OX,0,WL,448)};hud();const t1=performance.now()-t0;rT=rT?rT*.92+t1*.08:t1;
@@ -1412,7 +1540,7 @@ function step(dt){
   if(slowT>1.5&&CFG.q<0&&RS>.5){AUTOQ=RS>1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();slowT=0;LITE=false;setQ(AUTOQ)}
   else if((MODE||RS>1)&&(CFG.q>=0||RS<1)){if(!LITE&&rT>12.5)LITE=true;else if(LITE&&rT<5.5)LITE=false}musicTick()}
 // botão REINICIAR: na corrida recomeça a mesma corrida; nas telas de menu volta para a abertura
-function resetGame(){paused=false;netLeave();for(const k in keys)keys[k]=0;if(state==='load'||state==='loading')return;// volta ao começo do jogo: tela inicial com a escolha do circuito
+function resetGame(){paused=false;TMOPEN=false;CHSEL=false;CH=null;if(QL){QL=null;if(CIR)LAPS=CIR.laps}netLeave();for(const k in keys)keys[k]=0;if(state==='load'||state==='loading')return;// volta ao começo do jogo: tela inicial com a escolha do circuito
   PEELS.length=0;SHOTS.length=0;msg='';msgT=0;raceT=0;state='title';demoA=0;menuI=0;sfx&&sfx('item')}
 window.lbkReset=()=>{if(DEAD)wakeHere();else shutOthers();audioInit();resetGame()};
 // um jogo só por vez: ao abrir ou reiniciar, as outras janelas/abas do Kart param (som e laço) e ficam numa tela de aviso
