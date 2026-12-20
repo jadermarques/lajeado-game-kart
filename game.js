@@ -1260,7 +1260,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.21.0';
+const VERSION='0.21.1';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -1352,15 +1352,20 @@ function engine(){if(!AC||!engG)return;const on=state==='race'||state==='done'||
 const CHD={m:[0,3,7],M:[0,4,7],m7:[0,3,7,10],M7:[0,4,7,11],d7:[0,4,7,10]};
 const BSP={oct:[0,null,12,null,0,null,12,null,0,null,12,null,0,12,0,12],drive:[0,null,0,null,0,null,0,12,0,null,0,null,0,null,12,null],
   slap:[0,null,12,null,null,0,12,null,0,null,null,12,10,null,7,null],walk:[0,null,null,null,7,null,null,null,12,null,null,null,7,null,null,null],
-  pump:[0,null,0,null,12,null,0,null,0,null,0,null,12,null,7,null]};
+  pump:[0,null,0,null,12,null,0,null,0,null,0,null,12,null,7,null],oom:[0,null,null,null,-5,null,null,null,0,null,null,null,-5,null,null,null]};
 const MTRS=[
- {n:'CENTRO',bpm:152,k:69,b:33,lw:'p25',lv:.15,bs:'oct',bw:'p50',blp:900,bv:.3,stab:'x.....x.....x...',B:8,
+ {n:'CENTRO',bpm:152,k:69,b:33,lw:'p25',lv:.15,bs:'oct',bw:'p50',blp:900,bv:.3,stab:'x.....x.....x...',B:8,dw:'acc',
+  C:16,cw:'acc',cv:.1,cbs:'oom',cst:'..x...x...x...x.',cdk:'x...x...x...x...',cds:'................',cdh:'..x...x...x...x.',
+  H:'0 - 3 - 7 - 3 - 12 - - - 7 - 3 -|2 - -2 - -5 - -2 - 2 - - - 10 - 8 -|7 - - 5 3 - 2 - -2 - 2 - 7 - 5 -|3 - - - 0 - - - 3 - 7 - 12 - - -|'+
+    '12 - 10 - 8 - 7 - 3 - 7 - 12 - 7 -|8 - - - 5 - 8 - 12 - - - 8 - 5 -|7 - 10 - 14 - 10 - 7 - 5 - 2 - -2 -|-1 - - - -5 - - - -7 - -5 - -1 - -5 -',
   dk:'x.....x.x.....x.',ds:'....x.......x...',dh:'x.x.x.x.x.x.x.x.',
-  p:'0m 3M 8M 10M 0m 3M 8M 7M 8M 10M 7m 0m 8M 10M 7M 7M',
+  p:'0m 3M 8M 10M 0m 3M 8M 7M 8M 10M 7m 0m 8M 10M 7M 7M 3M 10M 10M 3M 3M 8M 10M 7M',
   L:'0 - . 0 3 - 5 - 7 - - - 5 - 3 -|0 - - - -2 - 0 - 3 - - - . . 3 5|7 - . 7 10 - 7 - 5 - - - 3 - 5 -|7 - - - . . 5 7 10 - 12 - 10 - 7 -|'+
     '12 - . 12 10 - 7 - 5 - 7 - 10 - 7 -|3 - - - 5 - 7 - 3 - - - . . 0 2|3 - - 0 -2 - 0 - 3 - 2 - 0 - -2 -|-1 - - - - - . . -5 - -1 - 2 - 5 -|'+
     '12 - - - 10 - 12 - 15 - - - 12 - 10 -|14 - - - - - 12 - 10 - - - 7 - 10 -|7 - - - 10 - 7 - 14 - - - 12 - 10 -|12 - - - - - - - . . 7 - 10 - 12 -|'+
-    '15 - - - 14 - 12 - 15 - 17 - 15 - 12 -|14 - - - 17 - - - 14 - 12 - 10 - - -|11 - - - 14 - - - 11 - 7 - 8 - 11 -|14 - - - - - - - - - - - 12 - 11 -'},
+    '15 - - - 14 - 12 - 15 - 17 - 15 - 12 -|14 - - - 17 - - - 14 - 12 - 10 - - -|11 - - - 14 - - - 11 - 7 - 8 - 11 -|14 - - - - - - - - - - - 12 - 11 -|'+
+    '3 - 7 - 10 - 7 - 15 - - - 10 - 7 -|5 - 2 - -2 - 2 - 5 - - - 14 - 12 -|10 - - 8 7 - 5 - 2 - 5 - 10 - 8 -|7 - - - 3 - - - 7 - 10 - 15 - - -|'+
+    '15 - 14 - 12 - 10 - 7 - 10 - 15 - 10 -|12 - - - 8 - 12 - 15 - - - 12 - 8 -|10 - 14 - 17 - 14 - 10 - 8 - 5 - 2 -|2 - - - -1 - - - -5 - -1 - 2 - -1 -'},
  {n:'BR-386',bpm:162,k:64,b:28,lw:'saw',llp:3200,lv:.12,bs:'drive',bw:'saw',blp:700,bv:.34,pad:1,B:8,
   dk:'x...x...x...x...',ds:'....x.......x...',dh:'x.o.x.o.x.o.x.o.',
   p:'0m 8M 10M 7M 0m 8M 10M 7M 8M 10M 0m 0m 8M 10M 7M 7M',
@@ -1392,7 +1397,8 @@ const MH={bpm:132,lw:'p25',lv:.12,bs:'walk',bw:'p50',blp:900,bv:.26,arp:1,
 const MSD={bpm:84,lw:'p50',llp:1600,lv:.12,bs:'walk',bw:'tri',bv:.4,pad:1,p:'0m 5m 7M 0m',
   L:'7 - - - 8 - 7 - 5 - - - 3 - - -|5 - - - 3 - 2 - 0 - - - 2 - 3 -|2 - - - -1 - - - 2 - - - 5 - - -|0 - - - - - - - - - - - . . . .'};
 function cTrk(S,k,b){const T=Object.assign({},S);T.k=k;T.b=b;T.P=S.p.split(' ').map(c=>{const m=/^(-?\d+)(.+)$/.exec(c);return[+m[1],CHD[m[2]]]});
-  T.F=S.L.split('|').flatMap(bar=>{const t=bar.trim().split(/\s+/).map(x=>x==='.'||x==='-'?x:+x);if(t.length!==16)console.warn('compasso',S.n,bar);return t});return T}
+  T.F=S.L.split('|').flatMap(bar=>{const t=bar.trim().split(/\s+/).map(x=>x==='.'||x==='-'?x:+x);if(t.length!==16)console.warn('compasso',S.n,bar);return t});
+  if(S.H)T.HF=S.H.split('|').flatMap(bar=>bar.trim().split(/\s+/).map(x=>x==='.'||x==='-'?x:+x));return T}
 const MTRK=MTRS.map(S=>cTrk(S,S.k,S.b)),MTEND={};
 function endTrk(ci,h){const key=ci+(h?'h':'s');if(MTEND[key])return MTEND[key];const T=MTRK[ci]||MTRK[0],k=60+(T.k-60+12)%12,b=36+(T.b-36+12)%12;
   const r=h?cTrk(MJ,k,b):cTrk(MSD,k,b);if(h)r.next=cTrk(MH,k,b);return MTEND[key]=r}
@@ -1405,8 +1411,9 @@ function musSetup(X,out){if(MU.ac===X)return;MU.ac=X;MU.bus=X.createGain();MU.bu
   const nb=X.createBuffer(1,X.sampleRate,X.sampleRate),a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;MU.nz=nb;
   MU.pw={};for(const [n,du] of [['p50',.5],['p25',.25],['p12',.125]]){const re=new Float32Array(40),im=new Float32Array(40);for(let i=1;i<40;i++)re[i]=2*Math.sin(Math.PI*i*du)/(Math.PI*i);MU.pw[n]=X.createPeriodicWave(re,im)}}
 function mNote(m,t,d,w,v,o){const X=MU.ac,os=X.createOscillator(),g=X.createGain();o=o||{};
-  if(MU.pw[w])os.setPeriodicWave(MU.pw[w]);else os.type=w==='tri'?'triangle':w==='saw'?'sawtooth':w;os.frequency.value=440*Math.pow(2,(m-69)/12);
-  let nd=os;if(o.lp){const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);nd=f}nd.connect(g);
+  if(MU.pw[w])os.setPeriodicWave(MU.pw[w]);else if(w!=='acc')os.type=w==='tri'?'triangle':w==='saw'?'sawtooth':w;os.frequency.value=440*Math.pow(2,(m-69)/12);
+  let nd=os;if(w==='acc'){os.type='sawtooth';os.detune.value=-9;const o2=X.createOscillator();o2.type='sawtooth';o2.frequency.value=os.frequency.value;o2.detune.value=9;
+    const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=2300;os.connect(f);o2.connect(f);nd=f;o2.start(t);o2.stop(t+d+.2)}else if(o.lp){const f=X.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;os.connect(f);nd=f}nd.connect(g);
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.setTargetAtTime(v*(o.sus??.7),t+.01,o.dec||.09);g.gain.setTargetAtTime(0,t+d,.03);
   g.connect(MU.bus);if(o.send)g.connect(MU.send);
   if(o.vib&&d>.22){const l=X.createOscillator(),lg=X.createGain();l.frequency.value=5.6;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+.16);lg.gain.linearRampToValueAtTime(16,t+.4);l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+d+.2)}
@@ -1418,16 +1425,18 @@ function mKick(t,v){const X=MU.ac,o=X.createOscillator(),g=X.createGain();o.freq
 function mSnare(t,v){mNoise(t,v,900,.05);mNote(50,t,.05,'tri',v*.8,{sus:.2,dec:.03})}
 // um passo (semicolcheia) da trilha T
 function musStep(T,s,t,sp){const N=T.F.length,j=s%N,bar=j>>4,i=j&15,[cr,ct]=T.P[bar%T.P.length],tp=MU.tp,fill=T.ds&&bar%8===7&&i>=12;
-  const n=T.F[j];if(typeof n==='number'){let h=1;while(h<16&&T.F[(j+h)%N]==='-')h++;const m=T.k+n+tp;mNote(m,t,h*sp*.94,T.lw,T.lv,{vib:1,send:1,lp:T.llp});
-    if(T.B&&bar>=T.B)mNote(m-12,t,h*sp*.94,'p50',T.lv*.42,{lp:1800})}
-  const bp=BSP[T.bs][i];if(bp!=null){const hold=T.bs==='walk'?4:1;mNote(T.b+cr+bp+tp,t,sp*hold*.85,T.bw,T.bv,{lp:T.blp,sus:.55,dec:.12})}
+  const inC=T.C!=null&&bar>=T.C,lw=inC?T.cw:T.lw,lv=inC?T.cv:T.lv,bs=inC?T.cbs:T.bs,st=inC?T.cst:T.stab,dk=inC?T.cdk:T.dk,ds=inC?T.cds:T.ds,dh=inC?T.cdh:T.dh;
+  const n=T.F[j];if(typeof n==='number'){let h=1;while(h<16&&T.F[(j+h)%N]==='-')h++;const m=T.k+n+tp;mNote(m,t,h*sp*.94,lw,lv,{vib:!inC,send:1,lp:T.llp});
+    if(T.B&&bar>=T.B&&!inC)mNote(m-12,t,h*sp*.94,T.dw||'p50',T.lv*(T.dw?.5:.42),{lp:1800})}
+  if(inC&&T.HF){const k=j-T.C*16,hn=T.HF[k];if(typeof hn==='number'){let h=1;while(k+h<T.HF.length&&T.HF[k+h]==='-'&&h<16)h++;mNote(T.k+hn+tp,t,h*sp*.94,'acc',lv*.7,{send:1})}}
+  const bp=BSP[bs][i];if(bp!=null){const hold=bs==='walk'?4:bs==='oom'?2:1;mNote(T.b+cr+bp+tp,t,sp*hold*.85,T.bw,T.bv*(bs==='oom'?1.15:1),{lp:T.blp,sus:.55,dec:.12})}
   if(T.arp){const c=ct,u=(i/c.length|0)%2;mNote(T.k-12+cr+c[i%c.length]+12*u+tp,t,sp*.6,'p12',.045,{sus:.3,dec:.05,send:1})}
   if(T.pad&&i===0)for(const c of ct)mNote(T.k-12+cr+c+tp,t,16*sp*.97,'saw',.035,{lp:1300,sus:.85,dec:.4});
-  if(T.stab&&T.stab[i]==='x')for(const c of ct)mNote(T.k-12+cr+c+tp,t,sp*1.6,'p25',.04,{sus:.35,dec:.06});
-  if(T.dk){if(T.dk[i]==='x'||fill&&i===12)mKick(t,.55);
-    if(fill)mSnare(t,.16+.05*(i-12));else if(T.ds[i]==='x')mSnare(t,.3);
-    const hh=MU.press?(i%2?'x':T.dh[i]):T.dh[i];if(hh==='o')mNoise(t,.07,6500,.07);else if(hh!=='.')mNoise(t,hh==='h'&&i%2?.03:.055,7500,.018);
-    if(i===0&&(j===0&&T.crash!==0||T.B&&bar===T.B))mNoise(t,.13,4500,.35,1.6)}}
+  if(st&&st[i]==='x')for(const c of ct)mNote(T.k-12+cr+c+tp,t,sp*1.6,inC?'acc':'p25',inC?.03:.04,{sus:.35,dec:.06});
+  if(dk){if(dk[i]==='x'||fill&&i===12)mKick(t,.55);
+    if(fill)mSnare(t,.16+.05*(i-12));else if(ds[i]==='x')mSnare(t,.3);
+    const hh=MU.press?(i%2?'x':dh[i]):dh[i];if(hh==='o')mNoise(t,.07,6500,.07);else if(hh!=='.')mNoise(t,hh==='h'&&i%2?.03:.055,7500,.018);
+    if(i===0&&(j===0&&T.crash!==0||T.B&&bar===T.B||T.C&&bar===T.C))mNoise(t,.13,4500,.35,1.6)}}
 // avança o agendador até X.currentTime+ahead; w = {key,T,press}
 function musRun(X,w,ahead){if(w.key!==MU.key){MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06}
   MU.press=w.press;if(MU.t<X.currentTime)MU.t=X.currentTime+.04;
