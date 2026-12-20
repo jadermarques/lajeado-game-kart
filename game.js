@@ -925,7 +925,7 @@ function gpPoll(){let gp=null;try{for(const g of navigator.getGamepads?navigator
     const nb=gp.buttons.map((x,i)=>b(i));if(padWait){for(let i=0;i<nb.length;i++)if(nb[i]&&!gpBtn[i]){CFG.pad[GACT[padSel][1]]=i;padWait=false;saveCfg();sfx('item')}gpBtn=nb;return}gpBtn=nb;
     if(b(14)||ax<-.4)G.ArrowLeft=1;if(b(15)||ax>.4)G.ArrowRight=1;
     if(race){if(b(P.acc)||b(7))G.ArrowUp=1;if(b(P.brk)||b(6))G.ArrowDown=1;if(b(P.hop))G.Space=1;if(b(P.item))G.KeyX=1;if(b(P.pause))G.KeyP=1}
-    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&state==='pad')G.Escape=1}}
+    else{if(b(12)||ay<-.5)G.ArrowUp=1;if(b(13)||ay>.5)G.ArrowDown=1;if(b(P.acc)||b(0)||b(9))G.Enter=1;if(b(3))G.KeyC=1;if(b(1)&&(state==='pad'||state==='net'||state==='title'||state==='recs'))G.Escape=1}}
   else padName='';
   for(const k in G)if(!gpPrev[k])kd(k);for(const k in gpPrev)if(!G[k])ku(k);gpPrev=G}
 function padScreen(){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);txt('CONTROLES',256,26,22,'#ffd23f','center');
@@ -1176,16 +1176,26 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.16.0';
+const VERSION='0.17.0';
 function titleScreen(){ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);
   ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);ctx.fillStyle='rgba(15,12,50,.55)';ctx.fillRect(-OX,0,WL,448);
   txt('LAJEADO BIT',256,70,30,'#ffd23f','center');txt('KART',256,112,44,'#ff5a4a','center');
   const C=CIRCS[pick];ctx.fillStyle='rgba(10,8,40,.7)';ctx.fillRect(40,168,432,96);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(40,168,432,96);
   txt('ESCOLHA O CIRCUITO  '+(pick+1)+'/'+CIRCS.length,256,176,8,'#ffd23f','center');txt('◀ '+C.n+' ▶',256,196,13,'#fff','center');txt(C.sub,256,222,7,'#cfe0ff','center');txt(C.km,256,242,8,'#9fe8a8','center');
-  if(Math.floor(time*2)&1)txt('APERTE ENTER',256,296,16,'#fff','center');
+  if(!TMOPEN&&Math.floor(time*2)&1)txt('APERTE ENTER',256,296,16,'#fff','center');
   txt('↑ ↓ MODO DE TELA:',150,334,7,'#cfe0ff','center');MODES.forEach((m,i)=>txt(m,268+i*72,334,8,i===CFG.mode?'#ffd23f':'#7a78b8','center'));
   txt('O ONLINE · T RECORDES · F TELA CHEIA · C CONTROLES · Q QUALIDADE '+QNAME[qual()]+(CFG.q<0?' (AUTO)':'')+(padName?' · CONTROLE LIGADO':''),256,356,6,padName?'#9fe8a8':'#b9b3ff','center');
-  txt('← → troca o circuito · 8 pilotos',256,400,8,'#cfe0ff','center');txt('v'+VERSION,504+OX,434,6,'rgba(207,224,255,.55)','right',false)}
+  txt('← → troca o circuito · 8 pilotos',256,400,8,'#cfe0ff','center');txt('v'+VERSION,504+OX,434,6,'rgba(207,224,255,.55)','right',false);if(TMOPEN)titleMenu()}
+// menu principal: abre com ENTER na tela inicial (itens em TMENU)
+let TMOPEN=false,tmI=0;
+const TMENU=[{n:'CORRIDA AVULSA',d:'Você contra os pilotos do computador',go:()=>goPick()},{n:'ONLINE',d:'Corra com um amigo pela internet',go:()=>netOpen()}];
+const TMY=272;
+function titleMenu(){const h=46+TMENU.length*30;ctx.fillStyle='rgba(10,8,40,.93)';ctx.fillRect(-OX,TMY-4,WL,h+32);ctx.fillStyle='#0d0b2a';ctx.fillRect(96,TMY,320,h);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(96,TMY,320,h);
+  txt('COMO VOCÊ QUER JOGAR?',256,TMY+10,10,'#ffd23f','center');
+  TMENU.forEach((m,i)=>{const y=TMY+34+i*30,on=i===tmI;if(on){ctx.fillStyle='#3a35a0';ctx.fillRect(106,y-5,300,28)}txt((on?'▶ ':'')+m.n,256,y,11,on?'#ffd23f':'#fff','center');txt(m.d,256,y+14,6,on?'#cfe0ff':'#8f8cc8','center')});
+  txt('↑ ↓ ESCOLHE · ENTER CONFIRMA · ESC VOLTA',256,TMY+h+8,7,'#cfe0ff','center')}
+function tmHit(y){for(let i=0;i<TMENU.length;i++){const yy=TMY+34+i*30;if(y>yy-5&&y<yy+23)return i}return -1}
+function tmGo(i){TMOPEN=false;tmI=i;sfx('item');TMENU[i].go()}
 function selectScreen(){ctx.fillStyle='#24206a';ctx.fillRect(-OX,0,WL,448);for(let y=0;y<448;y+=16){ctx.fillStyle=y%32?'#211d62':'#27237a';ctx.fillRect(-OX,y,WL,16)}
   txt('ESCOLHA O PILOTO',256,16,16,'#ffd23f','center');
   for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,x=20+cx*120,y=50+cy*150;const on=i===sel;ctx.fillStyle=on?'#ffd23f':'#0f0d33';ctx.fillRect(x,y,112,138);ctx.fillStyle=on?'#3a35a0':'#181550';ctx.fillRect(x+4,y+4,104,130);
@@ -1201,7 +1211,8 @@ function resultScreen(){ctx.fillStyle='rgba(10,8,40,.82)';ctx.fillRect(40,30,432
     txt((i+1)+'º',92,y,12,i===0?'#ffd23f':'#fff');txt(r.n,140,y,12,'#fff');txt(r.t?fmt(r.t):'+'+Math.max(1,Math.round(r.gap))+' m',440,y,10,'#cfe0ff','right')});
   const lp=PL.laps;txt('Suas voltas: '+lp.map(fmt).join('  '),256,330,8,'#fff','center');{const r=REC[recK]||{};txt('Recorde: '+fmt(r.race)+'  ·  volta '+fmt(r.lap),256,348,8,recNew||recLapNew?'#ffd23f':'#9fe8a8','center');if(recNew||recLapNew){cup(64,326,2,true);cup(424,326,2,true)}}
   const opts=['CORRER DE NOVO','TROCAR PILOTO'];opts.forEach((o,i)=>txt((menuI===i?'▶ ':'  ')+o,256,374+i*20,10,menuI===i?'#ffd23f':'#fff','center'))}
-function click(x,y){if(state==='title'){if(y>168&&y<264){pick=(pick+1)%CIRCS.length;sfx('item');return}goPick();return}
+function click(x,y){if(state==='title'){if(TMOPEN){const i=tmHit(y);if(i>=0){tmGo(i);return}}if(y>168&&y<264){pick=(pick+1)%CIRCS.length;sfx('item');return}if(TMOPEN){TMOPEN=false;return}TMOPEN=true;sfx('item');return}
+  if(state==='net'){for(const h of netHits)if(y>=h[0]&&y<h[1]){h[2](x);return}return}
   if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(sel===i){newRace();return}sel=i;sfx('item');return}}
     if(Y>350&&Y<395){cc=(cc+(X>256?1:2))%3;sfx('item');return}if(Y>410){newRace()}return}
   if(state==='result'){const Y=y;if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}}}
@@ -1236,6 +1247,12 @@ function frame(ts){ctx.setTransform(CS,0,0,CS,OX*CS,0);if(DEAD){sleepScreen();re
 const NETMAX=2;
 let NET=null,NP='menu',NETIN=null,netBuf='',netMenuI=0,netNote='',netNoteT=0,netSeq=0,netLastSend=0;
 let netName='',netAutoJ='';try{netName=localStorage.getItem('lbk-nome')||''}catch(e){}
+// salas abertas: códigos fixos 0001 a NETOPEN, que o jogo sonda para montar a lista (o servidor do PeerJS não lista as salas).
+// Sala privada: código sorteado de 1000 a 9999, fora da lista.
+const NETOPEN=8,netPH='PILOTO '+(10+Math.random()*90|0);
+let netRooms=[],netProbe=null,netScanT=0,netScanEnd=0,netMoved=false,netK='new',netCr={ci:0,open:true,row:0},netHits=[];
+function netRoomName(code){return +code<=NETOPEN?'SALA '+(+code):'SALA '+code}
+function netShort(ci){return ((CIRCS[ci]||{}).n||'?').replace(/^CIRCUITO (DO |DA )?/,'')}
 addEventListener('keydown',e=>{if(state!=='net'||!NETIN)return;if(e.key==='Backspace'){netBuf=netBuf.slice(0,-1);e.preventDefault();return}
   if(e.key.length!==1)return;const max=NETIN==='code'?4:12;if(netBuf.length>=max)return;
   const c=NETIN==='code'?e.key.replace(/[^0-9]/g,''):e.key.toUpperCase().replace(/[^A-Z0-9ÁÉÍÓÚÂÊÔÃÕÇÜ ]/g,'');netBuf+=c});
@@ -1243,22 +1260,40 @@ function netOpts(){const q=new URLSearchParams(location.search),ps=q.get('ps');
   const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}};
   if(ps){const [h,p]=ps.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:false})}return o}
 function netNoteSet(t){netNote=t;netNoteT=4}
-function netOpen(){audioInit&&audioInit();state='net';netMenuI=0;NETIN=null;if(!netName){NP='name';NETIN='name';netBuf=''}else NP='menu'}
-function netLeave(){if(!NET)return;const N=NET;NET=null;try{for(const c of N.conns)c.close()}catch(e){}try{N.conn&&N.conn.close()}catch(e){}try{N.peer.destroy()}catch(e){}
+function netOpen(){audioInit&&audioInit();state='net';netMenuI=0;netMoved=false;netScanT=0;NETIN=null;if(!netName){NP='name';NETIN='name';netBuf=''}else NP='menu'}
+function netLeave(){netScanT=0;if(!NET)return;const N=NET;NET=null;try{for(const c of N.conns)c.close()}catch(e){}try{N.conn&&N.conn.close()}catch(e){}try{N.peer.destroy()}catch(e){}
   for(const k of KARTS)if(k.net){k.net=false;k.ai=true;k.rub=1}}
 function netErr(t){netLeave();state='net';NP='menu';NETIN=null;netNoteSet(t)}
 function netLink(){return location.origin+location.pathname+'?sala='+(NET?NET.code:'')}
 function netSendAll(m,except){if(!NET)return;if(NET.host){for(const c of NET.conns)if(c!==except&&c.open)try{c.send(m)}catch(e){}}else if(NET.conn&&NET.conn.open)try{NET.conn.send(m)}catch(e){}}
 function netPlayers(){return NET?NET.players:[]}
 function netBroadcastPlayers(){netSendAll({t:'players',p:NET.players.map(p=>({id:p.id,name:p.name,sel:p.sel,ld:p.ld}))})}
+function netInfo(){return {t:'info',name:netName,ci:LOADED,cc,n:NET.players.length,max:NETMAX,st:state==='net'?'wait':state==='select'?'select':'race',v:VERSION}}
+// ---- lista de salas abertas: um Peer só para sondar os códigos 0001..NETOPEN
+function netScan(){const now=performance.now();netScanT=now+10000;netScanEnd=now+8000;if(typeof Peer==='undefined')return;
+  if(!netProbe){let p;try{p=new Peer(netOpts())}catch(e){return}netProbe=p;
+    p.on('open',()=>{if(netProbe===p)netProbeAll()});
+    p.on('error',e=>{if(netProbe!==p)return;if(e.type==='peer-unavailable'){const m=/lbkart-(\d{4})/.exec(e.message||'');if(m)netRooms=netRooms.filter(r=>r.code!==m[1])}else netProbeStop()});
+    p.on('disconnected',()=>{if(netProbe===p)try{p.reconnect()}catch(e){}});return}
+  if(netProbe.open)netProbeAll()}
+function netProbeAll(){const P=netProbe;for(let s=1;s<=NETOPEN;s++){const code=String(s).padStart(4,'0');let c;try{c=P.connect('lbkart-'+code,{reliable:true,serialization:'json',metadata:{probe:1}})}catch(e){continue}if(!c)continue;
+  c.on('data',d=>{if(d&&d.t==='info'&&netProbe===P){const r={code,name:String(d.name||'?').slice(0,12),ci:d.ci|0,cc:d.cc|0,n:d.n|0,max:d.max|0||NETMAX,st:String(d.st||''),t:performance.now()};
+      netRooms=netRooms.filter(q=>q.code!==code);netRooms.push(r);netRooms.sort((a,b)=>a.code<b.code?-1:1)}try{c.close()}catch(e){}});
+  c.on('error',()=>{});setTimeout(()=>{try{c.close()}catch(e){}},9000)}}
+function netProbeStop(){if(netProbe){const p=netProbe;netProbe=null;try{p.destroy()}catch(e){}}}
+function netItems(){return [...netRooms.map(r=>({k:'r'+r.code,r})),{k:'new',n:'CRIAR SALA'},{k:'code',n:'ENTRAR COM CÓDIGO'},{k:'name',n:'TROCAR MEU NOME'},{k:'back',n:'VOLTAR'}]}
+function netAct(it){sfx('item');if(it.r){const r=it.r;if(r.st!=='wait'){netNoteSet(netRoomName(r.code)+' JÁ ESTÁ NA CORRIDA');return}if(r.n>=r.max){netNoteSet(netRoomName(r.code)+' ESTÁ CHEIA');return}netProbeStop();netJoin(r.code);return}
+  if(it.k==='new'){netCr={ci:LOADED>=0?LOADED:pick,open:true,row:2};NP='create'}else if(it.k==='code'){NP='code';NETIN='code';netBuf=''}else if(it.k==='name'){NP='name';NETIN='name';netBuf=netName}else{netProbeStop();state='title'}}
+function netCreate(){const ci=netCr.ci;pick=ci;sfx('item');if(ci!==LOADED){NP='building';setTimeout(async()=>{await loadCircuit(ci);snap();netHost(netCr.open)},40)}else netHost(netCr.open)}
 // ---- anfitrião
-function netHost(){if(typeof Peer==='undefined'){netNoteSet('SEM INTERNET PARA O MODO ONLINE');return}
-  const code=String(1000+Math.random()*9000|0);let peer;try{peer=new Peer('lbkart-'+code,netOpts())}catch(e){netNoteSet('ERRO AO CRIAR A SALA');return}
-  NET={host:true,peer,conns:[],code,myId:0,players:[{id:0,name:netName,sel,ld:1}],ping:0};NP='opening';
+function netHost(open,slot,tried){if(typeof Peer==='undefined'){NP='menu';netNoteSet('SEM INTERNET PARA O MODO ONLINE');return}
+  tried=tried|0;if(open&&!slot){slot=1;while(slot<NETOPEN&&netRooms.some(r=>+r.code===slot))slot++}
+  const code=open?String(slot).padStart(4,'0'):String(1000+Math.random()*9000|0);let peer;try{peer=new Peer('lbkart-'+code,netOpts())}catch(e){NP='menu';netNoteSet('ERRO AO CRIAR A SALA');return}
+  NET={host:true,open:!!open,peer,conns:[],code,myId:0,players:[{id:0,name:netName,sel,ld:1}],ping:0};NP='opening';
   peer.on('open',()=>{if(NET&&NET.peer===peer)NP='wait'});
-  peer.on('error',e=>{if(!NET||NET.peer!==peer)return;if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}NET=null;netHost()}else if(e.type!=='peer-unavailable')netErr('ERRO DE CONEXÃO ('+e.type+')')});
+  peer.on('error',e=>{if(!NET||NET.peer!==peer)return;if(e.type==='unavailable-id'){try{peer.destroy()}catch(x){}NET=null;if(open&&tried+1>=NETOPEN){netErr('TODAS AS SALAS ABERTAS ESTÃO OCUPADAS');return}netHost(open,open?slot%NETOPEN+1:0,tried+1)}else if(e.type!=='peer-unavailable')netErr('ERRO DE CONEXÃO ('+e.type+')')});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
-  peer.on('connection',c=>{c.on('open',()=>{if(!NET)return;const busy=NET.conns.length>=NETMAX-1||!(state==='net'||state==='select');
+  peer.on('connection',c=>{c.on('open',()=>{if(!NET)return;if(c.metadata&&c.metadata.probe){if(NET.open)try{c.send(netInfo())}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},1500);return}const busy=NET.conns.length>=NETMAX-1||!(state==='net'||state==='select');
       if(busy){try{c.send({t:'full',max:NETMAX})}catch(e){}setTimeout(()=>c.close(),400);return}
       let id=1;while(NET.players.some(p=>p.id===id))id++;c.pid=id;NET.conns.push(c)});
     c.on('data',d=>netData(d,c));c.on('close',()=>netLost(c));c.on('error',()=>netLost(c))})}
@@ -1270,10 +1305,10 @@ function netLost(c){if(!NET)return;if(NET.host){const i=NET.conns.indexOf(c);if(
 function netJoin(code){if(typeof Peer==='undefined'){netNoteSet('SEM INTERNET PARA O MODO ONLINE');return}
   let peer;try{peer=new Peer(netOpts())}catch(e){netNoteSet('ERRO DE CONEXÃO');return}
   NET={host:false,peer,conn:null,code,myId:-1,players:[],ping:0};NP='joining';const N=NET;
-  const to=setTimeout(()=>{if(NET===N&&NP==='joining')netErr('SALA '+code+' NÃO ENCONTRADA')},15000);
+  const to=setTimeout(()=>{if(NET===N&&NP==='joining')netErr(netRoomName(code)+' NÃO ENCONTRADA')},15000);
   peer.on('open',()=>{if(NET!==N)return;const c=peer.connect('lbkart-'+code,{reliable:true,serialization:'json'});N.conn=c;
     c.on('open',()=>{clearTimeout(to);c.send({t:'hello',name:netName,sel})});c.on('data',d=>netData(d,c));c.on('close',()=>netLost(c));c.on('error',()=>netLost(c))});
-  peer.on('error',e=>{if(NET!==N)return;clearTimeout(to);netErr(e.type==='peer-unavailable'?'SALA '+code+' NÃO ENCONTRADA':'ERRO DE CONEXÃO ('+e.type+')')})}
+  peer.on('error',e=>{if(NET!==N)return;clearTimeout(to);netErr(e.type==='peer-unavailable'?netRoomName(code)+' NÃO ENCONTRADA':'ERRO DE CONEXÃO ('+e.type+')')})}
 // ---- mensagens
 function kpack(k,g){const r=v=>Math.round(v*100)/100;return[g,r(k.x),r(k.y),r(k.a),r(k.m),r(k.v),r(k.hz),r(k.prog),k.lap,r(k.fin),r(k.spin),k.drift>0?1:k.drift<0?-1:0,r(k.boost)]}
 function kapply(a){const k=KARTS[a[0]];if(!k||!k.net)return;const s={x:a[1],y:a[2],a:a[3],m:a[4],v:a[5],hz:a[6],prog:a[7],lap:a[8],fin:a[9],spin:a[10],drift:a[11],boost:a[12],t:performance.now()};
@@ -1326,43 +1361,70 @@ function netStart(){const P=NET.players,used=new Set(),hum=[];
   const m={t:'start',slots,rain,cc,ci:LOADED};newRace(m);m.pud=PUD.map(p=>[p.s,p.d,p.r,p.x,p.y]);netSendAll(m)}
 function netStep(dt){time+=dt;if(netNoteT>0)netNoteT-=dt;
   const up=hit('ArrowUp'),dn=hit('ArrowDown'),en=hit('Enter')||hit('NumpadEnter'),esc=hit('Escape');
-  if(NP==='name'){if(en&&netBuf.trim()){netName=netBuf.trim();try{localStorage.setItem('lbk-nome',netName)}catch(e){}NETIN=null;NP='menu';if(netAutoJ&&!NET){const q=netAutoJ;netAutoJ='';netJoin(q)}}
-    if(esc){NETIN=null;NP=netName?'menu':'menu';if(!netName)state='title'}}
-  else if(NP==='menu'){const n=4;if(up)netMenuI=(netMenuI+n-1)%n;if(dn)netMenuI=(netMenuI+1)%n;
-    if(en){if(netMenuI===0)netHost();else if(netMenuI===1){NP='code';NETIN='code';netBuf=''}else if(netMenuI===2){NP='name';NETIN='name';netBuf=netName}else state='title'}
-    if(esc)state='title'}
+  const lf=hit('ArrowLeft'),rt=hit('ArrowRight'),now=performance.now();
+  if(NP!=='menu'&&netProbe)netProbeStop();
+  if(NP==='name'){if(en){netName=(netBuf.trim()||netPH).slice(0,12);try{localStorage.setItem('lbk-nome',netName)}catch(e){}NETIN=null;NP='menu';if(netAutoJ&&!NET){const q=netAutoJ;netAutoJ='';netJoin(q)}}
+    if(esc){NETIN=null;NP='menu';if(!netName){netProbeStop();state='title'}}}
+  else if(NP==='menu'){netRooms=netRooms.filter(r=>now-r.t<25000);if(!NET&&now>netScanT)netScan();
+    const it=netItems();if(!netMoved)netK=netRooms.length?'r'+netRooms[0].code:'new';let i=it.findIndex(x=>x.k===netK);if(i<0){i=netRooms.length;netK='new'}
+    if(up){i=(i+it.length-1)%it.length;netK=it[i].k;netMoved=true;sfx('item')}if(dn){i=(i+1)%it.length;netK=it[i].k;netMoved=true;sfx('item')}
+    if(en)netAct(it[i]);else if(esc){netProbeStop();state='title'}}
+  else if(NP==='create'){const c=netCr;if(up)c.row=(c.row+3)%4;if(dn)c.row=(c.row+1)%4;
+    if(c.row===0&&(lf||rt)){c.ci=(c.ci+(lf?CIRCS.length-1:1))%CIRCS.length;sfx('item')}if(c.row===1&&(lf||rt)){c.open=!c.open;sfx('item')}
+    if(en){if(c.row<2){c.row++;sfx('item')}else if(c.row===2)netCreate();else NP='menu'}if(esc)NP='menu'}
   else if(NP==='code'){if(en&&netBuf.length===4){NETIN=null;netJoin(netBuf)}if(esc){NETIN=null;NP='menu'}}
   else if(NP==='wait'){if(hit('KeyL')){try{navigator.clipboard.writeText(netLink());netNoteSet('LINK COPIADO')}catch(e){netNoteSet(netLink())}}
     if(NET&&NET.host&&en&&NET.players.length>1&&NET.players.every(p=>p.ld)){netSendAll({t:'toselect'});state='select'}
     if(esc){netLeave();NP='menu'}}
-  else if(esc){netLeave();NP='menu'}
+  else if(NP!=='building'&&esc){netLeave();NP='menu'}
   netTick();netScreen();musicTick()}
 function netScreen(){ctx.fillStyle='#1a1650';ctx.fillRect(-OX,0,WL,448);for(let y=0;y<448;y+=16){ctx.fillStyle=y%32?'#18144a':'#1e1a5c';ctx.fillRect(-OX,y,WL,16)}
-  txt('CORRIDA ONLINE',256,22,20,'#ffd23f','center');txt(CIRCS[LOADED>=0?LOADED:pick].n+' · '+CC[cc].n,256,54,8,'#b9b3ff','center');
+  txt('CORRIDA ONLINE',256,22,20,'#ffd23f','center');if(NET)txt(CIRCS[LOADED>=0?LOADED:pick].n+' · '+CC[cc].n,256,54,8,'#b9b3ff','center');
   const blink=(time*2|0)&1;
+  netHits=[];
   if(NP==='name'){txt('DIGITE SEU NOME',256,140,12,'#fff','center');ctx.fillStyle='#0d0b2a';ctx.fillRect(126,170,260,40);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(126,170,260,40);
-    txt(netBuf+(blink?'_':' '),256,182,14,'#ffd23f','center');txt('ENTER CONFIRMA · ESC VOLTA',256,240,8,'#b9b3ff','center');txt('O nome aparece para os amigos na sala',256,262,7,'#9fe8a8','center')}
-  else if(NP==='menu'){txt('OLÁ, '+netName,256,96,12,'#9fe8a8','center');['CRIAR SALA','ENTRAR NUMA SALA','TROCAR MEU NOME','VOLTAR'].forEach((o,i)=>txt((netMenuI===i?'▶ ':'  ')+o,256,150+i*34,12,netMenuI===i?'#ffd23f':'#fff','center'));
-    txt('Quem cria a sala escolhe o circuito na tela inicial',256,300,7,'#b9b3ff','center');txt('Até '+NETMAX+' jogadores por sala',256,318,7,'#b9b3ff','center')}
+    if(netBuf)txt(netBuf+(blink?'_':' '),256,182,14,'#ffd23f','center');else txt(netPH,256,182,14,'#6f6aa8','center');
+    txt('ENTER CONFIRMA · ESC VOLTA',256,240,8,'#b9b3ff','center');txt('O nome aparece para os amigos na sala',256,262,7,'#9fe8a8','center');if(!netBuf)txt('Sem teclado? Aperte ENTER e você vira '+netPH,256,280,7,'#b9b3ff','center')}
+  else if(NP==='menu'){txt('OLÁ, '+netName,256,76,10,'#9fe8a8','center');
+    const scanning=performance.now()<netScanEnd;txt('SALAS ABERTAS'+(scanning?'  ·  PROCURANDO'+'...'.slice(0,(time*3|0)%4):''),256,98,8,'#fff','center');
+    const it=netItems();let i=it.findIndex(x=>x.k===netK);if(i<0)i=netRooms.length;
+    if(!netRooms.length)txt(scanning?'Procurando salas...':'Nenhuma sala aberta agora',256,150,9,'#b9b3ff','center');
+    netRooms.forEach((r,j)=>{const y=118+j*22,on=i===j,ok=r.st==='wait'&&r.n<r.max;ctx.fillStyle=on?'#3a35a0':'#24206a';ctx.fillRect(56,y-5,400,20);
+      txt((on?'▶ ':'')+netRoomName(r.code)+' · '+r.name,64,y,8,on?'#ffd23f':ok?'#fff':'#8f8cc8');
+      txt(netShort(r.ci)+' · '+r.n+'/'+r.max+' · '+(r.st==='wait'?(r.n<r.max?'ENTRE!':'CHEIA'):'CORRENDO'),448,y,7,ok?'#9fe8a8':'#ff9a8a','right');
+      netHits.push([y-5,y+15,()=>{netK='r'+r.code;netMoved=true;netAct({r})}])});
+    it.slice(netRooms.length).forEach((o,j)=>{const y=300+j*20,on=i===netRooms.length+j;txt((on?'▶ ':'  ')+o.n,256,y,10,on?'#ffd23f':'#fff','center');netHits.push([y-4,y+16,()=>{netK=o.k;netMoved=true;netAct(o)}])});
+    txt('↑ ↓ ESCOLHE · ENTER CONFIRMA · ESC VOLTA',256,410,7,'#b9b3ff','center');txt('Até '+NETMAX+' jogadores por sala',256,426,6,'#8f8cc8','center')}
+  else if(NP==='create'){const c=netCr;txt('CRIAR SALA',256,84,14,'#fff','center');
+    const row=(r,y,h)=>{if(c.row===r){ctx.fillStyle='#3a35a0';ctx.fillRect(76,y-6,360,h)}};
+    row(0,128,44);txt('CIRCUITO',256,128,7,'#b9b3ff','center');txt('◀ '+CIRCS[c.ci].n+' ▶',256,144,11,c.row===0?'#ffd23f':'#fff','center');
+    row(1,184,58);txt('SALA',256,184,7,'#b9b3ff','center');txt('◀ '+(c.open?'ABERTA':'PRIVADA')+' ▶',256,200,11,c.row===1?'#ffd23f':'#fff','center');
+    txt(c.open?'Aparece na lista para quem abrir o jogo':'Só entra quem tiver o código ou o link',256,220,6,'#9fe8a8','center');
+    row(2,258,24);txt((c.row===2?'▶ ':'')+'CRIAR SALA',256,258,11,c.row===2?'#ffd23f':'#fff','center');
+    row(3,288,24);txt((c.row===3?'▶ ':'')+'VOLTAR',256,288,11,c.row===3?'#ffd23f':'#fff','center');
+    txt('A categoria você escolhe depois, junto com os pilotos',256,330,6,'#b9b3ff','center');
+    txt('↑ ↓ ESCOLHE · ← → TROCA · ENTER CONFIRMA · ESC VOLTA',256,410,7,'#b9b3ff','center');
+    netHits.push([122,172,x=>{c.row=0;c.ci=(c.ci+(x<256?CIRCS.length-1:1))%CIRCS.length;sfx('item')}],[178,236,()=>{c.row=1;c.open=!c.open;sfx('item')}],[252,280,()=>{c.row=2;netCreate()}],[282,310,()=>{NP='menu'}])}
   else if(NP==='code'){txt('CÓDIGO DA SALA (4 NÚMEROS)',256,140,11,'#fff','center');ctx.fillStyle='#0d0b2a';ctx.fillRect(176,170,160,44);ctx.strokeStyle='#ffd23f';ctx.lineWidth=3;ctx.strokeRect(176,170,160,44);
     txt(netBuf+(blink&&netBuf.length<4?'_':''),256,184,16,'#ffd23f','center');txt('ENTER ENTRA · ESC VOLTA',256,240,8,'#b9b3ff','center')}
-  else if(NP==='opening'||NP==='joining'||NP==='loading'){txt(NP==='opening'?'CRIANDO A SALA...':NP==='joining'?'PROCURANDO A SALA '+NET.code+'...':'MONTANDO O CIRCUITO...',256,190,12,'#ffd23f','center');txt('ESC CANCELA',256,240,8,'#b9b3ff','center')}
-  else if(NP==='wait'&&NET){txt('SALA',256,84,10,'#fff','center');txt(NET.code,256,100,32,'#ffd23f','center');
-    if(NET.host){txt('Mande o código ou o link para o seu amigo',256,146,7,'#b9b3ff','center');txt('L COPIA O LINK',256,162,8,'#8fe0ff','center')}
+  else if(NP==='opening'||NP==='joining'||NP==='loading'||NP==='building'){txt(NP==='opening'?'CRIANDO A SALA...':NP==='joining'?'ENTRANDO NA '+netRoomName(NET.code)+'...':'MONTANDO O CIRCUITO...',256,190,12,'#ffd23f','center');txt('ESC CANCELA',256,240,8,'#b9b3ff','center')}
+  else if(NP==='wait'&&NET){const op=+NET.code<=NETOPEN;txt(op?'SALA ABERTA':NET.host&&NET.open===false?'SALA PRIVADA · CÓDIGO':'SALA',256,84,10,'#fff','center');txt(op?String(+NET.code):NET.code,256,100,32,'#ffd23f','center');
+    if(NET.host){txt(op?'Aparece na lista de salas de quem abrir o jogo':'Mande o código ou o link para o seu amigo',256,146,7,'#b9b3ff','center');txt('L COPIA O LINK',256,162,8,'#8fe0ff','center')}
     txt('JOGADORES '+NET.players.length+'/'+NETMAX,256,196,9,'#fff','center');
     NET.players.forEach((p,i)=>{const y=218+i*22;ctx.fillStyle=p.id===NET.myId?'#3a35a0':'#24206a';ctx.fillRect(116,y-5,280,20);ctx.fillStyle=CHARS[p.sel].kart;ctx.fillRect(124,y,10,10);
       txt(p.name+(p.id===0?' (SALA)':''),142,y,8,p.id===0?'#ffd23f':'#fff');txt(p.ld?CHARS[p.sel].n:'carregando...',388,y,7,p.ld?'#9fe8a8':'#ff9a8a','right')});
     if(NET.host){const okk=NET.players.length>1&&NET.players.every(p=>p.ld);txt(okk?'ENTER ESCOLHE OS PILOTOS':'ESPERANDO O AMIGO ENTRAR...',256,396,9,okk&&blink?'#ffd23f':'#fff','center')}
     else txt('ESPERANDO '+(NET.players.find(p=>p.id===0)||{name:'O ANFITRIÃO'}).name+' COMEÇAR',256,396,9,'#fff','center');
     txt('ESC SAI DA SALA',256,424,7,'#b9b3ff','center')}
-  if(netNoteT>0)txt(netNote,256,366,8,'#ff9a8a','center')}
+  if(netNoteT>0)txt(netNote,256,NP==='menu'?280:366,8,'#ff9a8a','center')}
 function netSelectBar(){if(!NET)return;ctx.fillStyle='#14123e';ctx.fillRect(-OX,394,WL,54);
   txt(NET.players.map(p=>p.name+' ('+CHARS[p.sel].n+')').join('   ·   '),256,398,7,'#fff','center');
   txt(NET.host?'ENTER LARGA PARA TODOS · ESC SAI DA SALA':'ESPERANDO '+((NET.players.find(p=>p.id===0)||{}).name||'O ANFITRIÃO')+' LARGAR · ESC SAI',256,416,8,(time*2|0)&1?'#ffd23f':'#fff','center');
   if(NET.ping)txt(NET.ping+' ms',500,436,6,'#b9b3ff','right')}
-window.lbkNet=()=>({NET:!!NET,host:NET&&NET.host,NP,code:NET&&NET.code,players:NET&&NET.players,state,ping:NET&&NET.ping});
+window.lbkNet=()=>({rooms:netRooms,netK,TMOPEN,NET:!!NET,host:NET&&NET.host,NP,code:NET&&NET.code,players:NET&&NET.players,state,ping:NET&&NET.ping});
 function step(dt){
   if(state==='net'){netStep(dt);return}
+  if(netProbe)netProbeStop();
   if(NET)netTick();
   if(hit('KeyM')){music=!music;if(mG)mG.gain.value=music?.05:0}
   if(hit('KeyR')&&state!=='pad'){resetGame();return}
@@ -1370,7 +1432,9 @@ function step(dt){
   if(hit('KeyT')&&state==='title'){state='recs';sfx('item');return}
   if(hit('KeyQ')&&state!=='race'&&state!=='count'){CFG.q=CFG.q===1?-1:[1,2,0][qual()];delete CFG.aq;AUTOQ=-1;LITE=false;saveCfg();LITE=false;setQ(qual());sfx('item')}if(hit('KeyC')){openPad();return}
   if(state==='title'){time+=dt;demoA+=dt;const s=S0+demoA*14,i=Math.floor(((s%L)+L)%L/DS)%N;const p=ptAt(s,0);cam.a=Math.atan2(TNY[i],TNX[i]);cam.x=p[0];cam.y=p[1];
-    KARTS=[];render();titleScreen();if(hit('ArrowLeft')){pick=(pick+CIRCS.length-1)%CIRCS.length;sfx('item')}if(hit('ArrowRight')){pick=(pick+1)%CIRCS.length;sfx('item')}if(hit('ArrowUp')){MODE=CFG.mode=(CFG.mode+1)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('ArrowDown')){MODE=CFG.mode=(CFG.mode+2)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('KeyO')){netOpen();return}if(ok())goPick();musicTick();return}
+    KARTS=[];render();titleScreen();if(hit('ArrowLeft')){pick=(pick+CIRCS.length-1)%CIRCS.length;sfx('item')}if(hit('ArrowRight')){pick=(pick+1)%CIRCS.length;sfx('item')}if(TMOPEN){if(hit('ArrowUp')){tmI=(tmI+TMENU.length-1)%TMENU.length;sfx('item')}if(hit('ArrowDown')){tmI=(tmI+1)%TMENU.length;sfx('item')}if(hit('Escape')){TMOPEN=false;sfx('item')}else if(ok()){tmGo(tmI);musicTick();return}}
+    else{if(hit('ArrowUp')){MODE=CFG.mode=(CFG.mode+1)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(hit('ArrowDown')){MODE=CFG.mode=(CFG.mode+2)%3;CFG.mset=true;AUTOQ=-1;delete CFG.aq;saveCfg();LITE=false;setQ(qual());fitW();sfx('item')}if(ok()){TMOPEN=true;sfx('item')}}
+    if(hit('KeyO')){TMOPEN=false;netOpen();return}musicTick();return}
   if(state==='loading')return;
   if(state==='select'){time+=dt;selectScreen();netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
     if(NET&&sel!==s0){const me=NET.players.find(p=>p.id===NET.myId);if(me)me.sel=sel;if(NET.host)netBroadcastPlayers();else netSendAll({t:'sel',sel})}
