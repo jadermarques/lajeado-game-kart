@@ -760,6 +760,7 @@ function render(){const tp=PERF?performance.now():0;LEDR=null;
     if(PL.fin&&PL.place<=3){const fr2=(time*10|0)&1;for(let n=0;n<14;n++){const q=ptAt(PL.s-1.2-(n>>1)*.8-((n*7)%3)*.3,PL.d+((n&1)?1:-1)*(1.5+((n*37)%11)/5));add(q[0],q[1],Math.abs(Math.sin(time*9+n))*.22,SPRITES['fan'+(n%NF)+((fr2+n)&1)],.95)}}}
   for(const p of PEELS)add(p.x,p.y,0,SPRITES.peel,1.0);
   for(const p of SHOTS)add(p.x,p.y,.2,SPRITES.pinhao,.7);
+  for(const q of XTRA)add(q[0],q[1],q[2],q[3],q[4]);
   for(const p of SPL){const ex=p.x-cam.x,ey=p.y-cam.y;const e2=ex*ex+ey*ey;if(e2<42||e2>38*38)continue;p.wv?add(p.x,p.y,p.z,SPRITES['wave'+((p.t*5|0)&1)],p.wv*(1.5-p.t*.5)):add(p.x,p.y,p.z,SPRITES['drop'+((p.t*7|0)&1)],.55)}
   for(const w of WALK){const i=idxOf(w.s),W=w.sd>0?WRA[i]:WLA[i];if(WOK&&!WOK[i*2+(w.sd>0?1:0)])continue;const q=ptAt(w.s,w.sd*(W-.5+w.o));add(q[0],q[1],0,SPRITES['stu'+w.k+(((time*6+w.ph)|0)&1)],.95)}
   for(const k of KARTS){if(k.dq)continue;const dx=k.x-cam.x,dy=k.y-cam.y;let rel=adiff(k.a,Math.atan2(dy,dx));if(k===PL&&k.drift)rel+=k.drift*.35;
@@ -930,7 +931,7 @@ function newRace(net){
   BOXES=[];if(!O.q)for(const off of BOXS)for(const f of[-.62,-.21,.21,.62]){const p=ptAt(S0+off,f*HWA[idxOf(S0+off)]);BOXES.push({x:p[0],y:p[1],t:0})}
   if(QL)QL.sim=simStart();
   cam.a=PL.a;cam.x=PL.x-CAMD*Math.cos(cam.a);cam.y=PL.y-CAMD*Math.sin(cam.a);
-  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0}
+  state='count';count=4.8;raceT=0;finT=0;gapT=0;gapN=0;results=null;lightState=0;msg=O.q?'QUALIFICAÇÃO':'';msgT=O.q?3:0;rocket=0;hlStart()}
 // volta simulada: um kart da IA sozinho na pista, com a mesma física, 2 voltas; dá o tempo de referência da qualificação.
 // roda aos pedaços (um pouco a cada quadro) para não travar a tela
 // qualificação: 2 voltas nos circuitos curtos; 1 volta nos longos (os de volta única, 7 a 8 km), pedido de Jader
@@ -1087,7 +1088,7 @@ function update(dt){
   for(const w of WALK){w.s+=w.v*dt;if(w.out){w.o+=Math.abs(w.v)*.8*dt;if(w.o>9){w.o=0;w.s=w.a+Math.random()*(w.b-w.a)}}else if(w.s<w.a||w.s>w.b){w.v=-w.v;w.s=clamp(w.s,w.a,w.b)}}
   if(state==='count'){count-=dt;const ls=count>4?0:count>3?1:count>2?2:count>1?3:4;if(ls!==lightState){lightState=ls;if(ls>0&&ls<4)sfx('beep');if(ls===4)sfx('go')}
     if(keys.ArrowUp&&count<1.4&&count>1)rocket=1;else if(keys.ArrowUp&&count>=1.6)rocket=-1;
-    if(count<=1){state='race';if(rocket===1){PL.boost=1.2;msg='LARGADA FOGUETE!';msgT=1.5}msg=msg||'JÁ!';msgT=msgT||1;lightState=4}
+    if(count<=1){state='race';if(rocket===1){PL.boost=1.2;if(HR)HR.go=true;msg='LARGADA FOGUETE!';msgT=1.5}msg=msg||'JÁ!';msgT=msgT||1;lightState=4}
     updCam(dt);return}
   if(state!=='race'&&state!=='done')return;
   if(paused)return;
@@ -1123,12 +1124,13 @@ function update(dt){
   for(let i=PEELS.length-1;i>=0;i--){const p=PEELS[i];p.t-=dt;for(const k of KARTS){if(k.net)continue;if((k!==p.o||p.t<0)&&k.hz<.3&&Math.hypot(k.x-p.x,k.y-p.y)<1.2){spinOut(k);PEELS.splice(i,1);if(NET&&p.id)netEv({e:'rm',id:p.id});break}}}
   for(let i=SHOTS.length-1;i>=0;i--){const p=SHOTS[i];p.life-=dt;const pr=proj(p.x,p.y,p.idx);p.idx=pr.i;const ta=Math.atan2(TNY[pr.i],TNX[pr.i]);p.a+=adiff(ta,p.a)*Math.min(1,4*dt);
     p.x+=Math.cos(p.a)*p.v*dt;p.y+=Math.sin(p.a)*p.v*dt;let gone=p.life<0||Math.abs(pr.d)>(pr.d>0?WRA[pr.i]:WLA[pr.i]);
-    for(const k of KARTS){if(k.net)continue;if(k===p.o&&p.life>3.2)continue;if(Math.hypot(k.x-p.x,k.y-p.y)<1.4){spinOut(k);gone=true;if(NET&&p.id)netEv({e:'rm',id:p.id});break}}if(gone)SHOTS.splice(i,1)}
+    for(const k of KARTS){if(k.net)continue;if(k===p.o&&p.life>3.2)continue;if(Math.hypot(k.x-p.x,k.y-p.y)<1.4){spinOut(k);gone=true;if(p.o===PL&&k!==PL&&!PL.fin)hlEv('hit',4.5,k.ci);if(NET&&p.id)netEv({e:'rm',id:p.id});break}}if(gone)SHOTS.splice(i,1)}
   // parciais: a cada 1/4 da volta guarda a hora em que cada kart passou
   {const Q=L/4;for(const k of KARTS){const c=Math.floor(k.prog/Q);while(k.cpN<c){k.cpN++;k.cpT[k.cpN]=raceT;if(k===PL&&k.cpN<=LAPS*4&&!QL){gapN=k.cpN;gapT=6}}}}
   if(gapT>0)gapT-=dt;
   // colocação
   const rk=[...KARTS].sort((a,b)=>(a.dq||b.dq)?(a.dq?1:0)-(b.dq?1:0)||b.prog-a.prog:(a.fin&&b.fin)?a.fin-b.fin:a.fin?-1:b.fin?1:b.prog-a.prog);rk.forEach((k,i)=>k.place=i+1);
+  if(CH&&!NET&&!QL&&!FF)hlTick(dt);
   // contramão
   const ta=Math.atan2(TNY[PL.idx],TNX[PL.idx]);if(Math.cos(adiff(PL.m,ta))<-.3&&PL.v>3)wrongT+=dt;else wrongT=0;
   const nm=NAME[PL.idx];if(nm!==lastName){lastName=nm;nameT=3}nameT-=dt;msgT-=dt;
@@ -1174,15 +1176,18 @@ const STOPMAX=90;
 function dsq(k,why){if(k.dq)return;k.dq=why;k.v=0;if(k===PL){finishRace()}}
 function showResults(){state='result';menuI=0;const rk=[...KARTS].sort((a,b)=>a.place-b.place);results=rk.map(k=>({n:k.pname||CHARS[k.ci].n,t:k.fin||null,me:k===PL,ci:k.ci,dq:k.dq,gap:k.fin?0:(PL.prog-k.prog)}));
   if(CH&&!NET)chScore()}
-// ---------------------------------------------------------------- campeonato: os 4 circuitos em sequência, qualificação antes de cada um
-// pontos: 1º 10, 2º 5, 3º 3; os demais, abandono e desclassificação 0. Empate: mais vitórias, depois mais 2º, mais 3º, melhor média.
+// ---------------------------------------------------------------- campeonato: os 4 circuitos em sequência. Qualificação só na 1ª etapa (pedido de Jader, 22 dez);
+// da 2ª em diante o grid é a ordem de chegada da etapa anterior (quem abandonou ou foi desclassificado larga atrás)
+// pontos: ver PTS e PFIN (peso da última etapa); abandono e desclassificação 0. Empate: mais vitórias, depois mais 2º, mais 3º, melhor média.
 // fica salvo neste navegador ('lbk-camp') para continuar outro dia
-const PTS=[10,5,3];
-function chSave(){try{CH?localStorage.setItem('lbk-camp',JSON.stringify({sel:CH.sel,cc:CH.cc,round:CH.round,pts:CH.pts,pl:CH.pl,last:CH.last})):localStorage.removeItem('lbk-camp')}catch(e){}}
+const PTS=[10,7,5,3,2,1],PFIN=2;
+const ptsTxt=()=>PTS.map((p,i)=>(i+1)+'º '+p).join(' · ')+(PFIN>1?' · ÚLTIMA ETAPA VALE '+(PFIN===2?'O DOBRO':'x'+PFIN):'');
+function chSave(lite){try{CH?localStorage.setItem('lbk-camp',JSON.stringify({sel:CH.sel,cc:CH.cc,round:CH.round,pts:CH.pts,pl:CH.pl,last:CH.last,hl:lite?[]:CH.hl,wx:CH.wx})):localStorage.removeItem('lbk-camp')}catch(e){if(!lite)chSave(1)}}
 function chLoad(){try{const o=JSON.parse(localStorage.getItem('lbk-camp')||'null');if(o&&o.pts&&o.round<=CIRCS.length)return o}catch(e){}return null}
-function chNew(){CH={sel,cc,round:0,pts:[0,0,0,0,0,0,0,0],pl:[[],[],[],[],[],[],[],[]],last:null};chSave();chGo()}
-function chResume(o){CH=Object.assign({last:null},o);sel=CH.sel;cc=CH.cc;chGo()}
-function chGo(){CH.rain=undefined;CH.grid=null;CH.q=null;if(CH.round>=CIRCS.length){state='camp';CHP='end';menuI=0;sfx('win');return}
+function chNew(){CH={sel,cc,round:0,pts:[0,0,0,0,0,0,0,0],pl:[[],[],[],[],[],[],[],[]],last:null,hl:[],wx:{}};HLF.clear();chSave();chGo()}
+function chResume(o){CH=Object.assign({last:null},o);HLF.clear();sel=CH.sel;cc=CH.cc;chGo()}
+function chGo(){CH.rain=undefined;CH.grid=null;CH.q=null;if(CH.round>=CIRCS.length){chFinale();return}
+  if(CH.round>0&&CH.last)CH.grid=CH.last.r.map(q=>q[0]);
   const ci=CH.round;pick=ci;const go=()=>{state='camp';CHP='intro';menuI=0};if(LOADED===ci){go();return}
   state='loading';ctx.fillStyle='#1d1b4a';ctx.fillRect(-OX,0,WL,448);txt('MONTANDO O CIRCUITO...',256,200,14,'#ffd23f','center');txt(CIRCS[ci].n,256,240,10,'#fff','center');
   setTimeout(async()=>{await loadCircuit(ci);go();snap()},40)}
@@ -1190,7 +1195,7 @@ function chGo(){CH.rain=undefined;CH.grid=null;CH.q=null;if(CH.round>=CIRCS.leng
 function chTable(){return[0,1,2,3,4,5,6,7].map(ci=>{const pl=CH.pl[ci],c=p=>pl.filter(x=>x===p).length,ok=pl.filter(x=>x>0);
   return{ci,pts:CH.pts[ci],w:c(1),s2:c(2),s3:c(3),avg:ok.length?ok.reduce((a,b)=>a+b,0)/ok.length:9}}).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.s2-a.s2||b.s3-a.s3||a.avg-b.avg||a.ci-b.ci)}
 function chScore(){if(CH.scored===CH.round)return;CH.scored=CH.round;const last={ci:CH.round,r:[]};
-  results.forEach((r,i)=>{const p=r.dq?0:(i<PTS.length?PTS[i]:0);r.pts=p;CH.pts[r.ci]+=p;CH.pl[r.ci].push(r.dq?0:i+1);last.r.push([r.ci,r.dq?0:i+1,p])});
+  results.forEach((r,i)=>{const p=r.dq?0:(i<PTS.length?PTS[i]:0)*(CH.round===CIRCS.length-1?PFIN:1);r.pts=p;CH.pts[r.ci]+=p;CH.pl[r.ci].push(r.dq?0:i+1);last.r.push([r.ci,r.dq?0:i+1,p])});
   CH.last=last;CH.round++;chSave()}
 // qualificação: o jogador corre 2 voltas sozinho; os rivais recebem o tempo da volta simulada x dificuldade x habilidade de cada um
 function qualiDone(){const S=QL.sim;while(S&&!S.done)simRun(S,4000);const ref=S&&S.best?S.best:60;const me=PL.laps.length&&!PL.dq?Math.min(...PL.laps):null;
@@ -1208,11 +1213,11 @@ function chStand(y0,hl,n){const T=chTable();T.slice(0,n||8).forEach((r,i)=>{cons
 function campScreen(){chBg();const C=CIRCS[Math.min(CH.round,CIRCS.length-1)];
   txt('CAMPEONATO · '+CC[CH.cc].n,256,14,12,'#ffd23f','center');
   if(CHP==='intro'){txt('ETAPA '+(CH.round+1)+' DE '+CIRCS.length,256,40,10,'#9fe8a8','center');txt(C.n,256,60,13,'#fff','center');txt(C.sub,256,82,7,'#cfe0ff','center');
-    if(qLaps()===1){txt('PRIMEIRO A QUALIFICAÇÃO: 1 VOLTA SOZINHO,',256,104,7,'#fff','center');txt('SEM ITENS (CIRCUITO LONGO). O TEMPO DEFINE O GRID.',256,116,7,'#fff','center')}
-    else{txt('PRIMEIRO A QUALIFICAÇÃO: 2 VOLTAS SOZINHO,',256,104,7,'#fff','center');txt('SEM ITENS. A MELHOR VOLTA DEFINE O GRID.',256,116,7,'#fff','center')}
+    if(!CH.grid){txt('PRIMEIRO A QUALIFICAÇÃO: '+qLaps()+(qLaps()>1?' VOLTAS':' VOLTA')+' SOZINHO,',256,104,7,'#fff','center');txt('SEM ITENS. ELA SÓ EXISTE NESTA 1ª ETAPA.',256,116,7,'#fff','center')}
+    else{const g=CH.grid.indexOf(CH.sel)+1;txt('VOCÊ LARGA EM '+g+'º',256,102,11,'#ffd23f','center');txt('O GRID É A ORDEM DE CHEGADA DA ETAPA '+CH.round,256,122,7,'#fff','center')}
     txt('CLASSIFICAÇÃO',256,148,9,'#ffd23f','center');chStand(166,false);
-    txt('1º 10 pts · 2º 5 · 3º 3 · demais, abandono e desclassificado 0',256,350,6,'#b9b3ff','center');
-    const o=['IR PARA A QUALIFICAÇÃO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
+    txt(ptsTxt(),256,350,6,'#b9b3ff','center');
+    const o=[CH.grid?'LARGAR':'IR PARA A QUALIFICAÇÃO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
   else if(CHP==='qres'){txt('QUALIFICAÇÃO · '+C.n,256,38,10,'#fff','center');txt('GRID DE LARGADA',256,58,9,'#9fe8a8','center');
     const p0=CH.q[0].t;CH.q.forEach((r,i)=>{const y=82+i*28;if(r.me){ctx.fillStyle='#3a35a0';ctx.fillRect(66,y-6,380,24)}ctx.fillStyle=CHARS[r.ci].kart;ctx.fillRect(76,y,12,12);
       txt((i+1)+'º',98,y,10,i===0?'#ffd23f':'#fff');txt(r.me?CHARS[r.ci].n+' (VOCÊ)':CHARS[r.ci].n,140,y,10,r.me?'#ffd23f':'#fff');
@@ -1220,14 +1225,14 @@ function campScreen(){chBg();const C=CIRCS[Math.min(CH.round,CIRCS.length-1)];
     if(CH.q[0].me&&(time*3|0)&1)txt('POLE POSITION!',256,316,12,'#ffd23f','center');
     const o=['LARGAR','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
   else if(CHP==='table'){txt('CLASSIFICAÇÃO APÓS A ETAPA '+CH.round+' DE '+CIRCS.length,256,40,9,'#fff','center');chStand(70,true);
-    const o=[CH.round<CIRCS.length?'PRÓXIMA ETAPA':'VER O CAMPEÃO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
+    const o=[CH.round<CIRCS.length?'PRÓXIMA ETAPA':'VER O PÓDIO','SAIR (FICA SALVO)'];o.forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'))}
   else if(CHP==='end'){const T=chTable(),w=T[0],me=w.ci===CH.sel;cup(232,40,4,true);txt(me?'VOCÊ É O CAMPEÃO!':'CAMPEÃO: '+CHARS[w.ci].n,256,104,me?16:13,'#ffd23f','center');
-    const mine=T.findIndex(r=>r.ci===CH.sel)+1;if(!me)txt('Você terminou em '+mine+'º lugar',256,128,8,'#fff','center');chStand(150,false);txt('ENTER volta ao início',256,400,9,(time*2|0)&1?'#ffd23f':'#fff','center');
+    const mine=T.findIndex(r=>r.ci===CH.sel)+1;if(!me)txt('Você terminou em '+mine+'º lugar',256,128,8,'#fff','center');chStand(150,false);['VOLTAR AO INÍCIO','VER A FESTA DE NOVO'].forEach((t,i)=>txt((menuI===i?'▶ ':'  ')+t,256,374+i*22,10,menuI===i?'#ffd23f':'#fff','center'));
     if(me){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9'];for(let i=0;i<120;i++){const h1=(i*.618)%1,h2=(i*.7548)%1;const y=((time*(60+h2*80)+h1*470)%470)-12,x=(h2*WL+Math.sin(time*2+i)*14)%WL-OX;ctx.fillStyle=CF[i%5];ctx.fillRect(x,y,4,4)}}}}
-function campStep(){campScreen();const n=CHP==='end'?1:2;if(hit('ArrowUp')||hit('ArrowDown')){menuI=(menuI+1)%n;sfx('item')}
+function campStep(){campScreen();const n=2;if(hit('ArrowUp')||hit('ArrowDown')){menuI=(menuI+1)%n;sfx('item')}
   if(hit('Escape')){state='title';return}
-  if(ok()){sfx('item');if(CHP==='end'){CH=null;chSave();state='title';return}if(menuI===1){state='title';return}
-    if(CHP==='intro')chStartQuali();else if(CHP==='qres')chStartRace();else if(CHP==='table')chGo()}}
+  if(ok()){sfx('item');if(CHP==='end'){if(menuI===1){chFinale();return}CH=null;HLF.clear();chSave();state='title';return}if(menuI===1){state='title';return}
+    if(CHP==='intro'){if(CH.grid)chStartRace();else chStartQuali()}else if(CHP==='qres')chStartRace();else if(CHP==='table')chGo()}}
 
 // ---------------------------------------------------------------- HUD e telas (desenho em 2x)
 const fmt=t=>{if(t==null||!isFinite(t))return"--'--\"--";const m=Math.floor(t/60),s=Math.floor(t%60),c=Math.floor(t*100%100);return m+"'"+String(s).padStart(2,'0')+'"'+String(c).padStart(2,'0')};
@@ -1339,7 +1344,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.22.0';
+const VERSION='0.23.0';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -1405,6 +1410,7 @@ function click(x,y){if(state==='title'){const i=tmHit(y);if(i>=0){if(TMENU[i].sc
   if(state==='select'){const X=x,Y=y;for(let i=0;i<8;i++){const cx=i%4,cy=i/4|0,bx=20+cx*120,by=50+cy*150;if(X>bx&&X<bx+112&&Y>by&&Y<by+138){if(sel===i){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}return}sel=i;sfx('item');return}}
     if(Y>350&&Y<395){if(NET&&NET.host){cc=(cc+(X>256?1:2))%3;sfx('item');netSendAll({t:'cc',cc})}return}if(Y>410){if(CHSEL){CHSEL=false;chNew()}else{CH=null;newRace()}}return}
   if(state==='result'){const Y=y;if(CH&&!NET){if(Y>365){state='camp';CHP='table';menuI=0}return}if(Y>365&&Y<392){newRace()}else if(Y>392){state='select'}return}
+  if(state==='clip'||state==='podio'){pressed.Enter=1;return}
   if(state==='camp'){if(y>366){const i=y>388?1:0;if(CHP==='end'||i===0){menuI=i;pressed.Enter=1}else{menuI=1;pressed.Enter=1}}return}}
 
 // ---------------------------------------------------------------- som (WebAudio, chiptune original)
@@ -1527,9 +1533,196 @@ function musWant(){const RS=state==='count'||state==='race'||state==='done'||sta
   if(state==='count'||state==='race'&&!(PL&&PL.fin))MU.end=null;
   if(MU.end&&(state==='done'||state==='result'||state==='camp'&&CHP==='qres'))return{key:'end'+CI+MU.end.h,T:endTrk(CI,MU.end.h),press:false};
   if(RS){const press=state==='race'&&PL&&!PL.fin&&!PL.dq&&PL.prog>=(LAPS>1?(LAPS-1)*L:.75*L);return{key:'t'+CI,T:MTRK[CI]||MTRK[0],press}}
+  if(state==='clip'||state==='podio'||state==='camp'&&CHP==='end')return{key:'festa',T:endTrk(0,1),press:false};
   const ci=state==='circ'||state==='select'?pick:(state==='camp'||state==='cmenu')&&CH?CH.round%MTRK.length:0;return{key:'t'+ci,T:MTRK[ci]||MTRK[0],press:false}}
 function musFin(h){MU.end={h:h?1:0}}
 function musicTick(){if(!AC||!mG||state==='load')return;musSetup(AC,mG);if(!music){MU.key='';return}musRun(AC,musWant(),.25)}
+
+// ---------------------------------------------------------------- final do campeonato: clipe do campeão (20 s) e pódio na largada do centro
+// Durante cada corrida do campeonato o jogo guarda a posição dos karts perto do jogador (10 por segundo). Quando acontece um lance
+// (ultrapassagem, pinhão na mosca, derrapagem com turbo, largada foguete, chegada), os 4 s em volta dele viram um "lance" guardado no campeonato.
+// Os quadros do clipe são desenhados pelo próprio jogo nas telas de resultado (com o circuito ainda montado), para o final não precisar esperar.
+const HLN=5,HLSEC=20,HLKEEP=3;
+let HR=null,HLF=new Map(),HLJ=null,HLT=0;
+const hlId=h=>h.r+':'+h.t;
+function hlStart(){HR=null;HLJ=null;if(!CH||NET||QL)return;CH.hl=(CH.hl||[]).filter(h=>h.r!==CH.round);CH.wx=CH.wx||{};
+  CH.wx[CH.round]=RAIN?{a:RAIN.a,len:RAIN.len,pud:PUD.map(p=>[p.s,p.d,p.r,p.x,p.y])}:null;
+  HR={a:0,buf:[],ah:{},cur:null,dr:0,fin:false,go:rocket===1}}
+function hlEv(ty,sc,ci){const R=HR;if(!R)return;if(R.cur){R.cur.sc+=sc*.8;R.cur.l.push([ty,ci,PL.place]);R.cur.end=Math.min(R.cur.t0+2.6,raceT+1.6)}
+  else R.cur={t0:raceT,end:raceT+1.6,sc,l:[[ty,ci,PL.place]]}}
+function hlTick(dt){const R=HR;if(!R||!PL||PL.dq)return;const c=v=>Math.round(v*100);
+  R.a-=dt;if(R.a<=0){R.a+=.1;const ks=[];for(const k of [PL,...KARTS]){if(k.dq||(k===PL&&ks.length)||Math.hypot(k.x-PL.x,k.y-PL.y)>75)continue;
+      ks.push([k.ci,c(k.x),c(k.y),c(k.a),c(k.hz),c(k.prog),(k.drift+1)|(k.dc>2?2:k.dc>.9?1:0)<<2|(k.fin?16:0)])}
+    const ob=[];for(const [A,ty] of [[PEELS,0],[SHOTS,1]])for(const p of A)if(Math.hypot(p.x-PL.x,p.y-PL.y)<60)ob.push([ty,c(p.x),c(p.y)]);
+    R.buf.push([c(raceT),PL.place,PL.lap,ks,ob]);if(R.buf.length>44)R.buf.shift()}
+  if(R.go&&raceT>.5){R.go=false;hlEv('go',3)}
+  if(!PL.fin){const last=PL.prog>=(LAPS-1)*L+(LAPS>1?0:.75*L);
+    for(const k of KARTS){if(k===PL||k.dq)continue;const d=PL.prog-k.prog,s=R.ah[k.ci];if(d>1.5){if(s===-1&&raceT>4&&!k.fin)hlEv('ot',4+(PL.place===1?3:0)+(last?1.5:0)+Math.min(2,Math.abs(KR[PL.idx])*40)+(PL.boost>0?1:0)+(wetAt(PL.s)>.3?1:0),k.ci);R.ah[k.ci]=1}else if(d<-1.5)R.ah[k.ci]=-1}
+    if(R.dr>2&&!PL.drift&&PL.boost>0)hlEv('dr',2);R.dr=PL.drift?PL.dc:0}
+  else if(!R.fin){R.fin=true;if(R.cur)hlSave(R.cur);R.cur={t0:raceT,end:raceT+1.9,sc:PL.place===1?8:PL.place<=3?3:1,l:[['fin',PL.place,PL.place]],f:1}}
+  if(R.cur&&raceT>=R.cur.end){hlSave(R.cur);R.cur=null}}
+function hlSave(q){const s=HR.buf.filter(b=>b[0]>=(raceT-4.05)*100);if(s.length<20)return;
+  CH.hl.push({r:CH.round,t:Math.round(raceT*10),sc:Math.round(q.sc*10)/10,l:q.l,f:q.f||0,s:JSON.parse(JSON.stringify(s))});
+  // guarda os melhores de cada etapa e sempre a chegada
+  const mine=CH.hl.filter(h=>h.r===CH.round&&!h.f).sort((a,b)=>b.sc-a.sc).slice(0,HLKEEP);CH.hl=CH.hl.filter(h=>h.r!==CH.round||h.f||mine.includes(h))}
+// escolhe os lances: a melhor chegada fecha o clipe; antes, o melhor lance de cada etapa e depois os de maior nota, em ordem de corrida
+function hlPick(){const A=(CH&&CH.hl)||[];if(!A.length)return[];const fin=A.filter(h=>h.f).sort((a,b)=>b.sc-a.sc||b.r-a.r)[0],o=[];
+  const far=h=>o.every(q=>q.r!==h.r||Math.abs(q.t-h.t)>=30)&&(!fin||fin.r!==h.r||Math.abs(fin.t-h.t)>=30);
+  const B=A.filter(h=>h!==fin).sort((a,b)=>b.sc-a.sc),n=HLN-(fin?1:0);
+  for(const h of B)if(o.length<n&&!h.f&&!o.some(q=>q.r===h.r)&&far(h))o.push(h);
+  for(const h of B)if(o.length<n&&!o.includes(h)&&far(h))o.push(h);
+  o.sort((a,b)=>a.r-b.r||a.t-b.t);if(fin)o.push(fin);return o}
+function hlCap(h){const nm=q=>CHARS[q[1]].n,ot=h.l.filter(q=>q[0]==='ot'),lead=ot.some(q=>q[2]===1);
+  if(h.f){const p=h.l[0][1];return p===1?'VITÓRIA!':'CHEGADA EM '+p+'º LUGAR'}
+  if(ot.length>1)return ot.length+' ULTRAPASSAGENS'+(lead?' E A LIDERANÇA!':' SEGUIDAS!');
+  if(ot.length)return lead?'PASSOU '+nm(ot[0])+' E ASSUMIU A PONTA!':'ULTRAPASSAGEM SOBRE '+nm(ot[0]);
+  const ty=h.l[0][0];return ty==='hit'?'PINHÃO NA MOSCA: '+nm(h.l[0]):ty==='go'?'LARGADA FOGUETE!':'DERRAPAGEM COM TURBO!'}
+// tempo do clipe (0 a 1) -> tempo do lance: câmera lenta no meio
+function hlWarp(u){return u<.32?u/.32*.4:u<.72?.4+(u-.32)/.4*.23:.63+(u-.72)/.28*.37}
+function hlN(){return Math.max(1,hlPick().length)}
+const hlFps=()=>MODE===0?20:15;
+// desenha um quadro do lance h no buf, sem mexer na corrida que está na memória
+function hlDraw(h,u){const sv=[KARTS,PL,state,cam,raceT,time,camP,camL,lastR,rainK,PEELS,SHOTS,BOXES,SPL,lightState,LAPS];const S=h.s,T0=S[0][0]/100,T1=S[S.length-1][0]/100,tt=T0+(T1-T0)*hlWarp(u);
+  const at=t=>{let i=0;while(i<S.length-2&&S[i+1][0]/100<=t)i++;const a=S[i],b=S[i+1];return[a,b,clamp((t-a[0]/100)/((b[0]-a[0])/100||1),0,1)]};
+  try{const [A,B,f]=at(tt);KARTS=[];
+    for(const a of A[3]){const b=B[3].find(q=>q[0]===a[0])||a,li=j=>(a[j]+(b[j]-a[j])*f)/100,an=a[3]/100+adiff(b[3]/100,a[3]/100)*f;
+      const x=li(1),y=li(2),p=proj(x,y,-1),fl=a[6];KARTS.push({ci:a[0],x,y,a:an,m:an,hz:li(4),prog:li(5),s:p.s,d:p.d,idx:p.i,drift:(fl&3)-1,dc:[0,1.2,2.2][fl>>2&3],fin:fl&16?1:0,dq:0,place:A[1],lap:A[2],v:10,boost:0,spin:0})}
+    PL=KARTS[0];state='race';LAPS=CIR.laps;raceT=tt;time=tt;lightState=4;BOXES=[];SPL=[];
+    PEELS=A[4].filter(o=>!o[0]).map(o=>({x:o[1]/100,y:o[2]/100}));SHOTS=A[4].filter(o=>o[0]).map(o=>({x:o[1]/100,y:o[2]/100}));
+    // câmera de replay: atrás do kart, girando devagar de um lado para o outro, sem entrar na parede
+    const [C,E,g]=at(Math.max(T0,tt-.22)),hd=C[3][0][3]/100+adiff(E[3][0][3]/100,C[3][0][3]/100)*g,ta=Math.atan2(TNY[PL.idx],TNX[PL.idx]);
+    const side=(h.t%2?1:-1),base=ta+clamp(adiff(hd,ta),-.5,.5),ang=base+side*(.30-.60*u),ds=CAMD*(1.12-.27*Math.sin(Math.PI*u));
+    let cx=PL.x-ds*Math.cos(ang),cy=PL.y-ds*Math.sin(ang);const q=proj(cx,cy,PL.idx),lim=Math.max(1,(q.d>0?WRA[q.i]:WLA[q.i])-1.2);if(Math.abs(q.d)>lim){const e=(Math.abs(q.d)-lim)*Math.sign(q.d);cx-=q.nx*e;cy-=q.ny*e}
+    cam={x:cx,y:cy,a:Math.atan2(PL.y-cy,PL.x-cx)};
+    const cp=proj(cx,cy,PL.idx);camP=SLP[cp.i]*.6;camL=HV?2.2*smst(1,7,elv(cp.s)):0;lastR=performance.now();rainK=wetAt(PL.s);render()}
+  finally{[KARTS,PL,state,cam,raceT,time,camP,camL,lastR,rainK,PEELS,SHOTS,BOXES,SPL,lightState,LAPS]=sv}}
+// quadros prontos: HLF[id] = {n, fr:[Blob]}
+function hlOne(h,nc){const n=Math.round(HLSEC/nc*hlFps()),id=hlId(h);let F0=HLF.get(id);if(!F0||F0.n!==n){F0={n,k:0,fr:[]};HLF.set(id,F0)}if(F0.k>=n)return true;
+  const i=F0.k++;hlDraw(h,i/(n-1));const sc=MODE===0?Math.min(1.5,RS):Math.min(1,RS),c=cnv(Math.round(WL*sc),Math.round(448*sc)),g=c.getContext('2d');g.drawImage(buf,0,0,c.width,c.height);
+  F0.w=(F0.w||0)+1;c.toBlob(b=>{F0.fr[i]=b;F0.w--},'image/jpeg',.82);return F0.k>=n}
+// adianta o trabalho nas telas de resultado e de classificação: um quadro por vez
+function hlBack(dt){if(!CH||NET||!CH.last||LOADED!==CH.last.ci||(state!=='result'&&!(state==='camp'&&CHP==='table')))return;
+  HLT-=dt;if(HLT>0)return;if(!HLJ){const A=(CH.hl||[]).filter(h=>h.r===LOADED);HLJ=[...A.filter(h=>!h.f).sort((a,b)=>b.sc-a.sc).slice(0,2),...A.filter(h=>h.f)]}
+  if(!HLJ.length)return;const t=performance.now();if(hlOne(HLJ[0],HLN))HLJ.shift();HLT=(performance.now()-t)/1000*1.2}
+function finMsg(t,p){ctx.fillStyle='#16143a';ctx.fillRect(-OX,0,WL,448);cup(232,120,4,true);txt(t,256,220,12,'#ffd23f','center');ctx.fillStyle='#2a2766';ctx.fillRect(136,252,240,10);ctx.fillStyle='#ffd23f';ctx.fillRect(136,252,240*clamp(p,0,1),10)}
+// chamado depois da última etapa: campeão vê o clipe e depois o pódio; os outros vão direto ao pódio
+let CLP=null,POD=null;
+async function chFinale(){const C0=CH,me=chTable()[0].ci===CH.sel;state='loading';HLJ=null;MU.end=null;const list=me?hlPick():[],nc=list.length;
+  const wait=()=>new Promise(r=>setTimeout(r,0)),tot=list.length*Math.round(HLSEC/(nc||1)*hlFps())||1;
+  const done=()=>list.reduce((a,h)=>{const q=HLF.get(hlId(h));return a+(q&&q.n===Math.round(HLSEC/nc*hlFps())?q.k:0)},0);
+  finMsg(nc?'MONTANDO O SEU CLIPE...':'PREPARANDO O PÓDIO...',done()/tot);await wait();
+  try{const rs=[...new Set(list.filter(h=>{const q=HLF.get(hlId(h));return!q||q.n!==Math.round(HLSEC/nc*hlFps())||q.k<q.n}).map(h=>h.r))].sort((a,b)=>(b===LOADED)-(a===LOADED));
+    for(const r of rs){if(LOADED!==r){await loadCircuit(r);await wait()}restorePud();RAIN=null;const w=(CH.wx||{})[r];if(w){RAIN={a:w.a,len:w.len};PUD=w.pud.map(a=>({s:a[0],d:a[1],r:a[2],x:a[3],y:a[4]}));if(PUD.length)paintPud()}
+      let t=performance.now();for(const h of list)if(h.r===r)while(!hlOne(h,nc))if(performance.now()-t>70){finMsg('MONTANDO O SEU CLIPE...',done()/tot);musicTick();await wait();t=performance.now()}
+      restorePud();RAIN=null}
+    for(let n=0;n<200&&list.some(h=>HLF.get(hlId(h)).w>0);n++)await new Promise(r=>setTimeout(r,20))}catch(e){console.error(e);list.length=0}
+  if(LOADED!==0)await loadCircuit(0);pick=0;RAIN=null;KARTS=[];PL=null;podArt();
+  const [a,b]=await Promise.all([list.length?crowdBuf(HLSEC,'clip',list.length):null,crowdBuf(PODT,'pod')]);
+  if(CH!==C0)return;POD={crowd:b,t:0,st:0,top:chTable().slice(0,3),me,fx:[]};CLP=list.length?{list,t:-1,fr:list.flatMap(h=>HLF.get(hlId(h)).fr),bm:new Map(),crowd:a}:null;
+  for(const k in pressed)pressed[k]=0;if(CLP)state='clip';else podStart()}
+let CRS=null;
+function crowdPlay(b,v){crowdStop();if(!AC||!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();CRS={s,g}}
+function crowdStop(){if(!CRS)return;const c=CRS;CRS=null;try{c.g.gain.setTargetAtTime(0,AC.currentTime,.12);c.s.stop(AC.currentTime+.6)}catch(e){}}
+function clipStep(dt){const C=CLP,fps=hlFps(),nf=C.fr.length;if(C.t<0){C.w=(C.w||0)+dt;if(C.bm.get(0)&&C.bm.get(0).width||C.w>2){C.t=0;crowdPlay(C.crowd,.36)}}else C.t+=dt;
+  const i=clamp(Math.floor(Math.max(0,C.t)/HLSEC*nf),0,nf-1);
+  for(let j=i;j<Math.min(nf,i+8);j++)if(!C.bm.has(j)&&C.fr[j]){C.bm.set(j,1);createImageBitmap(C.fr[j]).then(b=>{if(CLP===C)C.bm.set(j,b)},()=>{})}
+  for(let j=i;j>=0&&j>i-30;j--){const b=C.bm.get(j);if(b&&b.width){if(C.im&&C.im!==b)C.im.close&&C.im.close();C.im=b;for(const k of [...C.bm.keys()])if(k<j){const o=C.bm.get(k);if(o&&o.close)o.close();C.bm.delete(k)}break}}
+  ctx.fillStyle='#000';ctx.fillRect(-OX,0,WL,448);if(C.im&&C.im.width){const s=Math.max(WL/C.im.width,448/C.im.height),w=C.im.width*s,h=C.im.height*s;ctx.imageSmoothingEnabled=false;ctx.drawImage(C.im,-OX+(WL-w)/2,(448-h)/2,w,h)}
+  const nc=C.list.length,sg=HLSEC/nc,t=Math.max(0,C.t),n=Math.min(nc-1,Math.floor(t/sg)),h=C.list[n],u=t-n*sg;
+  ctx.fillStyle='#000';ctx.fillRect(-OX,0,WL,40);ctx.fillRect(-OX,400,WL,48);
+  txt('★ MELHORES MOMENTOS ★',256,8,12,'#ffd23f','center');txt(CHARS[CH.sel].n+' · CAMPEÃO '+CC[CH.cc].n,256,26,7,'#fff','center');
+  const cp=hlCap(h),z=cp.length>26?9:12;txt(cp,256+Math.max(0,.25-u)*1600,408,z,'#ffd23f','center');txt('ETAPA '+(h.r+1)+' · '+CIRCS[h.r].n,256,430,7,'#cfe0ff','center');
+  if(u>sg*.32&&u<sg*.72&&(u*3|0)%2===0)txt('CÂMERA LENTA',256+OX-10,50,7,'#fff','right');
+  if(u<.18){ctx.fillStyle='rgba(255,255,255,'+(1-u/.18)+')';ctx.fillRect(-OX,40,WL,360)}
+  if(t>HLSEC-.6){ctx.fillStyle='rgba(0,0,0,'+clamp((t-HLSEC+.6)/.6,0,1)+')';ctx.fillRect(-OX,0,WL,448)}
+  if(C.t>=HLSEC||(C.t>.5&&(ok()||hit('Escape')))){for(const b of C.bm.values())if(b&&b.close)b.close();CLP=null;podStart()}}
+// ---- pódio
+const PODT=26,PODX=[0,-1.95,1.95],PODH=[1.15,.8,.5],PODC=['#ffd23f','#d5dbe2','#d98a4a'];let PODS=null;
+function standModel(ch,pose){const B=[],box=(x0,x1,y0,y1,z0,z1,col)=>B.push({t:0,x0,x1,y0,y1,z0,z1,c:hex(col)});const rb=ch.head==='robo',skin=ch.head==='capi'?'#8a5a2b':rb?'#a8b0ba':'#e9b48c',pt=rb?'#6d7680':ch.head==='gaucho'?'#8a7a5a':ch.head==='vo'?'#8f5fd0':'#2b3350';
+  const w=pose==='w0'?.16:pose==='w1'?-.16:0;box(-.12+w,.12+w,-.22,-.04,.08,.6,pt);box(-.12-w,.12-w,.04,.22,.08,.6,pt);box(-.12+w,.2+w,-.23,-.03,0,.1,'#1b1b1b');box(-.12-w,.2-w,.03,.23,0,.1,'#1b1b1b');
+  box(-.18,.18,-.28,.28,.58,1.16,ch.shirt);box(.17,.2,-.2,.2,.62,.7,ch.kart);
+  for(const s of[-1,1]){const y=(a,b)=>s<0?[-b,-a]:[a,b];if(pose==='up'||pose==='up2'){const e=pose==='up2'?.1:0;box(-.09,.09,...y(.26,.5),1.02,1.14,ch.shirt);box(-.08,.08,...y(.4,.54),1.1,1.55+e,ch.shirt);box(-.08,.08,...y(.38+e,.54+e),1.55+e,1.78+e,skin)}
+    else{box(-.09+w*s,.09+w*s,...y(.28,.42),.78,1.12,ch.shirt);box(-.08+w*s,.08+w*s,...y(.29,.41),.6,.78,skin)}}
+  // a cabeça é a mesma do piloto sentado no kart (peças depois do corpo), só mais alta
+  for(const b of kartModel(ch).slice(KHEAD)){const c=Object.assign({},b);if(c.t){c.x+=.24;c.z+=.34}else{c.x0+=.24;c.x1+=.24;c.z0+=.34;c.z1+=.34}B.push(c)}return B}
+const KHEAD=18;
+function podSpr(B,rel){const SC=52,W=80,H=140,dz=(H*.28-3)/SC;for(const b of B){if(b.t)b.z-=dz;else{b.z0-=dz;b.z1-=dz}}return renderKart(B,rel,SC,W,H,.06)}
+function trophy(c0,s){const [c,g]=c2(26,34);const d='#7a4a12';g.fillStyle='#2a1a0e';g.fillRect(6,28,14,6);g.fillStyle='#4a2f1a';g.fillRect(7,29,12,2);g.fillStyle=c0;g.fillRect(11,20,4,8);g.fillRect(8,26,10,2);g.beginPath();g.moveTo(5,3);g.lineTo(21,3);g.quadraticCurveTo(21,20,13,21);g.quadraticCurveTo(5,20,5,3);g.fill();
+  g.strokeStyle=c0;g.lineWidth=2;g.beginPath();g.arc(5,9,4,1.2,5);g.stroke();g.beginPath();g.arc(21,9,4,-1.9,1.9);g.stroke();g.fillStyle='rgba(255,255,255,.75)';g.fillRect(8,5,2,10);g.fillStyle='rgba(0,0,0,.2)';g.fillRect(17,5,3,9);g.fillStyle=d;g.font='7px '+FONT;g.textAlign='center';g.textBaseline='top';g.fillText(s,13.5,8);return thresh(toSpr(c))}
+function podArt(){if(PODS)return;const S={};
+  {const M=40,W=6.2*M,H=1.2*M,[c,g]=c2(W,H);[1,2,0].forEach(i=>{const h=PODH[i]*M,x=W/2+PODX[i]*M-.97*M,w=1.94*M,y=H-h;g.fillStyle='#f4f2ea';g.fillRect(x,y,w,h);g.fillStyle=PODC[i];g.fillRect(x,y,w,5);g.fillStyle='rgba(0,0,0,.14)';g.fillRect(x+w-4,y+5,4,h-5);g.fillRect(x,H-3,w,3);
+      g.fillStyle='#1d1b4a';g.font=(i===0?24:i===1?18:12)+'px '+FONT;g.textAlign='center';g.textBaseline='middle';g.fillText(String(i+1),x+w/2+1,y+5+(h-5)/2+1)});S.pod=toSpr(c)}
+  S.tr=PODC.map((c,i)=>trophy(c,String(i+1)));S.dr={};PODS=S}
+function podDr(ci){return PODS.dr[ci]||(PODS.dr[ci]={dn:podSpr(standModel(CHARS[ci],'dn'),Math.PI),up:podSpr(standModel(CHARS[ci],'up'),Math.PI),up2:podSpr(standModel(CHARS[ci],'up2'),Math.PI),
+  l0:podSpr(standModel(CHARS[ci],'w0'),Math.PI/2),l1:podSpr(standModel(CHARS[ci],'w1'),Math.PI/2),r0:podSpr(standModel(CHARS[ci],'w0'),-Math.PI/2),r1:podSpr(standModel(CHARS[ci],'w1'),-Math.PI/2)})}
+function podStart(){if(!POD)return;POD.t=0;POD.st=0;POD.ev={};POD.fx=[];for(const r of POD.top)podDr(r.ci);MU.key='';lightState=4;state='podio';crowdPlay(POD.crowd,.36)}
+// ordem: 3º, 2º e campeão sobem; depois o dirigente entrega os troféus na mesma ordem; então a festa
+const PODIN=[6.2,3.6,1],PODTR=[13.4,11.7,10];let XTRA=[];
+function podStep(dt){const P=POD;P.t+=dt;const t=P.t,s0=S0-5,once=(k,f)=>{if(!P.ev[k]){P.ev[k]=1;f()}};XTRA=[];
+  const p0=ptAt(s0,0),th=Math.atan2(TNY[idxOf(s0)],TNX[idxOf(s0)]),fx=Math.cos(th),fy=Math.sin(th),put=(lat,fwd,z,s,w)=>XTRA.push([p0[0]-fy*lat+fx*fwd,p0[1]+fx*lat+fy*fwd,z,s,w]);
+  const ds=9.4-1.5*smst(0,8,t),sw=Math.sin(t*.35)*.10;cam={x:p0[0]-ds*Math.cos(th+sw),y:p0[1]-ds*Math.sin(th+sw),a:th+sw};
+  put(0,0,0,PODS.pod,6.2);
+  const party=t>PODTR[0]+1.2,fr=(t*(party?9:6)|0);
+  for(let n=0;n<34;n++){const sd=n&1?1:-1,row=(n>>1)%4,lat=sd*(3.75+row*.62+((n*37)%10)/40),fw=1.2-((n>>1)/4|0)*1.05-((n*13)%7)/14;put(lat,fw,Math.abs(Math.sin(t*(party?9:6)+n*1.7))*(party?.32:.14),SPRITES['fan'+(n*5%NF)+((fr+n)&1)],.95)}
+  P.top.forEach((r,i)=>{const D=podDr(r.ci),t0=PODIN[i],u=t-t0;if(u<0)return;const sd=PODX[i]<0||i===0?-1:1,lat0=sd*3.4,x=PODX[i],h=PODH[i];let lat,z,s,fw=-.12;
+    if(u<1.5){const k=u/1.5,e=x+sd*(i===0?0:1.2);lat=lat0+(e-lat0)*k;z=0;fw=-1.0;s=D[(sd<0?'l':'r')+((t*7|0)&1)]}
+    else if(u<2.05){const k=(u-1.5)/.55,e=x+sd*(i===0?0:1.2);lat=e+(x-e)*k;z=h*k+Math.sin(Math.PI*k)*.7;fw=-1.0+.88*k;s=D.up;once('j'+i,()=>sfx('hop'))}
+    else{once('c'+i,()=>{sfx('win')});const got=t>PODTR[i]+.9;lat=x;z=h+(got&&party?Math.abs(Math.sin(t*6+i*2))*.16:u<3?Math.abs(Math.sin((u-2.05)*8))*.12:0);s=got?D[((t*4+i)|0)&1?'up':'up2']:u<3.2?D.up:D.dn;
+      const q=t-PODTR[i]-.4;if(q>0){const k=clamp(q/.5,0,1),tz=1.95+(r.ci===5||r.ci===1||r.ci===6?.12:0);put(lat*1,fw-.25-(1-k)*.75,(1.0+(z+tz-1.0)*k)+Math.sin(Math.PI*k)*.35,PODS.tr[i],.62);if(k>=1)once('t'+i,()=>{sfx('final');podBurst(lat,h+2.3,i)})}}
+    put(lat,fw,z,s,80/52)});
+  // dirigente de terno: passa na frente do pódio com o troféu na mão
+  if(t>8.6&&t<15.2){const X=[[8.6,5],[10,PODX[2]],[10.6,PODX[2]],[11.7,PODX[1]],[12.3,PODX[1]],[13.4,PODX[0]],[14,PODX[0]],[15.2,-5]];let lat=5;for(let i=1;i<X.length;i++)if(t>=X[i-1][0])lat=X[i-1][1]+(X[i][1]-X[i-1][1])*clamp((t-X[i-1][0])/(X[i][0]-X[i-1][0]),0,1);
+    put(lat+.55,-1.15,Math.abs(Math.sin(t*9))*.04,SPRITES['fan5'+((t*5|0)&1)],.95);const n=[2,1,0].find(i=>t<PODTR[i]+.4);if(n!==undefined)put(lat,-1.25,.85,PODS.tr[n],.62)}
+  render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,-OX,0,WL,448);XTRA=[];
+  // festa na tela: fogos, espumante e papel picado
+  if(party){if(!P.nf||t>P.nf){P.nf=t+.55;const c=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9','#fff'][Math.random()*6|0],x=Math.random()*(WL-80)+40-OX,y=30+Math.random()*90;for(let i=0;i<34;i++){const a=i/34*6.283,v=50+Math.random()*50;P.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:45,t:1.1,c,s:3})}if(AC){noise(.35,.07);tone(120,.25,'triangle',.08)}}
+    for(let i=0;i<3;i++){const q=podXY(PODX[i]+.5,-.5,PODH[i]+1.7);for(let n=0;n<2;n++)P.fx.push({x:q[0],y:q[1],vx:(i===1?70:i===2?-70:(n?60:-60))+(Math.random()-.5)*60,vy:-120-Math.random()*70,g:260,t:1,c:n?'#fff':'#fff3c4',s:3})}}
+  for(let i=P.fx.length-1;i>=0;i--){const p=P.fx[i];p.t-=dt;if(p.t<0){P.fx.splice(i,1);continue}p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=p.g*dt;ctx.globalAlpha=Math.min(1,p.t*2);ctx.fillStyle=p.c;ctx.fillRect(p.x|0,p.y|0,p.s,p.s)}ctx.globalAlpha=1;
+  if(t>8){const CF=['#ff3b30','#ffd23f','#34c759','#1f8fff','#ff7ad9'],n=party?130:40;for(let i=0;i<n;i++){const h1=(i*.618)%1,h2=(i*.7548)%1,y=((t*(60+h2*80)+h1*470)%470)-12,x=(h2*WL+Math.sin(t*2+i)*14)%WL-OX;if(!party&&t-8<y/80)continue;ctx.fillStyle=CF[i%5];ctx.fillRect(x|0,y|0,4,4)}}
+  let i=-1;for(const j of[2,1,0])if(t>=PODIN[j])i=j;for(const j of[2,1,0])if(t>=PODTR[j]-.6)i=j;
+  ctx.fillStyle='rgba(13,11,42,.82)';ctx.fillRect(-OX,400,WL,48);
+  if(party){const w=P.top[0];txt(P.me?'VOCÊ É O CAMPEÃO!':CHARS[w.ci].n+' É CAMPEÃO!',256,408,P.me?15:13,'#ffd23f','center');txt('ENTER: classificação final',256,432,7,(t*2|0)&1?'#fff':'#b9b3ff','center')}
+  else if(i>=0){const r=P.top[i];txt((i===0?'CAMPEÃO: ':(i+1)+'º LUGAR: ')+CHARS[r.ci].n+(r.ci===CH.sel?' (VOCÊ)':''),256,408,11,PODC[i],'center');txt(r.pts+' pontos',256,430,8,'#fff','center')}
+  else txt('PÓDIO DO CAMPEONATO · '+CC[CH.cc].n,256,416,10,'#ffd23f','center');
+  if(t>PODT-1&&!P.rp){P.rp=1;crowdPlay(P.crowd,.25)}
+  if(t>1&&(ok()||hit('Escape'))){if(!party&&t<PODTR[0]-1){P.t=PODTR[0]-1;return}crowdStop();state='camp';CHP='end';menuI=0;MU.end=null}}
+function podXY(lat,fw,z){const s0=S0-5,p0=ptAt(s0,0),i=idxOf(s0),th=Math.atan2(TNY[i],TNX[i]),fx=Math.cos(th),fy=Math.sin(th),x=p0[0]-fy*lat+fx*fw-cam.x,y=p0[1]+fx*lat+fy*fw-cam.y,ca=Math.cos(cam.a),sa=Math.sin(cam.a),zz=x*ca+y*sa;return[256+(-x*sa+y*ca)*360/zz,156+(3-z)*360/zz]}
+function podBurst(lat,z,i){const q=podXY(lat,-.3,z);for(let n=0;n<30;n++){const a=n/30*6.283,v=40+Math.random()*60;POD.fx.push({x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,g:80,t:.9,c:PODC[i],s:3})}}
+// ---- torcida: vozes sintetizadas (sem gravação): cada voz é uma onda com 3 filtros de vogal; mais o ronco da multidão, palmas e assobios
+const VOW={e:[560,1850,2550],a:[780,1250,2600],m:[620,1150,2500],i:[330,2250,2950],u:[360,760,2300],o:[420,850,2500],p:[430,2050,2650]};
+// as vozes são montadas uma vez em pedaços curtos (gritos, coro, palmas) e depois só repetidas na mistura: fica leve também na TV
+let CRL=null;const CRSR=24000,whoV=()=>{const r=Math.random();return r<.45?[190+Math.random()*70,1.14]:r<.6?[300+Math.random()*60,1.28]:[105+Math.random()*55,1]};
+const OAC=()=>window.OfflineAudioContext||window.webkitOfflineAudioContext;
+function voice(X,t,d,f0,ps,v0,v1,vol,sz,out){const o=X.createOscillator(),g=X.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f0*ps[0],t);ps.forEach((m,i)=>{if(i)o.frequency.linearRampToValueAtTime(f0*m,t+d*i/(ps.length-1))});
+  const vb=X.createOscillator(),vg=X.createGain();vb.frequency.value=5+Math.random()*2;vg.gain.value=f0*.018;vb.connect(vg);vg.connect(o.frequency);vb.start(t);vb.stop(t+d);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+Math.min(.05,d*.2));g.gain.setValueAtTime(vol,t+d*.65);g.gain.linearRampToValueAtTime(0,t+d);
+  [1,.6,.3].forEach((a,j)=>{const b=X.createBiquadFilter(),h=X.createGain();b.type='bandpass';b.Q.value=[7,10,11][j];b.frequency.setValueAtTime(VOW[v0][j]*sz,t);b.frequency.linearRampToValueAtTime(VOW[v1][j]*sz,t+d*.8);h.gain.value=a*2.2;o.connect(b);b.connect(h);h.connect(g)});
+  g.connect(out);o.start(t);o.stop(t+d)}
+function nburst(X,nb,t,f,d,vol,out){const s=X.createBufferSource(),b=X.createBiquadFilter(),g=X.createGain();s.buffer=nb;b.type='bandpass';b.frequency.value=f;b.Q.value=1.4;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(b);b.connect(g);g.connect(out);s.start(t,Math.random()*2);s.stop(t+d)}
+function noiseBuf(X){const nb=X.createBuffer(1,CRSR*3,CRSR),a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;return nb}
+function crowdLib(){if(CRL)return CRL;const OA=OAC(),R=Math.random,mk=(d,f)=>{const X=new OA(1,Math.ceil(CRSR*d),CRSR);f(X,X.destination);return X.startRendering()};
+  const shout=k=>mk(1.8,(X,o)=>{const [f,sz]=whoV();if(k===0)voice(X,0,.7+R()*.6,f*1.5,[1,1.35,1.2,.85],'e','e',1,sz,o);else if(k===1){voice(X,0,.22,f*1.3,[1,1.1],'i','u',1,sz,o);voice(X,.2,.8+R()*.4,f*1.6,[1,1.5,1.4,1],'u','u',1,sz,o)}
+    else if(k===2)voice(X,0,.9+R()*.4,f*1.4,[.9,1.3,1.1],'a','e',1,sz,o);else if(k===3)voice(X,0,.45,f*1.6,[1,1.3,.9],'a','i',1,sz,o);else voice(X,0,1+R()*.5,f*1.5,[1,1.4,1.3,.8],'o','o',1,sz,o)});
+  // coro "É CAM-PE-ÃO!": 14 vozes em 4 sílabas, com o estalo do C e do P
+  const camp=()=>mk(1.75,(X,o)=>{const nb=noiseBuf(X),B=[[0,.36,'e','e',1.12,0],[.44,.2,'a','m',1,1800],[.68,.18,'p','p',1,900],[.9,.62,'a','o',1.2,0]];for(let i=0;i<14;i++){const [f,sz]=whoV(),j=R()*.05,f1=f*(sz>1.2?1:sz>1?1.15:1.35);for(const [t,d,a,b,m] of B)voice(X,t+j,d,f1*m,[.97,1.04,.94],a,b,1,sz,o)}for(const [t,,,,,c] of B)if(c)for(let i=0;i<5;i++)nburst(X,nb,t-.02+R()*.03,c,.05,2.3,o)});
+  const clap=()=>mk(3,(X,o)=>{const nb=noiseBuf(X);for(let t=0;t<2.9;t+=(.4+R())/18)nburst(X,nb,t,1300+R()*900,.05,.6+R()*.4,o)});
+  return CRL=Promise.all([Promise.all([0,1,2,3,4,0,1,2,3,4,0,1,2,4,0,2].map(shout)),Promise.all([camp(),camp()]),clap()])}
+const CRB={};
+function crowdBuf(dur,kind,nc){const key=kind+(nc||0);return CRB[key]||(CRB[key]=crowdMix(dur,kind,nc))}
+async function crowdMix(dur,kind,nc){if(!OAC())return null;try{const [SH,CP,CL]=await crowdLib(),X=new (OAC())(2,Math.ceil(CRSR*dur),CRSR),R=Math.random;
+  const out=X.createDynamicsCompressor();out.threshold.value=-16;out.ratio.value=5;out.connect(X.destination);
+  const PN=[-.8,-.5,-.2,.1,.35,.6,.85].map(p=>{if(!X.createStereoPanner)return out;const q=X.createStereoPanner();q.pan.value=p;q.connect(out);return q}),pan=()=>PN[R()*7|0];
+  const play=(b,t,vol,rate,o)=>{if(t<0||t>=dur)return;const s=X.createBufferSource(),g=X.createGain();s.buffer=b;s.playbackRate.value=rate||1;g.gain.value=vol;s.connect(g);g.connect(o||pan());s.start(t)};
+  const shout=(t,vol)=>play(SH[R()*SH.length|0],t,vol*(.6+R()*.6),.88+R()*.26),cheer=(t,n,vol)=>{for(let i=0;i<n;i++)shout(t+R()*R()*1.1,vol)};
+  const camp=(t,vol)=>{play(CP[0],t,vol,1,PN[1]);play(CP[1],t+.02,vol,1,PN[5])};
+  const nb=noiseBuf(X),roar=pts=>{for(const [f,q,a] of [[520,.7,1],[1150,.9,.6],[2400,.8,.22]])for(const sd of[1,5]){const s=X.createBufferSource(),b=X.createBiquadFilter(),g=X.createGain();s.buffer=nb;s.loop=true;b.type='bandpass';b.frequency.value=f;b.Q.value=q;g.gain.setValueAtTime(0,0);for(const [t,v] of pts)g.gain.linearRampToValueAtTime(v*a*.3,Math.max(.01,Math.min(dur,t)));s.connect(b);b.connect(g);g.connect(PN[sd]);s.start(0,R()*2)}};
+  const whis=t=>{if(t+.6>dur)return;const o=X.createOscillator(),g=X.createGain(),f=1900+R()*700;o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.45,t+.18);o.frequency.linearRampToValueAtTime(f*.95,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.035,t+.04);g.gain.linearRampToValueAtTime(0,t+.52);o.connect(g);g.connect(pan());o.start(t);o.stop(t+.55)};
+  for(let t=0;t<dur;t+=2.9){play(CL,t,.09,1,PN[0]);play(CL,t+.13,.09,1.1,PN[6])}
+  const pts=[[.4,.7]];
+  if(kind==='clip'){const sg=dur/nc;cheer(.05,12,.10);for(let n=0;n<nc;n++){const c=(n+.55)*sg;pts.push([n*sg+.5,.55],[c-.5,.5],[c+.2,1.1],[c+1.2,.8]);cheer(c-.25,14,.11);for(let k=0;k<4;k++)shout(n*sg+R()*sg,.09);if(R()<.8)whis(c+.3+R())}camp(dur-3.9,.055);camp(dur-2.1,.06);pts.push([dur-.8,1.1],[dur,0])}
+  else{cheer(.1,8,.09);for(const i of[2,1,0]){const a=PODIN[i]+2,b=PODTR[i]+.9,n=[20,11,9][i];cheer(a,n,.10);cheer(b,n+3,.11);pts.push([a-.4,.5],[a+.3,i?.9:1.15],[a+1.1,.55]);whis(a+.3)}pts.push([9.6,.5],[11,.9],[12.7,.9],[14.4,1.2]);
+    pts.sort((x,y)=>x[0]-y[0]);for(let n=0;n<5;n++){camp(15.6+n*1.9,.06);cheer(15.6+n*1.9+1.4,5,.08);whis(16+n*1.9+R())}pts.push([dur-1.2,1.1],[dur,.1])}
+  roar(pts);return await X.startRendering()}catch(e){console.error(e);return null}}
 
 // ---------------------------------------------------------------- laço principal
 let last=0,accT=0,demoA=0;
@@ -1735,6 +1928,9 @@ function step(dt){
     if(ok()){tmGo(tmI);musicTick();return}
     if(hit('KeyO')){netOpen();return}musicTick();return}
   if(state==='loading')return;
+  if(state==='clip'){time+=dt;clipStep(dt);musicTick();return}
+  if(state==='podio'){time+=dt;podStep(dt);musicTick();return}
+  hlBack(dt);
   if(state==='camp'){time+=dt;campStep();musicTick();return}
   if(state==='cmenu'){time+=dt;cmenuStep();musicTick();return}
   if(state==='select'){time+=dt;selectScreen();netSelectBar();const s0=sel;if(hit('ArrowLeft')){sel=(sel+7)%8;sfx('item')}if(hit('ArrowRight')){sel=(sel+1)%8;sfx('item')}
@@ -1754,7 +1950,7 @@ function step(dt){
   if(slowT>1.5&&CFG.q<0&&RS>.5){AUTOQ=RS>1?0:2;CFG.aq=[MODE,AUTOQ];saveCfg();slowT=0;LITE=false;setQ(AUTOQ)}
   else if((MODE||RS>1)&&(CFG.q>=0||RS<1)){if(!LITE&&rT>12.5)LITE=true;else if(LITE&&rT<5.5)LITE=false}musicTick()}
 // botão REINICIAR: na corrida recomeça a mesma corrida; nas telas de menu volta para a abertura
-function resetGame(){paused=false;TMOPEN=false;CHSEL=false;CH=null;if(QL){QL=null;if(CIR)LAPS=CIR.laps}netLeave();for(const k in keys)keys[k]=0;if(state==='load'||state==='loading')return;// volta ao começo do jogo: tela inicial com a escolha do circuito
+function resetGame(){if(state==='load'||state==='loading')return;paused=false;crowdStop();CLP=POD=null;TMOPEN=false;CHSEL=false;CH=null;if(QL){QL=null;if(CIR)LAPS=CIR.laps}netLeave();for(const k in keys)keys[k]=0;if(state==='load'||state==='loading')return;// volta ao começo do jogo: tela inicial com a escolha do circuito
   PEELS.length=0;SHOTS.length=0;msg='';msgT=0;raceT=0;state='title';demoA=0;menuI=0;sfx&&sfx('item')}
 window.lbkReset=()=>{if(DEAD)wakeHere();else shutOthers();audioInit();resetGame()};
 // um jogo só por vez: ao abrir ou reiniciar, as outras janelas/abas do Kart param (som e laço) e ficam numa tela de aviso
