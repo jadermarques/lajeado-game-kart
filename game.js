@@ -1344,7 +1344,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.23.0';
+const VERSION='0.23.1';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
@@ -1487,6 +1487,46 @@ function cTrk(S,k,b){const T=Object.assign({},S);T.k=k;T.b=b;T.P=S.p.split(' ').
 const MTRK=MTRS.map(S=>cTrk(S,S.k,S.b)),MTEND={};
 function endTrk(ci,h){const key=ci+(h?'h':'s');if(MTEND[key])return MTEND[key];const T=MTRK[ci]||MTRK[0],k=60+(T.k-60+12)%12,b=36+(T.b-36+12)%12;
   const r=h?cTrk(MJ,k,b):cTrk(MSD,k,b);if(h)r.next=cTrk(MH,k,b);return MTEND[key]=r}
+// ---- final do campeonato: duas músicas originais em estilo de orquestra (pedido de Jader, 22 dez)
+// clipe: 10 compassos a 120 bpm = 20 s; cada lance do clipe dura 2 compassos, então os cortes caem no tempo forte. Ré menor que vira ré maior na chegada.
+// pódio: hino em ré maior; os 6 primeiros compassos acompanham a subida e os troféus, e o tema cheio entra na festa e fica repetindo.
+const pBars=L=>L.split('|').flatMap(b=>b.trim().split(/\s+/).map(x=>x==='.'||x==='-'?x:+x)),pCh=p=>p.split(' ').map(c=>c.split('/').map(q=>{const m=/^(-?\d+)(.+)$/.exec(q);return[+m[1],CHD[m[2]]]}));
+const MCLIP={bpm:120,k:62,g:3,loop:0,len:10,P:pCh('0m -4M 3M -2M 5m -4M -4M/-2M -5M 0M 5M/0M'),
+  F:pBars('0 - - - 0 - 3 - 7 - - - - - 5 -|3 - - - 0 - 3 - 8 - - - 7 - 5 -|7 - - - 3 - 7 - 10 - - - - - 8 -|10 - - - 5 - 7 - 10 - - - 12 - 14 -|12 - - - 8 - 12 - 15 - - - 14 - 12 -|'+
+    '15 - - - 12 - 10 - 8 - 10 - 12 - 15 -|15 - - - 12 - 15 - 17 - - - 14 - 17 -|19 - - - 14 - 11 - 14 - 16 - 17 - 19 -|24 - - - - - 19 - 16 - 19 - 24 - - -|21 - - - 17 - 21 - 24 - - - - - - -'),
+  E:[.35,.4,.55,.6,.72,.78,.85,.92,1,1],drum:[0,0,1,1,2,2,2,3,2,2],choir:[0,0,0,0,1,1,1,1,1,1],maj:8,step:orqStep};
+const MPOD={bpm:99,k:62,g:3.1,loop:6,len:14,P:pCh('0M 5M -3m -5M 5M -5M 0M -5M -3m 5M 0M -5M 5M/-5M 0M'),
+  F:pBars('0 - - - 4 - - - 7 - - - - - 4 -|9 - - - 7 - 5 - 9 - - - - - - -|12 - - - 11 - 9 - 7 - - - 4 - - -|2 - - - 4 - 5 - 7 - - - - - - -|9 - - - 11 - 12 - 14 - - - 12 - - -|11 - - - 7 - 11 - 14 - - - 16 - 17 -|'+
+    '19 - - - 16 - - - 12 - 14 - 16 - 19 -|14 - - - - - 11 - 14 - 16 - 14 - 11 -|12 - - - 16 - - - 21 - - - 19 - 16 -|17 - - - - - 16 - 17 - 19 - 21 - - -|24 - - - 19 - - - 16 - 19 - 24 - - -|23 - - - 19 - - - 14 - 19 - 23 - - -|'+
+    '21 - - - 17 - 21 - 23 - - - 19 - 23 -|24 - - - - - - - 19 - 16 - 12 - - -'),
+  E:[.5,.55,.6,.65,.75,.9,1,1,1,1,1,1,1,1],drum:[0,0,1,1,1,3,2,2,2,2,2,2,2,2],choir:[0,0,0,0,1,1,1,1,1,1,1,1,1,1],maj:0,step:orqStep};
+// nota de orquestra: duas ondas desafinadas, filtro que abre com a força e ataque ajustável
+function oNote(m,t,d,v,o){const X=MU.ac,f=440*Math.pow(2,(m-69)/12),g=X.createGain(),l=X.createBiquadFilter(),at=o.at||.03;l.type='lowpass';l.Q.value=.6;
+  l.frequency.setValueAtTime(o.lp*.5,t);l.frequency.linearRampToValueAtTime(o.lp,t+at*1.6);l.frequency.linearRampToValueAtTime(o.lp*.7,t+Math.max(at*2,d));
+  for(const dt of[-(o.dt||6),o.dt||6]){const a=X.createOscillator();a.type=o.w||'sawtooth';a.frequency.value=f;a.detune.value=dt;a.connect(l);a.start(t);a.stop(t+d+.35);
+    if(o.vib&&d>.4){const q=X.createOscillator(),qg=X.createGain();q.frequency.value=5.2;qg.gain.setValueAtTime(0,t);qg.gain.setValueAtTime(0,t+.18);qg.gain.linearRampToValueAtTime(11,t+.5);q.connect(qg);qg.connect(a.detune);q.start(t);q.stop(t+d+.35)}}
+  l.connect(g);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+at);g.gain.setTargetAtTime(v*.75,t+at,.25);g.gain.setTargetAtTime(0,t+Math.max(at,d),.07);g.connect(MU.bus);if(o.send)g.connect(MU.send)}
+function oBell(m,t,v){for(const [q,a,d] of [[1,1,.9],[2.76,.35,.5],[5.4,.15,.25]]){const X=MU.ac,o=X.createOscillator(),g=X.createGain();o.frequency.value=440*Math.pow(2,(m-69)/12)*q;g.gain.setValueAtTime(v*a,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g);g.connect(MU.bus);g.connect(MU.send);o.start(t);o.stop(t+d+.02)}}
+function oTimp(m,t,v){const X=MU.ac,o=X.createOscillator(),g=X.createGain(),f=440*Math.pow(2,(m-69)/12);o.frequency.setValueAtTime(f*1.25,t);o.frequency.exponentialRampToValueAtTime(f,t+.06);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g);g.connect(MU.bus);o.start(t);o.stop(t+.72);mNoise(t,v*.25,300,.03)}
+function oSwell(t,d,v){const X=MU.ac,s=X.createBufferSource(),f=X.createBiquadFilter(),g=X.createGain();s.buffer=MU.nz;s.loop=true;f.type='highpass';f.frequency.value=4200;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.setTargetAtTime(0,t+d,.03);s.connect(f);f.connect(g);g.connect(MU.bus);s.start(t);s.stop(t+d+.3)}
+function orqStep(T,s,t,sp){let bar=s>>4;const i=s&15;if(bar>=T.len){if(!T.loop)return;bar=T.loop+(bar-T.loop)%(T.len-T.loop)}
+  const e=T.E[bar],dr=T.drum[bar],hs=T.P[bar],c=hs[hs.length>1&&i>=8?1:0],k=T.k,[cr,ct]=c,big=dr>=2,chg=i===0||hs.length>1&&i===8,cd=(hs.length>1?8:16)*sp;
+  // melodia: trompas; quando cresce, trompetes uma oitava acima
+  const j=bar*16+i,n=T.F[j];if(typeof n==='number'){let h=1;while(h<16-i&&T.F[j+h]==='-')h++;const d=h*sp*.95;oNote(k+n,t,d,.12+.10*e,{lp:900+1900*e,at:.035,vib:1,send:1});if(big)oNote(k+n+(n<13?12:-12),t,d,.075,{lp:2600,at:.03,send:1})
+    if(big&&n>=12&&h>=4)oBell(k+n+12,t,.035)}
+  // cordas: acorde longo e desenho rápido em colcheias/semicolcheias
+  if(chg)for(const q of ct){oNote(k+cr+q-(cr+q>5?12:0),t,cd*.97,.045+.035*e,{lp:900+900*e,at:.16,dt:9})}
+  if(big||i%2===0){const a=[0,ct[2],12,12+ct[1]][(big?i:i/2)%4];oNote(k-12+cr+a,t,sp*(big?.7:1.4),.05+.045*e,{lp:1500+900*e,at:.008,dt:5})}
+  // baixo e tímpanos
+  if(chg||(big&&(i===6||i===10||i===14)))oNote(k-24+cr,t,chg?cd*(big?.35:.9):sp*1.7,.17+.08*e,{lp:420,at:.012,dt:4});
+  if(i===0||dr===1&&(i===8||i===14)||big&&(i===8||i===11||i===14))oTimp(k-24+cr+(cr>4?-12:0),t,(i===0?.5:.32)*(.6+.5*e));
+  // caixa de marcha, rufo antes do ponto alto e pratos
+  if(dr===1&&(i===4||i===12||i===7||i===15))mSnare(t,i%4===0?.14:.07);
+  if(dr===2){if(i===4||i===12)mSnare(t,.3);else if(i===7||i===15)mSnare(t,.12);if(i%8===0||i===10)mKick(t,.5);if(i%2===0)mNoise(t,.045,7000,.02)}
+  if(dr===3){for(const q of[0,.5])mSnare(t+q*sp,.05+.19*i/15);if(i%4===0)mKick(t,.35);if(i===0)oSwell(t,15.6*sp,.16)}
+  if(i===0&&(bar===0&&T.loop||T.drum[bar]===2&&(bar%2===0||T.drum[bar-1]===3)))mNoise(t,.17,3800,.5,2.4);
+  // coro "Ah"
+  if(chg&&T.choir[bar])for(const q of ct)for(const u of big?[0,12]:[0]){const f=440*Math.pow(2,(k+cr+q-(cr+q>5?12:0)+u-69)/12);voice(MU.ac,t,cd*.99,f*(1+(Math.random()-.5)*.006),[1,1],'a','o',u?.035:.05,u?1.14:1,MU.bus)}}
 // ---- motor da trilha (WebAudio); as notas são agendadas ~0,25 s à frente
 let MU={key:'',T:null,s:0,t:0,rate:1,tp:0,press:false,end:null,ac:null};
 const MVOL=.055;
@@ -1509,7 +1549,7 @@ function mKick(t,v){const X=MU.ac,o=X.createOscillator(),g=X.createGain();o.freq
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.28);o.connect(g);g.connect(MU.bus);o.start(t);o.stop(t+.3)}
 function mSnare(t,v){mNoise(t,v,900,.05);mNote(50,t,.05,'tri',v*.8,{sus:.2,dec:.03})}
 // um passo (semicolcheia) da trilha T
-function musStep(T,s,t,sp){const N=T.F.length,j=s%N,bar=j>>4,i=j&15,[cr,ct]=T.P[bar%T.P.length],tp=MU.tp,fill=T.ds&&bar%8===7&&i>=12;
+function musStep(T,s,t,sp){if(T.step){T.step(T,s,t,sp);return}const N=T.F.length,j=s%N,bar=j>>4,i=j&15,[cr,ct]=T.P[bar%T.P.length],tp=MU.tp,fill=T.ds&&bar%8===7&&i>=12;
   const inC=T.C!=null&&bar>=T.C,lw=inC?T.cw:T.lw,lv=inC?T.cv:T.lv,bs=inC?T.cbs:T.bs,st=inC?T.cst:T.stab,dk=inC?T.cdk:T.dk,ds=inC?T.cds:T.ds,dh=inC?T.cdh:T.dh;
   const n=T.F[j];if(typeof n==='number'){let h=1;while(h<16&&T.F[(j+h)%N]==='-')h++;const m=T.k+n+tp;mNote(m,t,h*sp*.94,lw,lv,{vib:!inC,send:1,lp:T.llp});
     if(T.B&&bar>=T.B&&!inC)mNote(m-12,t,h*sp*.94,T.dw||'p50',T.lv*(T.dw?.5:.42),{lp:1800})}
@@ -1523,7 +1563,7 @@ function musStep(T,s,t,sp){const N=T.F.length,j=s%N,bar=j>>4,i=j&15,[cr,ct]=T.P[
     const hh=MU.press?(i%2?'x':dh[i]):dh[i];if(hh==='o')mNoise(t,.07,6500,.07);else if(hh!=='.')mNoise(t,hh==='h'&&i%2?.03:.055,7500,.018);
     if(i===0&&(j===0&&T.crash!==0||T.B&&bar===T.B||T.C&&bar===T.C))mNoise(t,.13,4500,.35,1.6)}}
 // avança o agendador até X.currentTime+ahead; w = {key,T,press}
-function musRun(X,w,ahead){if(w.key!==MU.key){MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06}
+function musRun(X,w,ahead){if(w.key!==MU.key){MU.key=w.key;MU.T=w.T;MU.s=0;MU.t=X.currentTime+.06;MU.bus.gain.setTargetAtTime(w.T&&w.T.g||1,X.currentTime,.02)}
   MU.press=w.press;if(MU.t<X.currentTime)MU.t=X.currentTime+.04;
   while(MU.T&&MU.t<X.currentTime+ahead){if((MU.s&15)===0){MU.rate=MU.press?1.14:1;MU.tp=MU.press?1:0;MU.dly.delayTime.setValueAtTime(Math.min(.9,3*60/(MU.T.bpm*MU.rate)/4),MU.t)}
     const sp=60/(MU.T.bpm*MU.rate)/4;musStep(MU.T,MU.s,MU.t,sp);MU.t+=sp;MU.s++;
@@ -1533,7 +1573,8 @@ function musWant(){const RS=state==='count'||state==='race'||state==='done'||sta
   if(state==='count'||state==='race'&&!(PL&&PL.fin))MU.end=null;
   if(MU.end&&(state==='done'||state==='result'||state==='camp'&&CHP==='qres'))return{key:'end'+CI+MU.end.h,T:endTrk(CI,MU.end.h),press:false};
   if(RS){const press=state==='race'&&PL&&!PL.fin&&!PL.dq&&PL.prog>=(LAPS>1?(LAPS-1)*L:.75*L);return{key:'t'+CI,T:MTRK[CI]||MTRK[0],press}}
-  if(state==='clip'||state==='podio'||state==='camp'&&CHP==='end')return{key:'festa',T:endTrk(0,1),press:false};
+  if(state==='clip')return CLP&&CLP.t>=0?{key:'clipe',T:MCLIP,press:false}:{key:'espera',T:null,press:false};
+  if(state==='podio'||state==='camp'&&CHP==='end')return{key:'podio',T:MPOD,press:false};
   const ci=state==='circ'||state==='select'?pick:(state==='camp'||state==='cmenu')&&CH?CH.round%MTRK.length:0;return{key:'t'+ci,T:MTRK[ci]||MTRK[0],press:false}}
 function musFin(h){MU.end={h:h?1:0}}
 function musicTick(){if(!AC||!mG||state==='load')return;musSetup(AC,mG);if(!music){MU.key='';return}musRun(AC,musWant(),.25)}
@@ -1623,7 +1664,7 @@ async function chFinale(){const C0=CH,me=chTable()[0].ci===CH.sel;state='loading
 let CRS=null;
 function crowdPlay(b,v){crowdStop();if(!AC||!b)return;const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=v;s.connect(g);g.connect(AC.destination);s.start();CRS={s,g}}
 function crowdStop(){if(!CRS)return;const c=CRS;CRS=null;try{c.g.gain.setTargetAtTime(0,AC.currentTime,.12);c.s.stop(AC.currentTime+.6)}catch(e){}}
-function clipStep(dt){const C=CLP,fps=hlFps(),nf=C.fr.length;if(C.t<0){C.w=(C.w||0)+dt;if(C.bm.get(0)&&C.bm.get(0).width||C.w>2){C.t=0;crowdPlay(C.crowd,.36)}}else C.t+=dt;
+function clipStep(dt){const C=CLP,fps=hlFps(),nf=C.fr.length;if(C.t<0){C.w=(C.w||0)+dt;if(C.bm.get(0)&&C.bm.get(0).width||C.w>2){C.t=0;crowdPlay(C.crowd,.24)}}else C.t+=dt;
   const i=clamp(Math.floor(Math.max(0,C.t)/HLSEC*nf),0,nf-1);
   for(let j=i;j<Math.min(nf,i+8);j++)if(!C.bm.has(j)&&C.fr[j]){C.bm.set(j,1);createImageBitmap(C.fr[j]).then(b=>{if(CLP===C)C.bm.set(j,b)},()=>{})}
   for(let j=i;j>=0&&j>i-30;j--){const b=C.bm.get(j);if(b&&b.width){if(C.im&&C.im!==b)C.im.close&&C.im.close();C.im=b;for(const k of [...C.bm.keys()])if(k<j){const o=C.bm.get(k);if(o&&o.close)o.close();C.bm.delete(k)}break}}
@@ -1655,7 +1696,7 @@ function podArt(){if(PODS)return;const S={};
   S.tr=PODC.map((c,i)=>trophy(c,String(i+1)));S.dr={};PODS=S}
 function podDr(ci){return PODS.dr[ci]||(PODS.dr[ci]={dn:podSpr(standModel(CHARS[ci],'dn'),Math.PI),up:podSpr(standModel(CHARS[ci],'up'),Math.PI),up2:podSpr(standModel(CHARS[ci],'up2'),Math.PI),
   l0:podSpr(standModel(CHARS[ci],'w0'),Math.PI/2),l1:podSpr(standModel(CHARS[ci],'w1'),Math.PI/2),r0:podSpr(standModel(CHARS[ci],'w0'),-Math.PI/2),r1:podSpr(standModel(CHARS[ci],'w1'),-Math.PI/2)})}
-function podStart(){if(!POD)return;POD.t=0;POD.st=0;POD.ev={};POD.fx=[];for(const r of POD.top)podDr(r.ci);MU.key='';lightState=4;state='podio';crowdPlay(POD.crowd,.36)}
+function podStart(){if(!POD)return;POD.t=0;POD.st=0;POD.ev={};POD.fx=[];for(const r of POD.top)podDr(r.ci);MU.key='';lightState=4;state='podio';crowdPlay(POD.crowd,.24)}
 // ordem: 3º, 2º e campeão sobem; depois o dirigente entrega os troféus na mesma ordem; então a festa
 const PODIN=[6.2,3.6,1],PODTR=[13.4,11.7,10];let XTRA=[];
 function podStep(dt){const P=POD;P.t+=dt;const t=P.t,s0=S0-5,once=(k,f)=>{if(!P.ev[k]){P.ev[k]=1;f()}};XTRA=[];
@@ -1684,8 +1725,8 @@ function podStep(dt){const P=POD;P.t+=dt;const t=P.t,s0=S0-5,once=(k,f)=>{if(!P.
   if(party){const w=P.top[0];txt(P.me?'VOCÊ É O CAMPEÃO!':CHARS[w.ci].n+' É CAMPEÃO!',256,408,P.me?15:13,'#ffd23f','center');txt('ENTER: classificação final',256,432,7,(t*2|0)&1?'#fff':'#b9b3ff','center')}
   else if(i>=0){const r=P.top[i];txt((i===0?'CAMPEÃO: ':(i+1)+'º LUGAR: ')+CHARS[r.ci].n+(r.ci===CH.sel?' (VOCÊ)':''),256,408,11,PODC[i],'center');txt(r.pts+' pontos',256,430,8,'#fff','center')}
   else txt('PÓDIO DO CAMPEONATO · '+CC[CH.cc].n,256,416,10,'#ffd23f','center');
-  if(t>PODT-1&&!P.rp){P.rp=1;crowdPlay(P.crowd,.25)}
-  if(t>1&&(ok()||hit('Escape'))){if(!party&&t<PODTR[0]-1){P.t=PODTR[0]-1;return}crowdStop();state='camp';CHP='end';menuI=0;MU.end=null}}
+  if(t>PODT-1&&!P.rp){P.rp=1;crowdPlay(P.crowd,.18)}
+  if(t>1&&(ok()||hit('Escape'))){if(!party&&t<PODTR[0]-1){P.t=PODTR[0]-1;if(MU.key==='podio')MU.s=Math.max(MU.s,80);return}crowdStop();state='camp';CHP='end';menuI=0;MU.end=null}}
 function podXY(lat,fw,z){const s0=S0-5,p0=ptAt(s0,0),i=idxOf(s0),th=Math.atan2(TNY[i],TNX[i]),fx=Math.cos(th),fy=Math.sin(th),x=p0[0]-fy*lat+fx*fw-cam.x,y=p0[1]+fx*lat+fy*fw-cam.y,ca=Math.cos(cam.a),sa=Math.sin(cam.a),zz=x*ca+y*sa;return[256+(-x*sa+y*ca)*360/zz,156+(3-z)*360/zz]}
 function podBurst(lat,z,i){const q=podXY(lat,-.3,z);for(let n=0;n<30;n++){const a=n/30*6.283,v=40+Math.random()*60;POD.fx.push({x:q[0],y:q[1],vx:Math.cos(a)*v,vy:Math.sin(a)*v-20,g:80,t:.9,c:PODC[i],s:3})}}
 // ---- torcida: vozes sintetizadas (sem gravação): cada voz é uma onda com 3 filtros de vogal; mais o ronco da multidão, palmas e assobios
