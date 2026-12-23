@@ -113,7 +113,17 @@ F(7236,7258,E,10,'#a8e0c8',2,'b',a='#e8f4ee',k='t',r='#b0583e',d=16);F(7238.5,72
 casa(7272,7286,E,'#a8c4d4',4.8,r='#a85a44',d=22);casa(7288,7300,E,'#e8dcc8',4.6,d=24);F(7343,7374,E,8,'#2c2f36',0,'x',x='linda',g='v',d=16)
 F(7390,7413,E,7,'#e0e0de',0,'x',k='e',S=[['ASSOC. SÃO JOSÉ','#e0e0de','#4a4a4a',.25,.75,4.2,5.4]],g='x',x='porta',d=18);casa(7376,7388,E,'#c87a50',4.6,d=18)
 F(7500,7522,E,7.8,'#b8e0c0',1,'b',a='#3a7a50',g='d',d=14);F(7530,7588,E,6.4,'#c0603c',0,'r',a='#e8e4dc',d=20,x='tijolo',S=[['EMEF SÃO JOÃO','#f2f2ee','#1f4f9a',.35,.65,4.5,5.7]])
-F(7736,7776,E,5.6,'#eef2e6',0,'j',x='upa',g='x',d=20)
+F(7722,7764,E,7,'#f3f5ee',0,'x',x='upa',g='x',d=21,dep=16,a='#9cc06a')
+F(7708,7736,E,.95,'#f4f5f2',0,'x',x='muroupa',k='m',d=12.4,dep=.5);F(7746,7770,E,.95,'#f4f5f2',0,'x',x='muroupa',k='m',d=12.4,dep=.5)
+F(7712,7715.4,E,4.4,'#ffffff',0,'x',x='placaupa',k='q',d=13.6,dep=.3);F(7737,7744.5,E,2.7,'#1f3f8a',0,'x',x='abrigoupa',k='q',d=10.6,dep=1.6)
+# Jardim Botânico por dentro (fotos do Google Maps e contorno real das construções)
+F(7946,7984,D,4,'#3a444a',0,'x',x='estufa',k='q',d=8.6,dep=10);F(7950,7974,E,3.8,'#3a444a',0,'x',x='estufa',k='q',d=9,dep=9);F(7996,8018,E,4.4,'#c8ccc8',0,'j',k='g',g='x',d=12,dep=14)
+F(8181,8213,D,6.6,'#9a5240',0,'x',x='sede',k='t',g='x',d=12.5,dep=11,r='#8a4c38')
+for _s in (8078,8239):
+    F(_s-7,_s+7,E,1.25,'#7c6a54',0,'x',x='guarda',k='q',d=5.1,dep=.2);F(_s-7,_s+7,D,1.25,'#7c6a54',0,'x',x='guarda',k='q',d=5.1,dep=.2)
+for _s in range(8262,9130,17):
+    for _d in (E,D):
+        if not (_d==D and (8330<=_s<=8362 or 8690<=_s<=8740)):F(_s,_s+17.6,_d,9.5+(_s*7%5)*.5,'#28481f',0,'x',x='mata',k='q',d=16+(_s*3%4),dep=.4)
 # ---- Av. Benjamin Constant, direita
 F(2518,2532,D,8.6,'#f0a81e',0,'x',x='cresci',g='v');F(2533,2552,D,16,'#a4a49e',4,'r',a='#6a6c6a',g='d')
 F(2574,2577,D,5,'#1f3f8a',0,'x',g='x',dep=.6,d=10,S=[['Classic','#1f3f8a',W,.03,.97,3.4,4.8]])

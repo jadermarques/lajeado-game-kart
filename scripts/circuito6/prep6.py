@@ -9,14 +9,14 @@ from dem5 import elev
 lat0=-29.462;lon0=-51.965;mx=111320*math.cos(math.radians(lat0));my=110540
 M=lambda lo,la:((lo-lon0)*mx,-(la-lat0)*my)
 T=[tuple(p) for p in json.load(open('track6b.json'))];R=json.load(open('roads.json'))
-FINM=8030   # chegada (metro do percurso): fim da alameda do Jardim Botânico; depois só a área de parada
+FINM=8872   # chegada (metro do percurso): fim da trilha, no fundo do Jardim Botânico; depois só a área de parada
 C=list(T)
 def res(p,ds):
     l=LineString(p);n=int(l.length/ds);return np.array([l.interpolate(i*ds).coords[0] for i in range(n+1)])
 def smo(a,w):
     pa=np.concatenate([2*a[0]-a[w:0:-1],a,2*a[-1]-a[-2:-w-2:-1]]);k=np.ones(2*w+1)/(2*w+1);return np.stack([np.convolve(pa[:,j],k,'valid') for j in (0,1)],1)
-P=res(C,1);Q=smo(smo(P,15),12);Z=smo(smo(P,24),16);k=np.clip((np.arange(len(P))-8010)/40,0,1)[:,None];P=Q*(1-k)+Z*k   # trilha do bosque: bem mais suave
-P=P[:8345];P=res(P,2);N=len(P)
+P=res(C,1);Q=smo(smo(P,15),12);Z=smo(smo(P,9),7);k=np.clip((np.arange(len(P))-7800)/40,0,1)[:,None];P=Q*(1-k)+Z*k   # dentro do parque o traçado já vem suave
+P=P[:9170];P=res(P,2);N=len(P)
 tg=np.gradient(P,axis=0);tg/=np.linalg.norm(tg,axis=1)[:,None];nr=np.stack([-tg[:,1],tg[:,0]],1)
 line=LineString(P);base=LineString(T)
 def s2g(s):  # metro do percurso (Street View) -> metro do jogo
@@ -76,7 +76,7 @@ def ray(i,sd,maxd=22):
     return best
 bl=np.array([ray(i,-1) for i in range(N)]);br=np.array([ray(i,1) for i in range(N)])
 # largura por trecho (metro do percurso), medida pelo Street View: avenida, rua, avenida dupla, ponte de uma faixa só
-W=[(-99,530,6.5),(530,860,6.2),(860,1300,4.8),(1300,1400,4.8),(1400,1530,5.2),(1530,2530,5.6),(2530,3630,5.8),(3630,5240,5.6),(5240,6720,5.2),(6720,7215,5.2),(7215,7765,5.2),(7765,8030,4.5),(8030,9999,4.4)]
+W=[(-99,530,6.5),(530,860,6.2),(860,1300,4.8),(1300,1400,4.8),(1400,1530,5.2),(1530,2530,5.6),(2530,3630,5.8),(3630,5240,5.6),(5240,6720,5.2),(6720,7215,5.2),(7215,7765,5.2),(7765,7900,4.7),(7900,9999,4.5)]
 hw=np.empty(N)
 for i in range(N):
     s=g2s[i]
@@ -98,6 +98,9 @@ for i in range(N):
         if sd<0:wl[i]=w;tl[i]=t
         else:wr[i]=w;tr[i]=t
 wl=pad1(wl,1,np.min);wr=pad1(wr,1,np.min)
+for c0 in (8078,8239):   # pontezinhas de madeira: guarda-corpo na beira do tabuleiro
+    for i in range(N):
+        if abs(g2s[i]-c0)<=8:wl[i]=wr[i]=hw[i]+.7
 # trechos que já existem no jogo: mesma largura e mesmas laterais dos circuitos 1 e 3
 from scipy.spatial import cKDTree
 for n,rg in(('data.json',((0,470),(2205,2505))),('data3.json',((545,835),))):
@@ -127,7 +130,7 @@ bump_=lambda c,w:np.where(abs(_x-c)<w,.5+.5*np.cos(np.pi*(_x-c)/w),0)
 print('cruzamento em',_i*2,_j*2,'diferença de altura',round(2*_e,2));ev=ev+_e*bump_(_i*2,130)-_e*bump_(_j*2,130);ev-=ev.min();sl=np.gradient(ev)/2
 XC=[_i*2,_j*2]
 hump=[];hp=np.zeros(N)
-print('relevo (m do percurso, altura, rampa %)',[(s,round(float(ev[at(s)//2])),round(float(sl[at(s)//2]*100))) for s in range(0,8300,100)])
+print('relevo (m do percurso, altura, rampa %)',[(s,round(float(ev[at(s)//2])),round(float(sl[at(s)//2]*100))) for s in range(0,9150,100)])
 inb=lambda q:x0<=q[0]<=x1 and y0<=q[1]<=y1
 roads=[]
 for r in R:
@@ -140,8 +143,21 @@ for w in json.load(open('water.json')):
     if g.distance(line)<700:
         g=g.intersection(Polygon([(x0-300,y0-300),(x1+300,y0-300),(x1+300,y1+300),(x0-300,y1+300)])).simplify(1.5)
         for q in (g.geoms if hasattr(g,'geoms') else [g]):wat.append([round(v,1) for c in q.exterior.coords for v in c])
+# riacho do parque (base de águas do Overture): faixa de 4,5 m; onde encosta na pista e não há ponte, sai
+from shapely.ops import unary_union
+RIA=[[(-3047,-772),(-3043,-765),(-3038,-761),(-3028,-755),(-3019,-751),(-3000,-747),(-2987,-739),(-2981,-728),(-2980,-723),(-2981,-716),(-2987,-706),(-2989,-702),(-2994,-695),(-3000,-682),(-3000,-676),(-2996,-664),(-2995,-658),(-2990,-650),(-2991,-639),(-2994,-625),(-2988,-616),(-2980,-610),(-2972,-605),(-2964,-598),(-2955,-593),(-2946,-588),(-2922,-571)],
+ [(-2961,-475),(-2987,-473),(-2999,-473),(-3014,-478),(-3034,-477),(-3049,-481),(-3065,-477),(-3080,-472),(-3090,-468),(-3104,-459),(-3116,-448),(-3145,-429),(-3155,-418),(-3170,-412),(-3191,-412),(-3206,-406),(-3218,-395),(-3223,-380),(-3223,-364),(-3239,-336),(-3254,-328)],[(-3199,-364),(-3204,-367),(-3216,-373),(-3223,-374)],
+ [(-3017,-1019),(-3022,-991),(-3041,-977),(-3044,-970),(-3033,-967),(-3026,-956),(-3025,-933),(-3027,-904),(-3031,-884),(-3036,-861),(-3048,-832),(-3051,-810),(-3050,-784),(-3047,-772)],
+ # poço e queda da Cascata do Jardim (alfinete do Google Maps)
+ [(-3052,-586),(-3040,-583),(-3033,-576),(-3030,-566),(-3026,-552)]]
+PONTE=[(g2_,s2g(g2_)) for g2_ in (8078,8239)]
+liv=LineString(P).buffer(6.4);vao=unary_union([LineString(P[(b-14)//2:(b+16)//2]).buffer(9) for a,b in PONTE])
+for q in RIA:
+    g=LineString(q).buffer(2.3).difference(liv.difference(vao)).simplify(.3)
+    for h in (g.geoms if hasattr(g,'geoms') else [g]):
+        if h.geom_type=='Polygon' and h.area>25:wat.append([round(v,1) for c in h.exterior.coords for v in c])
 # nomes que o mapa não traz (só para a placa de rua do placar)
-for a,b,nm in((6745,7205,'RS-130'),(7785,8340,'Jardim Botânico')):roads.append(['footway',nm,[round(float(v),1) for i in range(0,N,5) if a<=g2s[i]<=b for v in P[i]]])
+for a,b,nm in((6745,7205,'RS-130'),(7785,9180,'Jardim Botânico')):roads.append(['footway',nm,[round(float(v),1) for i in range(0,N,5) if a<=g2s[i]<=b for v in P[i]]])
 # RS-130 em cima da passagem inferior
 br=[LineString([M(*c) for c in r['p']]) for r in R if r['c']=='trunk' and len(r['p'])>1];brl=[]
 for l in br:
@@ -166,7 +182,7 @@ D={'lm':[],'box':[round(x0),round(x1),round(y0),round(y1)],'roads':roads,'blds':
  'far':[[h,n,[round(v,1) for c in list(g.exterior.coords)[:-1] for v in c]] for h,n,g in far if g.geom_type=='Polygon'],
  's0':S0,'fin':FIN,'water':wat,'br':brl,'bx':bx,'elv':[round(float(v),2) for v in ev-hp]}
 json.dump(D,open('data6.json','w'),separators=(',',':'))
-json.dump({'X':XC,'S0':S0,'FIN':FIN,'hump':hump,'map':[at(s) for s in range(0,8330,2)]},open('pos6.json','w'))
+json.dump({'X':XC,'S0':S0,'FIN':FIN,'hump':hump,'map':[at(s) for s in range(0,9160,2)]},open('pos6.json','w'))
 import os;print(os.path.getsize('data6.json'),D['box'],hump,'br',[len(b)//2 for b in brl])
 K=np.abs(np.gradient(np.unwrap(np.arctan2(tg[:,1],tg[:,0]))))/2;print('raio min',[(int(i*2),round(1/K[i])) for i in range(5,N-5) if K[i]>1/22 and K[i]==K[i-5:i+6].max()])
 print('seções b3 dentro',max(ev))

@@ -68,8 +68,10 @@ for t,s,sd,bg,fg in [('UBS CENTRO',878,E,'#1f4fa8','#ffffff'),('CHARRUA',1190,E,
 have={l[0] for l in LM}
 for t,s,sd in [('PREFEITURA DE LAJEADO',1010,D),('PRAÇA DA MATRIZ',1235,D),('IGREJA MATRIZ',1250,E),('RUA JÚLIO DE CASTILHOS',1470,D),('POSTO FALEIRO',2470,D),('AV. BENJAMIN CONSTANT',2600,E),('AV. 7 DE SETEMBRO',3680,E),('RUA CARLOS SPOHR FILHO',5290,D),('VIADUTO DA RS-130',6900,E),('UPA 24H',7690,E),('JARDIM BOTÂNICO DE LAJEADO',7790,D)]:
     LM=[l for l in LM if l[0]!=t];LM.append([t,g(s),sd])
+for t,s,sd in [('ALAMEDA DO JARDIM BOTÂNICO',7845,D),('ESTUFAS E VIVEIRO',7945,D),('LAGOA DO JARDIM',8050,D),('SEDE DO JARDIM BOTÂNICO',8176,D),('PONTE DO RIACHO',8230,D),('CASCATA DO JARDIM',8325,D),('AÇUDE DA MATA',8695,D)]:LM.append([t,g(s),sd])
 Q=[('torre',884,-30,5),('torre',6036,-26,6),('torre',6060,-34,7),('torre',6084,-28,6),('charrua',1185,-15,15),('statue0',0,0,0),('arau',3112,-16,9),('arau',3120,-22,10),('arau',4372,15,10),('arau',4384,22,11),('arau',4396,14,9),('arau',5975,17,11),('arau',5984,24,9),('arau',6786,-0,0),
- ('igreja6',5212,24,12),('cruz6',5268,13,3),('jbplaca',7778,-9.5,7),('jbplaca',7800,9.5,7),('jbcasa',7868,21,13),('escult',7836,-10,2.6),('escult',7884,-11,2.4),('escult',7926,10,2.6),('escult',7972,-10,2.6),('banco6',7848,8.6,2.4),('banco6',7905,-8.8,2.4),('banco6',7950,8.8,2.4),('banco6',7995,-8.6,2.4),('banco6',8015,8.8,2.4),
+ ('igreja6',5212,24,12),('cruz6',5268,13,3),('jbplaca',7790,-9.5,6),('gate6',7838,0,22),('jbmapa',7850,7.4,3.2),('jbseta',7866,-7.2,1.7),('escult',7862,-10,2.4),('escult',7902,10.5,2.4),('banco6',7884,8.4,2.4),('banco6',7898,-8.4,2.4),
+ ('jbseta',8022,7,1.7),('banco6',8034,7.6,2.4),('banco6',8052,7.4,2.4),('banco6',8112,7.6,2.4),('banco6',8138,7.6,2.4),('escult',8160,-8.6,2.4),('jbmapa',8172,7.2,3.2),('jbseta',8226,-7,1.7),('banco6',8706,8.4,2.4),
  ('certel',2700,-13,8)]
 Q=[q for q in Q if q[3]]
 for s,o in((6455,14),(6470,19),(6480,15),(6545,-17)):Q.append(('br%d00'%((s//5)%3),s,o,14))
@@ -84,13 +86,26 @@ for f in _c['FX']:   # carros nos recuos de estacionamento das lojas
             if int(s*7)%4:Q.append(('jcar%d'%(int(s*3)%3),s,f['sd']*(f['d']-3.2),4.2));_cars+=1
             s+=5.4
 PR+=[[a,g(s),l,w] for a,s,l,w in Q]
+# ambulâncias do SAMU com o giroflex ligado, na frente da UPA (2 = pisca e faz clarão)
+AMB=[('samuf',7716,-8.3,5.6),('samus',7729,-15.4,6),('samug',7752,-8.2,5.6)]
+PR+=[[a,g(s),l,w,'',2] for a,s,l,w in AMB]
+for s in (7725,7732,7749,7754.5,7760):PR.append(['treepalm',g(s),-17.6,2.5])
+# dentro do parque: lagoa com chafariz, cascata, orquidário (posição real, em x/y) e pedrinhas soltas na beira do chão batido
+PR+=[['fonte6',-3166,-364,15,'xy',1],['cascata',-3037,-575,13,'xy',1],['orquid6',-3069,-343,12,'xy']]
+for k,(x,y) in enumerate([(-3196,-376),(-3186,-374),(-3174,-378),(-3160,-381),(-3148,-383),(-3209,-346),(-3209,-360)]):PR.append(['iris6',x,y,2.6,'xy'])
+for k,s in enumerate(range(7846,7922,6)):PR.append(['canteiro6',g(s),6.1 if k%2 else -6.1,4.2])
+for k,s in enumerate(range(8000,8220,31)):PR.append(['agap6',g(s),6.4 if k%2 else -6.4,1.8])
+for k,s in enumerate(range(7925,8880,13)):PR.append(['pedra6%d'%(k%3),g(s),(1 if k*7%3 else -1)*(5.3+(k*5%7)*.22),.7+(k*3%5)*.16])
+for k,s in enumerate(range(7842,9100,7)):PR.append(['pedrisco6',g(s),((k*37)%83/83*2-1)*4.1,.55])
 # vegetação: s0,s1,lado(0=2 lados),tipo,passo,dist. mínima da beira,fileiras,chance
 VG=[(1205,1290,D,'t',8,3,2,.8),(1300,1385,D,'t',8,4,3,.85),(1210,1385,D,'p',26,2.6,1,.9),(2621,2646,E,'t',9,3,1,.9),(3060,3075,E,'t',6,3,2,.8),(3495,3560,D,'t',14,10,2,.4),
  (3835,3868,E,'t',6,3,2,.9),(3855,3870,D,'p',7,3,1,1),(3640,4100,E,'t',44,2.2,1,.8),(4112,4240,D,'t',7,4,3,.85),(4170,4250,E,'t',6,3,3,.9),(4240,4350,D,'t',10,5,3,.7),(4350,4515,D,'t',6,4,3,.9),(4560,4595,D,'c',5,3,1,.9),(4555,4595,D,'t',8,6,2,.9),(4680,4840,E,'t',5,3,4,.9),(4700,4830,E,'p',36,3,1,.9),
  (5010,5075,D,'t',9,4,2,.8),(5080,5140,E,'t',16,9,2,.5),(5205,5400,E,'t',9,4,2,.75),(5215,5290,D,'c',13,5,1,.9),(5300,5395,D,'t',7,5,2,.8),(5525,5570,D,'t',7,4,2,.85),(5570,5615,E,'p',12,4,1,.8),(5620,5710,0,'t',5,3,4,.9),(5850,5872,E,'t',6,4,2,.9),(5880,5930,E,'p',14,4,1,.9),(5800,5965,D,'t',26,12,2,.6),
  (6010,6040,E,'t',10,8,1,.7),(6070,6195,D,'t',6,4,3,.9),(6130,6200,E,'t',14,20,2,.7),(6250,6300,D,'t',6,4,2,.9),(6260,6295,E,'t',7,3,2,.9),(6300,6345,D,'p',18,4,1,1),(6350,6420,D,'t',6,3,3,.9),(6425,6510,E,'t',7,4,2,.85),(6500,6590,D,'t',9,8,2,.8),(6652,6715,D,'t',5,3,3,.9),
- (6750,6860,D,'t',9,8,2,.8),(6995,7210,D,'t',9,8,2,.85),(7285,7325,E,'t',6,3,2,.85),(7300,7345,E,'t',5,3,3,.95),(7452,7560,D,'t',10,6,2,.7),(7510,7600,E,'t',7,5,2,.8),(7600,7700,E,'m',2.4,4,5,1),(7600,7765,D,'t',7,5,3,.85),(7690,7760,E,'p',16,4,1,.9),
- (7785,8045,0,'i',13,1.9,1,1),(7790,8060,D,'p',11,8,2,.85),(7800,8050,E,'t',12,9,3,.7),(7900,8060,D,'t',14,15,3,.7),(7990,8060,E,'c',9,7,1,.8),(8055,8130,0,'t',6,4,4,.85),(8120,8330,0,'t',4.6,2.6,5,.95)]
+ (6750,6860,D,'t',9,8,2,.8),(6995,7210,D,'t',9,8,2,.85),(7285,7325,E,'t',6,3,2,.85),(7300,7345,E,'t',5,3,3,.95),(7452,7560,D,'t',10,6,2,.7),(7510,7600,E,'t',7,5,2,.8),(7600,7700,E,'m',2.4,4,5,1),(7600,7765,D,'t',7,5,3,.85),
+ # parque: jerivás da alameda, ipês do canteiro redondo, bosque, margem da lagoa e a mata da trilha
+ (7844,7916,0,'j',7.5,2.4,1,1),(7850,7900,D,'i',9,11,2,.8),(7846,7925,E,'t',11,10,2,.7),(7905,7930,0,'t',9,8,2,.8),(7990,8040,E,'t',9,16,2,.7),(8030,8070,E,'t',9,6,2,.8),(8090,8175,E,'t',9,6,2,.8),(8060,8072,D,'p',6,3,1,.8),(8176,8222,D,'j',9,2.6,1,1),(8180,8235,E,'t',8,7,3,.8),
+ (8250,8322,0,'t',7,2.8,2,.9),(8322,8366,E,'t',7,2.8,2,.9),(8366,8700,0,'t',7,2.8,2,.9),(8326,8364,D,'t',5,19,2,1),(8255,8330,0,'b',12,3.6,1,.8),(8385,8470,0,'b',14,3.4,1,.7),(8560,8690,0,'b',17,3.6,1,.6),(8700,8745,E,'t',7,3,2,.9),(8748,9120,0,'t',7.5,2.8,2,.9),(8780,8840,0,'b',12,3.4,1,.7)]
 BANK=[(6745,6900,D,3.4),(6990,7205,D,4.6)]
 W=lambda v:json.dumps(v,ensure_ascii=False)
 j=lambda x:W(x)
@@ -98,8 +113,8 @@ o='const SV6='+j(SV)+';\nconst SIGNS6='+j(SG)+';\nconst PROPS6='+j(PR)+';\nconst
 o+="const SPEC6=Object.assign({},SPEC3,SPEC4);\n"
 KM=f"{(P['FIN']-P['S0'])/1000:.1f}".replace('.',',');X=P['X']
 o+=f"""// circuito 6 (pedido de Jader, 22 dez): sai da largada do centro, contorna a Praça da Matriz e termina dentro do Jardim Botânico
-const CIRC6={{n:'CIRCUITO DO JARDIM BOTÂNICO',sub:'Prefeitura · Matriz · Júlio · 7 de Setembro · RS-130',file:'data6.json',km:'{KM} km · só largada e chegada · sobe e desce',laps:1,p2p:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,party:1,vary:[[0,{g(7200)},VPQ,VPQT,.3]],
- xb:[],fx:FX6,flatX:{j([[0,70],[X[0]-60,X[0]+60],[X[1]-60,X[1]+60],[g(2480),g(2640)]])},over:1,bank:{j([[g(a),g(b),*r] for a,b,*r in BANK])},cobble:{j([[g(862),g(1000)],[g(1290),g(1392)]])},gravel:[[{g(7790)},{2*len(TK)}]],zebra:{j([g(1100),g(1278),g(2160),g(3610),g(5170)])},veg:VEG6,sz:{P['S0']},boxs:{j([g(x) for x in (420,1160,1750,2430,3200,3950,4700,5500,6300,7150)])},res:2,tex:140,hill:0,fans:.25,hw2:1,crowd:{j([[55,275],[g(1210),g(1380)],[P['FIN']-70,P['FIN']+20]])},cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{{'BANCO DO BRASIL':['#ffe600','#1f3f9a']}},SV:SV6,SPEC:SPEC6,SIGNS:SIGNS6,LM2:LM26,PROPS:PROPS6}};
+const CIRC6={{n:'CIRCUITO DO JARDIM BOTÂNICO',sub:'Prefeitura · Matriz · 7 de Setembro · UPA · trilha da cascata',file:'data6.json',km:'{KM} km · só largada e chegada · sobe e desce',laps:1,p2p:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,party:1,vary:[[0,{g(7200)},VPQ,VPQT,.3]],
+ xb:[],fx:FX6,flatX:{j([[0,70],[X[0]-60,X[0]+60],[X[1]-60,X[1]+60],[g(2480),g(2640)]])},over:1,bank:{j([[g(a),g(b),*r] for a,b,*r in BANK])},cobble:{j([[g(862),g(1000)],[g(1290),g(1392)]])},wood:{j([[g(8071),g(8085)],[g(8232),g(8246)]])},gravel:[[{g(7836)},{g(7925)},0],[{g(7925)},{g(8246)},0],[{g(8246)},{2*len(TK)},1,7]],siren:{j([g(7716),g(7729),g(7752)])},zebra:{j([g(1100),g(1278),g(2160),g(3610),g(5170)])},veg:VEG6,sz:{P['S0']},boxs:{j([g(x) for x in (420,1160,1750,2430,3200,3950,4700,5500,6300,7150)])},res:2,tex:140,hill:0,fans:.25,hw2:1,crowd:{j([[55,275],[g(1210),g(1380)],[P['FIN']-70,P['FIN']+20]])},cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{{'BANCO DO BRASIL':['#ffe600','#1f3f9a']}},SV:SV6,SPEC:SPEC6,SIGNS:SIGNS6,LM2:LM26,PROPS:PROPS6}};
 """
 _f={};exec(open('fx6.py').read(),_f);FX=_f['FX']
 TK2=json.load(open('data6.json'))['tk']
