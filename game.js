@@ -332,6 +332,8 @@ const PAINT={
    g.fillStyle='#434c55';g.fillRect(0,104,w,9);T_(g,'A HORA',62,122,18,'#1f3f9a');vit(g,8,132,56,24);vit(g,118,116,40,40);vit(g,162,116,42,40,'#ffe2a8');R_(g,'#1a1f26',72,130,38,26);R_(g,'#9cc9e8',75,133,15,23);R_(g,'#9cc9e8',92,133,15,23);pers(g,180+(fr?2:0),136,1.7,'#e8b48a','#c8a040','#d42a2a',fr)}],
  stop:[150,46,(g,w,h)=>{g.clearRect(0,0,w,h);R_(g,'#ffffff',0,0,w,11);R_(g,'#d8dce0',0,9,w,2);T_(g,'PARADA CENTRO',w/2,5.5,8,'#1f6fd8');for(let x=0;x<=w;x+=29)R_(g,'#f4f4f4',Math.min(x,w-3),11,3,35);R_(g,'#f4f4f4',0,43,w,3);R_(g,'#b0602a',16,32,54,4);R_(g,'#b0602a',84,32,54,4);R_(g,'#b0602a',16,25,54,3);R_(g,'#b0602a',84,25,54,3);for(const x of[20,64,88,132])R_(g,'#444',x,36,2,8);pers(g,42,25,1.3,'#c68a5a','#2a1a10','#d42a2a');pers(g,108,25,1.3,'#f0c8a0','#e8c050','#ff7ab8');g.fillStyle='rgba(200,232,246,.95)';for(let x=6;x<w;x+=29)for(let i=0;i<9;i++)g.fillRect(x+9-i,14+i*2,2,2)}],
  stopside:[30,46,(g,w,h)=>{g.clearRect(0,0,w,h);R_(g,'#fff',0,0,w,11);R_(g,'#f4f4f4',0,11,3,35);R_(g,'#f4f4f4',w-3,11,3,35);R_(g,'#1f6fd8',6,14,18,26);T_(g,'BUS',15,22,8,'#fff');T_(g,'GP',15,33,9,'#ffd23f')}],
+ lojasE:[126,52,(g,w,h)=>{R_(g,'#1f2a4a',0,0,42,h);R_(g,'#3a7a4a',42,0,42,h);R_(g,'#141414',84,0,42,h);T_(g,'CAMISARIA',21,11,7,'#fff');T_(g,'O PASTELÃO',63,11,7,'#fff');T_(g,'MARFFINO',105,11,7,'#fff');for(const x of[3,45,87])vit(g,x,21,36,31,x===45?'#ffe2a8':'#9cc9e8')}],
+ lojasD:[190,52,(g,w,h)=>{R_(g,'#f0f0ee',0,0,w,h);R_(g,'#e8e4dc',4,3,88,15);T_(g,'PERSONALLIS',48,11,12,'#3a3a3a');R_(g,'#c8202a',98,3,88,15);T_(g,'STAR MODAS',142,11,13,'#fff');for(const x of[4,51,98,145])vit(g,x,21,43,31,x===51?'#ffe2a8':'#9cc9e8')}],
  unitop:[150,42,(g,w,h)=>{R_(g,'#1f9a4a',0,0,w,h);T_(g,'UNIMED',w/2,h/2+2,34,'#fff')}],
  copyg:[150,26,(g,w,h)=>{R_(g,'#1f9a6a',0,0,w,h);T_(g,'COPYGREEN',w/2,h/2+1,21,'#fff')}],
  beef:[190,80,(g,w,h)=>{R_(g,'#e9b0a4',0,0,w,h);R_(g,'#b8303a',0,0,w,6);R_(g,'#8a4a40',0,72,w,8);for(const x of[8,66,130]){R_(g,'#b8303a',x-2,34,50,32);vit(g,x,36,46,28,'#5a4038')}R_(g,'#5a1f1a',30,10,130,20);T_(g,'BEEF HOUSE',95,20,18,'#f4e2c0')}],
@@ -353,8 +355,8 @@ function centroBoxes(){const B=[];
    const k=[a[0],a[1],b[0],b[1],b[0]+nx,b[1]+ny,a[0]+nx,a[1]+ny];B.push({q:k,h:3.6,col:'#4a5670',aw:W,st:0,art:'kiosk',wall:1,s0:176,s1:186,sd:-1})}
   // 3) e 7) direita da largada: escritório claro e as duas torres modernas
   rua(112,142,12.4,18,{h:17,col:'#5d8fb8',aw:'#e8622a',st:41});
-  rua(166,186,16.5,20,{h:62,col:'#2c6070',aw:'#15191f',st:40,sl:14});
-  rua(189,202,11.4,20,{h:46,col:'#2d6fb8',aw:W,st:41});
+  rua(163,181,16.5,20,{h:62,col:'#2c6070',aw:'#15191f',st:40,sl:14});
+  rua(182,192.5,11.4,16,{h:46,col:'#2d6fb8',aw:W,st:41});
   // 4) torre residencial alta atrás da Sorvebom e a Unimed
   rua(223,240,13.6,18,{h:66,col:'#f2f2f0',aw:'#6f7f74',st:42});
   rua(242.5,258,10.6,20,{h:27,col:W,aw:'#3aa04a',st:25,over:['unient',0,15.5,0,5.5],top:['unitop',5,22.6,25.4]});
@@ -364,6 +366,9 @@ function centroBoxes(){const B=[];
   rua(271.5,285.5,11.7,16,{h:10.6,col:'#f2f2f0',aw:'#434c55',st:0,art:'radio',anim:1,rep:1,wall:1});
   // esquerda: residencial bege com térreo verde-água
   rua(268,290,-10.2,16,{h:38,col:'#e2d6c6',aw:'#4f8f94',st:42,over:['garcez',0,22,0,7.6]});
+  // lojas que já existiam: Camisaria, O Pastelão e Marffino à esquerda; Personallis e Star Modas à direita (foto 6: prédio branco em faixas)
+  rua(291.5,303,-11,14,{h:11,col:'#e9e1cf',aw:'#1f2a4a',st:42,over:['lojasE',0,11.5,0,4.8]});
+  rua(287.5,305,11.6,14,{h:25,col:'#e4e4e0',aw:'#f4f4f2',st:44,over:['lojasD',0,17.5,0,5.2]});
   // segunda fila à direita: a cidade atrás da avenida
   [[120,20,50,41,'#2d5fa8',W],[215,18,56,45,'#3f7f8f',W],[262,20,60,46,'#3a4a58','#eceae4'],[312,22,64,41,'#3f7f9f','#d9c9a8'],[352,18,58,42,'#efe9dc','#2d5fa8'],[396,20,66,45,'#2d5fa8','#d8dce0'],[436,20,60,40,'#2c6070',W],[476,20,70,46,'#4a5a68',W]].forEach(([s,w,h,st,col,aw],i)=>rua(s,s+w,46+(i%3)*9,20,{h,st,col,aw,far:1}));
   // 8) fim da Benjamin: torre de vidro na esquina da direita e a avenida continua entre prédios modernos
@@ -377,7 +382,7 @@ function centroBoxes(){const B=[];
   // 10) depois da Pão Quente a Bento segue até um horizonte cheio de prédios
   const C=eixo(1000,960);fila(C,1,44,300,10,2,[34,52,44,64,40]);fila(C,-1,52,300,10,6,[40,58,36,48,62]);
   for(let i=0;i<9;i++)C.box(318+(i%3)*30,338+(i%3)*30,-80+i*18,16,{h:[70,56,92,64,106,78,60,98,68][i],st:L1[(i*5+1)%8][0],col:L1[(i*5+1)%8][1],aw:L1[(i*5+1)%8][2],far:1});
-  for(let i=0;i<8;i++)C.box(70+i*30,88+i*30,(i&1?-1:1)*(44+(i%3)*10),18,{h:58+(i*17)%36,st:L1[(i*3+2)%8][0],col:L1[(i*3+2)%8][1],aw:L1[(i*3+2)%8][2],far:1});
+  for(const i of[0,2,4,6,7])/* 1, 3 e 5 cairiam em cima do Imec, da Becker e de outra loja da Júlio */C.box(70+i*30,88+i*30,(i&1?-1:1)*(44+(i%3)*10),18,{h:58+(i*17)%36,st:L1[(i*3+2)%8][0],col:L1[(i*3+2)%8][1],aw:L1[(i*3+2)%8][2],far:1});
   return{B,A,C}}
 let CTB=null;
 const inPoly=(x,y,q)=>{let c=false;for(let i=0,n=q.length/2,j=n-1;i<n;j=i++){const yi=q[2*i+1],yj=q[2*j+1];if((yi>y)!==(yj>y)&&x<(q[2*j]-q[2*i])*(y-yi)/(yj-yi)+q[2*i])c=!c}return c};
@@ -1486,7 +1491,7 @@ function hud(){
 // versão: MAIOR.MENOR.CORREÇÃO (circuito/grande novidade . recurso novo . ajuste)
 // torcida: número de tipos de pessoas
 const NF=32;
-const VERSION='0.24.0';
+const VERSION='0.24.1';
 function campMenu(){const o=chLoad();CH=null;if(o){state='cmenu';menuI=0;return}ccNext='camp';state='ccsel'}
 let CHSEL=false;
 function cmenuStep(){chBg();const o=chLoad();txt('CAMPEONATO',256,40,20,'#ffd23f','center');cup(232,80,4,true);
