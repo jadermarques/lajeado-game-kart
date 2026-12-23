@@ -161,9 +161,10 @@ for i,b in enumerate(SRC['B']):
     bx.append(b)
     if i<4:print('fim da Júlio',i,round(dd,1))
 print('caixas do centro',len(bx),'de',len(SRC['B']))
-A_=int(np.argmin(np.hypot(P[:,0]+368,P[:,1]+1350)));B_=int(np.argmin(np.hypot(P[:,0]+314,P[:,1]+1446)));print('shopping s',A_*2,B_*2)
+_f=lambda x,y,lo,hi:lo//2+int(np.argmin(np.hypot(P[lo//2:hi//2,0]-x,P[lo//2:hi//2,1]-y)))
+A_=_f(-291,-1333,5700,6300);B_=_f(-457,-1443,5700,6400);print('shopping s',A_*2,B_*2)
 _e=ev[A_:B_].mean();_i=np.arange(N);_k=np.clip(np.minimum((_i-A_+42)/40,(B_+40-_i)/40),0,1);_k=_k*_k*(3-2*_k);ev=ev*(1-_k)+_e*_k
-hw[A_-4:B_+4]=5.2;wl[A_-4:B_+4]=wr[A_-4:B_+4]=8.6;tl[A_-4:B_+4]=tr[A_-4:B_+4]=1
+hw[A_-4:B_+4]=7;wl[A_-4:B_+4]=wr[A_-4:B_+4]=9.6;tl[A_-4:B_+4]=tr[A_-4:B_+4]=1
 for i in range(FIN//2+18,N):hw[i]=4.6;wl[i]=wr[i]=7.4;tl[i]=tr[i]=4
 MS=[A_*2,B_*2]
 D={'mall':MS,'lm':[],'box':[round(x0),round(x1),round(y0),round(y1)],'roads':roads,'blds':flat,

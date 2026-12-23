@@ -12,7 +12,7 @@ Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com
 4. **Univates** (`data4.json`, 7,2 km): Pasqualini, campus da Univates e Av. Piraí. Sol ou chuva, com poças.
 5. **Ponte de Ferro** (`data5.json`, 7,6 km, só largada e chegada): Av. ACVAT, viaduto da BR-386, Parque do Imigrante, Alberto Müller, Univates, Rua Sabiá, Pasqualini e Ponte de Ferro. É aberto (`p2p:1`): a prova vai de `s0` a `fin`.
 6. **Jardim Botânico** (`data6.json`, 7,8 km, só largada e chegada): larga no mesmo ponto do centro, Prefeitura, volta na Praça da Matriz, Júlio de Castilhos, Av. Benjamin Constant, 7 de Setembro, Carlos Spohr Filho, retorno embaixo da RS-130 e chegada dentro do Jardim Botânico. `D.bx` = prédios feitos à mão do centro que cabem ao lado; `over` = viaduto com trânsito em cima.
-7. **Lajeado by Night** (`data7.json`, 8,1 km, só largada e chegada, noturno): centro, Parque dos Dick, beira do Taquari, Parque Ney Santos Arruda, Prefeitura, Júlio, Triângulo da Faleiro, por dentro do Lajeado Shopping (`D.mall`), torre da Lyall e chegada no Parque Histórico. `night` liga `nightPost` (luzes em `NLT`); cenas em `night7()`; para regerar: `scripts/circuito7/circ7.py`.
+7. **Lajeado by Night** (`data7.json`, 8,4 km, só largada e chegada, noturno): centro, Parque dos Dick, beira do Taquari, Parque Ney Santos Arruda, Prefeitura, Júlio, Triângulo da Faleiro, por dentro do Lajeado Shopping (`D.mall`), torre da Lyall e chegada no Parque Histórico. `night` liga `nightPost` (luzes em `NLT`); cenas em `night7()`; para regerar: `scripts/circuito7/circ7.py` (`fill7.py` preenche o centro).
 
 ## Como jogar
 

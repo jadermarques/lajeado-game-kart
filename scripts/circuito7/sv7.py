@@ -29,7 +29,7 @@ for k in(6,3,4,2):
         else:
             i=at(q[1]);xy=tuple(tk[i]+n[i]*q[2])
         l=loc(xy)
-        if l[2]<75 and l[2]>7.5 and not(5900<l[0]<6070) and (q[0],round(xy[0]),round(xy[1])) not in seen:seen.add((q[0],round(xy[0]),round(xy[1])));PR.append([q[0],round(xy[0],1),round(xy[1],1),q[3],'xy']+q[5:])
+        if l[2]<75 and l[2]>7.5 and not(5850<l[0]<6100) and (q[0],round(xy[0]),round(xy[1])) not in seen:seen.add((q[0],round(xy[0]),round(xy[1])));PR.append([q[0],round(xy[0],1),round(xy[1],1),q[3],'xy']+q[5:])
 print(len(SV),len(SG),len(LM),len(PR));print([ (s[0],s[1],s[2]) for s in SG]);print(LM)
 from collections import Counter;print(Counter(p[0] for p in PR))
 json.dump(dict(SV=SV,SG=SG,LM=LM,PR=PR),open('sv7.json','w'),ensure_ascii=False)
