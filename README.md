@@ -11,6 +11,7 @@ Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com
 3. **Taquari** (`data3.json`, 7,8 km): centro, Praça da Matriz, beira do rio, Havan, ponte e BR. Inverno com chuva.
 4. **Univates** (`data4.json`, 7,2 km): Pasqualini, campus da Univates e Av. Piraí. Sol ou chuva, com poças.
 5. **Ponte de Ferro** (`data5.json`, 7,6 km, só largada e chegada): Av. ACVAT, viaduto da BR-386, Parque do Imigrante, Alberto Müller, Univates, Rua Sabiá, Pasqualini e Ponte de Ferro. É aberto (`p2p:1`): a prova vai de `s0` a `fin`.
+6. **Jardim Botânico** (`data6.json`, 7,8 km, só largada e chegada): larga no mesmo ponto do centro, Prefeitura, volta na Praça da Matriz, Júlio de Castilhos, Av. Benjamin Constant, 7 de Setembro, Carlos Spohr Filho, retorno embaixo da RS-130 e chegada dentro do Jardim Botânico. `D.bx` = prédios feitos à mão do centro que cabem ao lado; `over` = viaduto com trânsito em cima.
 
 ## Como jogar
 
@@ -24,15 +25,15 @@ e abra http://localhost:8000.
 
 Versão online (GitHub Pages): https://jadermarques.github.io/lajeado-game-kart/
 
-A tela inicial pergunta como jogar (↑ ↓ e ENTER): CORRIDA AVULSA (depois escolhe o circuito com ← →), CAMPEONATO (os 5 circuitos em ordem; qualificação de 2 voltas só no primeiro, depois o grid é a ordem de chegada da etapa anterior; pontos 10-7-5-3-2-1, última etapa em dobro; no fim, clipe do campeão e pódio; salvo no navegador) ou ONLINE. A linha TELA troca o modo de tela com ← → (PC, TV ou CELULAR), F liga a tela cheia, O abre a corrida online, T mostra os recordes, Q troca a qualidade (LEVE = metade da resolução, padrão na TV e no celular; NORMAL; ALTA = dobro, padrão no PC; AUTO = o jogo baixa sozinho se pesar). O modo de tela é escolhido sozinho (TV pelo navegador, celular pela tela de toque) até alguém trocar com ↑ ↓. Para medir o desempenho num aparelho, abra o endereço com `?perf` e veja `lbkPerf` no console (tempo de desenho) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
+A tela inicial pergunta como jogar (↑ ↓ e ENTER): CORRIDA AVULSA (depois escolhe o circuito com ← →), CAMPEONATO (os 6 circuitos em ordem; qualificação de 2 voltas só no primeiro, depois o grid é a ordem de chegada da etapa anterior; pontos 10-7-5-3-2-1, última etapa em dobro; no fim, clipe do campeão e pódio; salvo no navegador) ou ONLINE. A linha TELA troca o modo de tela com ← → (PC, TV ou CELULAR), F liga a tela cheia, O abre a corrida online, T mostra os recordes, Q troca a qualidade (LEVE = metade da resolução, padrão na TV e no celular; NORMAL; ALTA = dobro, padrão no PC; AUTO = o jogo baixa sozinho se pesar). O modo de tela é escolhido sozinho (TV pelo navegador, celular pela tela de toque) até alguém trocar com ↑ ↓. Para medir o desempenho num aparelho, abra o endereço com `?perf` e veja `lbkPerf` no console (tempo de desenho) e C abre a configuração do controle (padrão PS4: X acelera, quadrado freia, R1 pula, bolinha usa o item, OPTIONS pausa).
 
 ## Pastas
 
 | Caminho | O que é |
 |---|---|
 | `index.html`, `game.js` | Página e código do jogo. A versão fica na const `VERSION`. |
-| `data.json` ... `data5.json` | Pista, prédios, relevo e locais de cada circuito. |
-| `scripts/circuito2..5/` | Scripts que montaram cada circuito (traçado, alargamento, Street View). |
+| `data.json` ... `data6.json` | Pista, prédios, relevo e locais de cada circuito. |
+| `scripts/circuito2..6/` | Scripts que montaram cada circuito (traçado, alargamento, Street View). |
 | `scripts/benjamin/`, `scripts/alberto-torres/` | Ajustes das fachadas pelas fotos. |
 | `scripts/sv-centro-notas.md` | Notas do Street View do centro. |
 | `imagens/` | Capturas de cada versão. |
