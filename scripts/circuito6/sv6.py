@@ -58,24 +58,34 @@ N=[(860,892,E,5,'#e8ecf0',0,'#1f4fa8',1),(900,980,E,8,'#f0f2f4',3,'#2a3038',1),(
 (6040,6068,D,6,'#b8543a',0,'#8a94a0',0),(6200,6250,E,6,'#c4c8cc',0,'#3a3f46',0),(6200,6235,D,7,'#8a94a0',5,'#c8a878',1),(6295,6350,E,11,'#f0ece4',2,'#d86a4a',1),
 (6365,6410,E,16,'#c8ccd0',2,'#8a9098',1),(6520,6600,E,12,'#b4b8bc',1,'#c8202a',1),(6602,6690,E,10,'#e4e6e8',1,'#2f7a4a',1),(6590,6620,D,4,'#c8202a',0,'#f4f4f2',0),(6622,6650,D,5,'#4a9a6a',0,'#2f6a4a',0),(6690,6712,E,8,'#eceef0',0,'#e8622a',0),
 (7235,7280,E,8,'#4ab08a',2,'#b8543a',1),(7270,7310,D,6,'#8a5a40',0,'#c8ccd0',0),(7325,7350,E,8,'#3a3f4a',3,'#f0905a',0),(7330,7390,D,5,'#ecdcb8',5,'#a4553a',1),(7395,7450,D,8,'#3a3f46',0,'#6ab42a',0),(7480,7520,E,9,'#a8c8b8',2,'#3a6a4a',1),(7560,7600,E,7,'#b8603a',5,'#f4f4f2',1),(7560,7590,D,4,'#5a3a2a',1,'#f4f4f2',1),(7690,7772,E,5.4,'#f4f4f0',0,'#a8c47a',0),(7773,8330,E,4,'#a4553a',5,'#7a3a2a',1),(7773,8330,D,4,'#a4553a',5,'#7a3a2a',1)]
+N=[r for r in N if r[0]<2500 or r[0]>7772]
 SV+=[[g(a),g(b),*r] for a,b,*r in N]
 for t,s,sd,bg,fg in [('UBS CENTRO',878,E,'#1f4fa8','#ffffff'),('CHARRUA',1190,E,'#1f7a3a','#ffffff'),('BRINCASA',2622,D,'#141414','#ffffff'),('MARASCA IMOBILIÁRIA',2782,E,'#c8202a','#ffffff'),('CENTER',2785,D,'#1f5fb8','#ffffff'),('KIKO SULZBACH',2845,E,'#4a5a50','#ffffff'),('HOPE',2872,E,'#f4f4f2','#3a4a40'),
  ('UPA 24H',7735,E,'#2a6ab8','#ffffff'),('IMEC',2975,E,'#e8622a','#ffffff'),('DRIVE THRU',3100,D,'#1f5fb8','#ffffff'),('SICREDI',3262,D,'#2f9a3a','#ffffff'),('FFC CHURCH',3338,E,'#26282c','#ffffff'),('MOTOVALE',3338,D,'#b4b8bc','#c8202a'),('MODA JOVEM',3397,D,'#c84a8a','#ffffff'),('COMAT',3594,E,'#e85a90','#ffffff'),
  ('APOLO AUTO PEÇAS',3668,E,'#1f7a3a','#ffffff'),('QUINTA RODA',3742,E,'#1f4fa8','#f2a03a'),('STABILIZE',3835,D,'#26282c','#5ac0a0'),('GARÇA MECÂNICA DE MOTOS',4858,E,'#2a3a7a','#ffffff'),('VIVANCE',5108,D,'#e08a60','#ffffff'),('NEURI VEÍCULOS',5440,E,'#1f2f5a','#ffffff'),('CHAPEAÇÃO E PINTURA',5500,E,'#3a3f46','#ffffff'),
- ('PORTÕES E GRADES',5745,E,'#c8202a','#ffffff'),('FUNDO REGIONAL DO VALE DO TAQUARI',5820,E,'#f4f4f2','#22252a'),('PORTOSEG',5890,E,'#1f4fa8','#ffffff'),('LANCHES',6605,D,'#c8202a','#ffffff'),('TORNEARIA AGROPECUÁRIA',6638,D,'#f4f4f2','#1f7a3a'),('JARDIM BOTÂNICO MATERIAIS',7422,D,'#26282c','#8ad43a')]:SG.append([t,g(s),sd,bg,fg,3.0,1.25,22])
+ ('PORTÕES E GRADES',5745,E,'#c8202a','#ffffff'),('FUNDO REGIONAL DO VALE DO TAQUARI',5820,E,'#f4f4f2','#22252a'),('PORTOSEG',5890,E,'#1f4fa8','#ffffff'),('LANCHES',6605,D,'#c8202a','#ffffff'),('TORNEARIA AGROPECUÁRIA',6638,D,'#f4f4f2','#1f7a3a'),('JARDIM BOTÂNICO MATERIAIS',7422,D,'#26282c','#8ad43a')]:
+    if s<2500:SG.append([t,g(s),sd,bg,fg,3.0,1.25,22])
 have={l[0] for l in LM}
 for t,s,sd in [('PREFEITURA DE LAJEADO',1010,D),('PRAÇA DA MATRIZ',1235,D),('IGREJA MATRIZ',1250,E),('RUA JÚLIO DE CASTILHOS',1470,D),('POSTO FALEIRO',2470,D),('AV. BENJAMIN CONSTANT',2600,E),('AV. 7 DE SETEMBRO',3680,E),('RUA CARLOS SPOHR FILHO',5290,D),('VIADUTO DA RS-130',6900,E),('UPA 24H',7690,E),('JARDIM BOTÂNICO DE LAJEADO',7790,D)]:
     LM=[l for l in LM if l[0]!=t];LM.append([t,g(s),sd])
-Q=[('torre',884,-30,5),('charrua',1185,-15,15),('statue0',0,0,0),('charrua',3030,15,15),('charrua',5590,-17,16),('umtotem',5612,-11,1.7),('arau',3112,-16,9),('arau',3120,-22,10),('arau',4372,15,10),('arau',4384,22,11),('arau',4396,14,9),('arau',5975,17,11),('arau',5984,24,9),('arau',6786,-0,0),
+Q=[('torre',884,-30,5),('torre',6036,-26,6),('torre',6060,-34,7),('torre',6084,-28,6),('charrua',1185,-15,15),('statue0',0,0,0),('arau',3112,-16,9),('arau',3120,-22,10),('arau',4372,15,10),('arau',4384,22,11),('arau',4396,14,9),('arau',5975,17,11),('arau',5984,24,9),('arau',6786,-0,0),
  ('igreja6',5212,24,12),('cruz6',5268,13,3),('jbplaca',7778,-9.5,7),('jbplaca',7800,9.5,7),('jbcasa',7868,21,13),('escult',7836,-10,2.6),('escult',7884,-11,2.4),('escult',7926,10,2.6),('escult',7972,-10,2.6),('banco6',7848,8.6,2.4),('banco6',7905,-8.8,2.4),('banco6',7950,8.8,2.4),('banco6',7995,-8.6,2.4),('banco6',8015,8.8,2.4),
  ('certel',2700,-13,8)]
 Q=[q for q in Q if q[3]]
 for s,o in((6455,14),(6470,19),(6480,15),(6545,-17)):Q.append(('br%d00'%((s//5)%3),s,o,14))
 for a,b,o,st in((890,1000,-6.2,17),(1290,1385,6.4,13),(1420,1510,-7,15),(2560,2600,7.6,12),(2900,2955,-13,9),(3420,3460,-14,9),(3650,3700,11,9),(5080,5130,7.4,12),(5160,5200,-7.4,13),(6295,6340,15,8),(6610,6670,-16,8),(7560,7600,-9,8),(7700,7730,-16,8)):
     for k,s in enumerate(range(a,b,st)):Q.append(('jcar%d'%((s//3+k)%3),s,o,4.2))
+for s in list(range(2550,3625,37))+list(range(3660,5190,41))+list(range(5230,6740,43))+list(range(7250,7760,43)):Q.append(('poste6',s,(6.9 if s<3625 or s>7200 else 7.1)*(1 if (s<5190 or 7200<s) else -1),2.1))
+_c={};exec(open('fx6.py').read(),_c);_cars=0
+for f in _c['FX']:   # carros nos recuos de estacionamento das lojas
+    if f.get('S') and f['S'][0][0] and 13<=f.get('d',9)<=26 and f['s1']-f['s0']>8 and f['s0']>2500 and f.get('k')!='p' and not any(q[0].startswith('jcar') and f['s0']-6<q[1]<f['s1']+6 and q[2]*f['sd']>0 for q in Q):
+        s=f['s0']+2.5
+        while s<f['s1']-2:
+            if int(s*7)%4:Q.append(('jcar%d'%(int(s*3)%3),s,f['sd']*(f['d']-3.2),4.2));_cars+=1
+            s+=5.4
 PR+=[[a,g(s),l,w] for a,s,l,w in Q]
 # vegetação: s0,s1,lado(0=2 lados),tipo,passo,dist. mínima da beira,fileiras,chance
-VG=[(1010,1055,D,'p',14,5,1,.7),(1205,1290,D,'t',8,3,2,.8),(1300,1385,D,'t',8,4,3,.85),(1210,1385,D,'p',26,2.6,1,.9),(2600,2650,E,'t',9,3,1,.9),(3060,3075,E,'t',6,3,2,.8),(3495,3560,D,'t',14,10,2,.4),
+VG=[(1205,1290,D,'t',8,3,2,.8),(1300,1385,D,'t',8,4,3,.85),(1210,1385,D,'p',26,2.6,1,.9),(2621,2646,E,'t',9,3,1,.9),(3060,3075,E,'t',6,3,2,.8),(3495,3560,D,'t',14,10,2,.4),
  (3835,3868,E,'t',6,3,2,.9),(3855,3870,D,'p',7,3,1,1),(3640,4100,E,'t',44,2.2,1,.8),(4112,4240,D,'t',7,4,3,.85),(4170,4250,E,'t',6,3,3,.9),(4240,4350,D,'t',10,5,3,.7),(4350,4515,D,'t',6,4,3,.9),(4560,4595,D,'c',5,3,1,.9),(4555,4595,D,'t',8,6,2,.9),(4680,4840,E,'t',5,3,4,.9),(4700,4830,E,'p',36,3,1,.9),
  (5010,5075,D,'t',9,4,2,.8),(5080,5140,E,'t',16,9,2,.5),(5205,5400,E,'t',9,4,2,.75),(5215,5290,D,'c',13,5,1,.9),(5300,5395,D,'t',7,5,2,.8),(5525,5570,D,'t',7,4,2,.85),(5570,5615,E,'p',12,4,1,.8),(5620,5710,0,'t',5,3,4,.9),(5850,5872,E,'t',6,4,2,.9),(5880,5930,E,'p',14,4,1,.9),(5800,5965,D,'t',26,12,2,.6),
  (6010,6040,E,'t',10,8,1,.7),(6070,6195,D,'t',6,4,3,.9),(6130,6200,E,'t',14,20,2,.7),(6250,6300,D,'t',6,4,2,.9),(6260,6295,E,'t',7,3,2,.9),(6300,6345,D,'p',18,4,1,1),(6350,6420,D,'t',6,3,3,.9),(6425,6510,E,'t',7,4,2,.85),(6500,6590,D,'t',9,8,2,.8),(6652,6715,D,'t',5,3,3,.9),
@@ -89,6 +99,15 @@ o+="const SPEC6=Object.assign({},SPEC3,SPEC4);\n"
 KM=f"{(P['FIN']-P['S0'])/1000:.1f}".replace('.',',');X=P['X']
 o+=f"""// circuito 6 (pedido de Jader, 22 dez): sai da largada do centro, contorna a Praça da Matriz e termina dentro do Jardim Botânico
 const CIRC6={{n:'CIRCUITO DO JARDIM BOTÂNICO',sub:'Prefeitura · Matriz · Júlio · 7 de Setembro · RS-130',file:'data6.json',km:'{KM} km · só largada e chegada · sobe e desce',laps:1,p2p:1,vmul:[1.7,1.65,1.65],sk:2.4,dmax:1.2,draft:1,svd:45,wx:1,party:1,vary:[[0,{g(7200)},VPQ,VPQT,.3]],
- xb:[[{g(1006)},{g(1056)},10.5,20,{{h:11,col:'#eceef0',aw:'#8a4a2a',st:0,art:'pref',wall:1}}]],flatX:{j([[0,70],[X[0]-60,X[0]+60],[X[1]-60,X[1]+60],[g(2480),g(2640)]])},over:1,bank:{j([[g(a),g(b),*r] for a,b,*r in BANK])},cobble:{j([[g(862),g(1000)],[g(1290),g(1392)]])},gravel:[[{g(7790)},{2*len(TK)}]],zebra:{j([g(1100),g(1278),g(2160),g(3610),g(5170)])},veg:VEG6,sz:{P['S0']},boxs:{j([g(x) for x in (420,1160,1750,2430,3200,3950,4700,5500,6300,7150)])},res:2,tex:140,hill:0,fans:.25,hw2:1,crowd:{j([[55,275],[g(1210),g(1380)],[P['FIN']-70,P['FIN']+20]])},cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{{'BANCO DO BRASIL':['#ffe600','#1f3f9a']}},SV:SV6,SPEC:SPEC6,SIGNS:SIGNS6,LM2:LM26,PROPS:PROPS6}};
+ xb:[],fx:FX6,flatX:{j([[0,70],[X[0]-60,X[0]+60],[X[1]-60,X[1]+60],[g(2480),g(2640)]])},over:1,bank:{j([[g(a),g(b),*r] for a,b,*r in BANK])},cobble:{j([[g(862),g(1000)],[g(1290),g(1392)]])},gravel:[[{g(7790)},{2*len(TK)}]],zebra:{j([g(1100),g(1278),g(2160),g(3610),g(5170)])},veg:VEG6,sz:{P['S0']},boxs:{j([g(x) for x in (420,1160,1750,2430,3200,3950,4700,5500,6300,7150)])},res:2,tex:140,hill:0,fans:.25,hw2:1,crowd:{j([[55,275],[g(1210),g(1380)],[P['FIN']-70,P['FIN']+20]])},cut:['BRADESCO','CASAS BAHIA','DROGA RAIA','CHIQUINHO SORVETES','LOJAS COLOMBO','CONNECT'],logo:{{'BANCO DO BRASIL':['#ffe600','#1f3f9a']}},SV:SV6,SPEC:SPEC6,SIGNS:SIGNS6,LM2:LM26,PROPS:PROPS6}};
 """
+_f={};exec(open('fx6.py').read(),_f);FX=_f['FX']
+TK2=json.load(open('data6.json'))['tk']
+def wall(s,sd):
+    i=min(len(TK2)-1,max(0,int(round(s))));return max(TK2[k][3 if sd<0 else 4] for k in range(max(0,i-6),min(len(TK2),i+7)))
+for f in FX:
+    f['s0']=round(g(f['s0']),1);f['s1']=round(g(f['s1']),1)
+    f['d']=round(max(f.get('d',9),max(wall(s,f['sd']) for s in (f['s0'],(f['s0']+f['s1'])/2,f['s1']))+.25),1)
+    if not f.get('n'):f.pop('n',0)
+o='const FX6='+json.dumps(FX,ensure_ascii=False).replace('}, {','},\n{')+';\n'+o
 open('circ6.js','w').write(o);print(len(o),P['S0'],P['FIN'],KM)
