@@ -57,6 +57,14 @@ function inicia() {
   cv.parentElement.insertBefore(gl3, cv);
 }
 
+// ---------- pódio: pilotos em pé, degraus e troféus ----------
+const podioMalhas = new Map(), podioUsados = new Set();
+function podio3D(x, e) { const D = G.PODS; if (!D) return false; const s = x[3]; let k = null, giro = 0, cria; const th = Math.atan2(G.TNY[G.idxOf(G.S0 - 5)], G.TNX[G.idxOf(G.S0 - 5)]);
+  if (s === D.pod) { k = 'degraus'; giro = th; cria = () => { const m = new Malha(); [0, 1, 2].forEach(i => { const h = G.PODH[i], z = G.PODX[i]; m.box(.35, h / 2, z, .62, h / 2, .96, 0, C('#f2f0e8')); m.box(.35, h - .03, z, .64, .035, .98, 0, C(G.PODC[i])); m.box(.35, .05, z, .64, .05, .98, 0, C('#1d1b4a')); }); const g = new T.Group(), o = new T.Mesh(m.geo(), lam({ vertexColors: true })); o.castShadow = o.receiveShadow = true; g.add(o); [0, 1, 2].forEach(i => { const p = new T.Mesh(new T.PlaneGeometry(.62, .62), lam({ transparent: true, map: textura(tela(128, 128, q => { q.fillStyle = '#1d1b4a'; q.font = 'bold 120px sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(String(i + 1), 64, 70); })) })); p.rotation.y = -Math.PI / 2; p.scale.setScalar(Math.min(1, G.PODH[i] * 1.1)); p.position.set(-.275, G.PODH[i] * .5, G.PODX[i]); g.add(p); }); return g; }; }
+  const t = D.tr.indexOf(s); if (t >= 0) { k = 'trofeu' + t; giro = th; cria = () => { const g = new T.Group(), m = new T.MeshPhongMaterial({ color: G.PODC[t], specular: '#fff6d0', shininess: 90 }), o = new T.Mesh(new T.LatheGeometry([[0, .1], [.09, .1], [.05, .16], [.03, .24], [.05, .3], [.15, .38], [.19, .5], [.2, .62], [.17, .62], [.15, .5], [0, .42]].map(p => new T.Vector2(...p)), 20), m), b = new T.Mesh(new T.CylinderGeometry(.11, .13, .1, 16).translate(0, .05, 0), lam({ color: '#3a2412' })); g.add(o, b); for (const d of [-1, 1]) { const a = new T.Mesh(new T.TorusGeometry(.085, .016, 6, 14), m); a.rotation.y = Math.PI / 2; a.position.set(0, .5, d * .22); g.add(a); } o.castShadow = true; return g; }; }
+  if (!k) for (const c in D.dr) for (const p in D.dr[c]) if (D.dr[c][p] === s) { const po = { l0: 'w0', r0: 'w0', l1: 'w1', r1: 'w1' }[p] || p; k = c + po; giro = th + (p[0] === 'l' ? Math.PI / 2 : p[0] === 'r' ? -Math.PI / 2 : Math.PI); cria = () => { const o = criaKart({ empe: true, parts: G.standModel(G.CHARS[c], po).map(b => ({ ...b, c: hx(b.c) })) }).g; return o; }; }
+  if (!k) return false; let m = podioMalhas.get(k); if (!m) { m = cria(); cena.add(m); podioMalhas.set(k, m); } podioUsados.add(k); m.position.set(x[0], e + x[2], x[1]); m.rotation.y = -giro; return true; }
+
 // ---------- itens, faíscas, luzes ----------
 function criaPecas() {
   const o = {}; const g = new T.Group(); cena.add(g); o.g = g;
@@ -161,6 +169,7 @@ function quadro() {
   // câmera: a mesma do jogo (altura, inclinação e recorte do horizonte)
   const ch = G.camE + G.CAMH, Y0 = G.Y0 + (R3D.treme || 0), n = .3, f = 6000, F = G.F, k = G.WL / 2; R3D.treme = 0; camera.position.set(cam.x, ch, cam.y); camera.rotation.set(0, -cam.a - Math.PI / 2, 0); camera.projectionMatrix.makePerspective(-n * k / F, n * k / F, n * Y0 / F, -n * (G.VH - Y0) / F, n, f, camera.coordinateSystem); camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert(); const dx = Math.cos(cam.a), dy = Math.sin(cam.a), giro = -cam.a - Math.PI / 2;
   const fx = cam.x + dx * 38, fy = cam.y + dy * 38, q = 124 / sol.shadow.mapSize.x; sol.target.position.set(Math.round(fx / q) * q, G.camE, Math.round(fy / q) * q); sol.position.copy(sol.target.position).add(V1.set(...l.dir).normalize().multiplyScalar(200)); sol.castShadow = Q !== 2 && l.si > .6;
+  P.fazPocas();
   // o que está por perto
   const u = mv.ult; if (Math.hypot(cam.x - u[0], cam.y - u[1]) > 5 || Math.abs(adiff(cam.a, u[2])) > .2) { mv.ult = [cam.x, cam.y, cam.a]; const e = Q === 2 ? .62 : 1; for (const b in mv.B) mv.B[b].atualiza(cam.x, cam.y, dx, dy, e); P.atualizaChao(cam.x, cam.y, Math.hypot(cam.x - u[0], cam.y - u[1]) > 60 ? 99 : 2); P.atualizaFolhas(cam.x, cam.y); }
   // pessoas
@@ -173,7 +182,7 @@ function quadro() {
   // peças únicas
   for (const o of mv.fixos) if (o.o) { const d = Math.hypot(o.x - cam.x, o.y - cam.y), v = o.o.visible = d < 900; if (!v) continue; if (o.gira === null) o.o.rotation.y = giro; if (o.s.led || o.s.scr || o.s.anim !== undefined) { const m = rec.mat(sprite(o, t)); if (o.o.material !== m) o.o.material = m; } }
   // pódio e brilhos do jogo
-  const nome = rec.nome; for (const x of G.XTRA) { const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim();
+  podioUsados.clear(); const nome = rec.nome; for (const x of G.XTRA) { if (podio3D(x, P.pe(x[0], x[1]))) continue; const s = nome.get(x[3]), m = s && /^fan(\d+)([01])$/.exec(s), e = P.pe(x[0], x[1]); if (m) { const c = G.ptAt(S0c(), 0); poe(aparencia(+m[1] * 3 + 1, 'fan', CIR.winter), x[0], e + (+m[1] === 5 && m[1].length === 1 ? x[2] : 0), x[1], Math.atan2(cam.x - x[0], cam.y - x[1]), POSE.torce, (Math.abs(x[0] * 7 + x[1] * 3) % 1)); } else rec.poe(x[3], x[0], e + x[2], x[1], x[4], giro); } rec.fim(); gente.fim(); for (const [k, m] of podioMalhas) m.visible = podioUsados.has(k);
   // trânsito da rodovia
   transito(cam, dx, dy, t);
   desenhaKarts(t, dt); itens(t, dx, dy, giro, noi);

@@ -5,8 +5,8 @@ const fs = require('fs'), path = require('path'), K = path.join(__dirname, '..')
 const troca = (s, a, b, n = 1) => { const k = s.split(a).length - 1; if (k !== n) throw Error(`trecho mudou no game.js (${k}x, esperava ${n}): ${a}`); return s.split(a).join(b); };
 
 // variáveis do jogo que o mundo 3D lê (sempre o valor do momento)
-const VER = `K sel cam CAMH camE camP camL H0 F CX VH VW WL Y0 CIR CI D L N DS S0 P2P LF LAPS TX TY TNX TNY TK HWA WLA WRA TLA TRA ELV SLP HMP HV DKL DKR FAC FARF SPR TREES PLACES LM2 BOXES PEELS SHOTS SPL XTRA WALK WOK NWK KARTS PL state lightState time raceT paused count DUSK NW WIN rainK RAIN PUD NLT MALL TL TCW TCH RES BX0 BY0 GROUND ledOrd LEDP SPRITES KSPR KF CHARS CTB EDG MODE cobK NF MOONA BRL BRV RS6 POD PODS TGRID`.split(/\s+/);
-const FUN = `elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp`.split(/\s+/);
+const VER = `K sel PODS PODX PODH PODC cam CAMH camE camP camL H0 F CX VH VW WL Y0 CIR CI D L N DS S0 P2P LF LAPS TX TY TNX TNY TK HWA WLA WRA TLA TRA ELV SLP HMP HV DKL DKR FAC FARF SPR TREES PLACES LM2 BOXES PEELS SHOTS SPL XTRA WALK WOK NWK KARTS PL state lightState time raceT paused count DUSK NW WIN rainK RAIN PUD NLT MALL TL TCW TCH RES BX0 BY0 GROUND ledOrd LEDP SPRITES KSPR KF CHARS CTB EDG MODE cobK NF MOONA BRL BRV RS6 POD PODS TGRID`.split(/\s+/);
+const FUN = `standModel elv belv hmp elo ptAt idxOf proj onTrack wetAt tilt7 facCol kartModel mallWalk mallPlane stepNWK drawBR drawRS rsPath moonSpr cobY inMall rnd adiff clamp`.split(/\s+/);
 
 function jogo(bake) {
   let s = fs.readFileSync(path.join(R, 'game.js'), 'utf8');
@@ -16,7 +16,7 @@ function jogo(bake) {
   s = troca(s, 'E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);', 'f.bi=bi;E.pc.push(f);FAC.push(f);BP.push([f,ZM,PD,E]);');
   s = troca(s, '(b.far?FARF:FAC).push(f)}}', 'f.cb=CTB.B.indexOf(b);(b.far?FARF:FAC).push(f)}}');
   s = troca(s, 'buildTrack();buildTexture();buildScene();cleanTrack();if(CIR.night)night7();buildMini();LOADED=ci}',
-    'buildTrack();buildTexture();seed=4242;buildScene();revisa3D();cleanTrack();if(CIR.night)night7();buildMini();if(window.R3D)await R3D.monta(ci,window.KG);LOADED=ci}');
+    'buildTrack();buildTexture();seed=4242;buildScene();revisa3D();cleanTrack();if(CIR.night)night7();buildMini();if(window.R3D)if(R3D.on)await R3D.monta(ci,window.KG);LOADED=ci}');
   s = troca(s, 'const r=await fetch(CIR.file+', "const r=await fetch((window.LBK_BASE||'')+CIR.file+");
   // desenho: mundo 3D no canvas de baixo; placar e menus no de cima, transparente
   s = troca(s, 'function render(){', `function limpa(y){if(window.R3D&&R3D.on){ctx.clearRect(-OX,0,WL,448);return}ctx.imageSmoothingEnabled=false;if(y)ctx.drawImage(buf,-OX,-2+y,WL,452);else ctx.drawImage(buf,-OX,0,WL,448)}

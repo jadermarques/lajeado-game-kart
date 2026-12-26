@@ -4,7 +4,7 @@ Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart/
 
-**Teste em 3D:** a pasta `kart3d/` tem o Kart 3D, uma versão separada só com o Circuito do Centro.
+**Teste em 3D:** a pasta `kart3d/` tem o Kart 3D, uma versão separada com as 7 pistas em 3D e as mesmas regras do Kart.
 
 ## Circuitos
 
