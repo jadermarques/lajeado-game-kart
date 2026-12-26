@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lajeado Bit Kart 3D</title>
+<meta name="claude:search" content="Jogo de corrida de kart em pseudo-3D no estilo 16 bits, com pista plana girando em perspectiva. O jogador escolhe um piloto e disputa três voltas contra sete rivais por ruas reais do centro de uma cidade, com prédios, placas, itens e derrapagem com turbo. Tela retrô pixelada dentro de uma moldura de console.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--ar:1.142857;color-scheme:dark;--bg:#16143a;--ink:#f4f1ff;--acc:#ffd23f;--red:#e8433a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;overflow-x:clip}
+body{min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px 10px 24px;
+ background:radial-gradient(1200px 500px at 50% -10%,#3b2f8f 0%,transparent 60%),var(--bg)}
+h1{font:16px/1.2 "Press Start 2P",monospace;margin:4px 0 12px;color:var(--acc);text-shadow:3px 3px 0 var(--red);letter-spacing:1px;text-align:center}
+h1 small{display:block;font-size:9px;color:#b9b3ff;text-shadow:none;margin-top:8px}
+.tv{width:min(100%,calc((100vh - 120px)*var(--ar,1.1429)),768px);background:#2a2a33;padding:12px;border-radius:14px;
+ box-shadow:0 0 0 3px #0c0b20,inset 0 2px 0 #4a4a58,0 18px 40px #0008}
+.tela{position:relative}#gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:auto}.tem3d #scr{position:relative;background:transparent;image-rendering:auto}
+canvas{display:block;width:100%;aspect-ratio:var(--ar,1.142857);image-rendering:pixelated;background:#000;border-radius:4px;outline:none}
+.help{font:9px/2 "Press Start 2P",monospace;color:#c9c4ff;text-align:center;margin-top:12px;max-width:768px}
+.help b{color:var(--acc);font-weight:normal}
+.pad{display:none;width:min(100%,768px);margin-top:12px;gap:10px;justify-content:space-between;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad div{display:flex;gap:10px}
+.pad button{width:64px;height:64px;border-radius:50%;border:0;font:12px "Press Start 2P",monospace;color:#fff;background:#4b4796;box-shadow:0 4px 0 #24215a;touch-action:none}
+.pad button.a{background:#2fa84f;box-shadow:0 4px 0 #15602a}.pad button.b{background:#c33a32;box-shadow:0 4px 0 #6d1712}
+.pad button.y{background:#d9a81e;box-shadow:0 4px 0 #6f530a}.pad button.x{background:#3a7bd5;box-shadow:0 4px 0 #173e78}
+@media (pointer:coarse){.pad{display:flex}}
+.bar{display:flex;justify-content:center;margin-top:12px}
+#stage{width:100%;display:flex;flex-direction:column;align-items:center}
+#stage:fullscreen{background:#000;justify-content:center}#stage:fullscreen .tv{width:min(100vw,calc(100vh*var(--ar,1.1429)));max-width:none;padding:0;border-radius:0;box-shadow:none;background:#000}#stage:fullscreen canvas{border-radius:0}
+#stage:fullscreen .pad{position:absolute;left:0;right:0;bottom:10px;width:100%;padding:0 14px;margin:0;opacity:.6}
+#stage:-webkit-full-screen{background:#000;justify-content:center}#stage:-webkit-full-screen .tv{width:min(100vw,calc(100vh*var(--ar,1.1429)));max-width:none;padding:0;border-radius:0;box-shadow:none}
+body[data-mode=CELULAR] .pad{display:flex}body[data-mode=TV] h1,body[data-mode=TV] .help{display:none}body[data-mode=TV] .tv{width:min(100%,calc((100vh - 70px)*var(--ar,1.1429)));max-width:none}
+@media (orientation:landscape){body[data-mode=CELULAR]{padding:6px}body[data-mode=CELULAR] h1,body[data-mode=CELULAR] .help{display:none}body[data-mode=CELULAR] .tv{width:min(100%,calc((100vh - 16px)*var(--ar,1.1429)));max-width:none;padding:4px}body[data-mode=CELULAR] #stage{position:relative}body[data-mode=CELULAR] .pad{position:absolute;left:0;right:0;bottom:8px;width:100%;padding:0 10px;margin:0;opacity:.6}}
+.bar{gap:10px;flex-wrap:wrap}#ful,#ctl{font:11px "Press Start 2P",monospace;color:#fff;background:#4b4796;border:0;border-radius:8px;padding:10px 16px;box-shadow:0 4px 0 #24215a;cursor:pointer}
+#rst{font:11px "Press Start 2P",monospace;color:#fff;background:#c33a32;border:0;border-radius:8px;padding:10px 16px;box-shadow:0 4px 0 #6d1712;cursor:pointer}
+#rst:active{transform:translateY(3px);box-shadow:0 1px 0 #6d1712}
+#load{font:10px "Press Start 2P",monospace;color:var(--acc);margin-top:10px}
+</style>
+</head>
+<body>
+<h1>LAJEADO BIT KART 3D<small>Corrida pelas ruas de Lajeado · 7 circuitos</small></h1>
+<div id="stage"><div class="tv"><div class="tela"><canvas id="scr" width="512" height="448" tabindex="0"></canvas></div></div>
+<div class="pad" id="pad">
+ <div><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
+ <div><button class="y" data-k="KeyX">ITEM</button><button class="x" data-k="Space">PULO</button><button class="b" data-k="ArrowDown">FREIO</button><button class="a" data-k="ArrowUp">ACEL</button></div>
+</div></div>
+<div class="bar"><button id="rst" type="button" title="Reinicia o jogo (tecla R)">↺ REINICIAR</button><button id="ful" type="button" title="Tela cheia (tecla F)">⛶ TELA CHEIA</button><button id="ctl" type="button" title="Configurar o controle (tecla C)">🎮 CONTROLES</button></div>
+<div id="load">Carregando o centro de Lajeado...</div>
+<p class="help"><b>↑</b> acelera · <b>↓</b> freia · <b>← →</b> vira · <b>Espaço</b> pula e derrapa (segure e solte para o turbo) · <b>X</b> usa item · <b>↑ ↓</b> no início escolhe corrida avulsa, campeonato ou online · <b>Enter</b> confirma · <b>P</b> pausa · <b>M</b> som · <b>R</b> ou ↺ reinicia o jogo todo · <b>F</b> tela cheia · <b>C</b> controles (PlayStation, Xbox)</p>
+<script>document.getElementById('ful').addEventListener('click',e=>{e.currentTarget.blur();window.lbkFull&&window.lbkFull();document.getElementById('scr').focus()});document.getElementById('ctl').addEventListener('click',e=>{e.currentTarget.blur();window.lbkPad&&window.lbkPad();document.getElementById('scr').focus()});</script>
+<script>document.getElementById('rst').addEventListener('click',e=>{e.currentTarget.blur();window.lbkReset&&window.lbkReset();document.getElementById('scr').focus()})</script>
+<script>// na pasta kart3d os dados das pistas e o PeerJS são os mesmos do Kart (pasta de cima)
+window.LBK_BASE='../';window.LBK_ASSETS='';
+window.LBK_VAI=function(){function go(v){window.LBK_V=v;var p=document.createElement('script');p.src=window.LBK_BASE+'peerjs.min.js';p.onload=p.onerror=function(){var s=document.createElement('script');s.src='jogo.js'+(v?'?v='+v:'');document.body.appendChild(s)};document.body.appendChild(p)}
+fetch(window.LBK_BASE+'v.txt',{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){go((t||'').trim().replace(/[^0-9a-z]/gi,''))},function(){go('')})};</script>
+<script type="module" src="mundo.js"></script>
+</body>
+</html>

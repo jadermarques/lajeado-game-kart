@@ -1,0 +1,42 @@
+// Entra só na pintura das fachadas (gera.js): letreiros com letra comum em alta definição e paredes comuns com
+// vitrine, porta, caixilho, cortina, ar-condicionado e marcas do tempo. As cores e a posição são as do Kart.
+const HDK = 4;
+function cnvH(w, h, k = HDK) { const c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k); const g = c.getContext('2d', { willReadFrequently: true }); g.scale(k, k); return letraHD(c, g); }
+function letraHD(c, g) { const p = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'font'); Object.defineProperty(g, 'font', { configurable: true, get() { return p.get.call(this); }, set(v) { const m = /(\d+(?:\.\d+)?)px "Press Start 2P"/.exec(v); p.set.call(this, m ? `bold ${m[1] * 1.22}px "Liberation Sans",Arial,Helvetica,sans-serif` : v); } }); return c; }
+/*SO_PINTURA*/
+const HDP = { 0: [2.6, 3], 1: [2.4, 3], 2: [3.4, 3], 3: [1.8, 3], 4: [4.2, 3], 5: [3, 3], 14: [3, 3], 12: [3.2, 3] }, hd = (r, g, b) => (255 << 24 | b << 16 | g << 8 | r) >>> 0;
+const mx = (a, b, t) => hd((a & 255) + ((b & 255) - (a & 255)) * t | 0, (a >> 8 & 255) + ((b >> 8 & 255) - (a >> 8 & 255)) * t | 0, (a >> 16 & 255) + ((b >> 16 & 255) - (a >> 16 & 255)) * t | 0);
+const VD = hd(38, 58, 82), VM = hd(84, 112, 138), VC = hd(150, 178, 202), ALU = hd(196, 200, 204), PVC = hd(238, 239, 236), ESC = hd(48, 50, 54);
+const marca = c => (c & 0xffffff | 0xfd000000) >>> 0; // vidro: à noite pode acender
+function vidroHD(x, y, w, h, n) { // vidro com reflexo inclinado, cortina e fundo escuro
+  const t = y / h; let c = mx(VD, VM, .15 + .75 * t); const r = (x * .9 + y * .6 + (n % 7) * .37) % 2.3; if (r < .28) c = mx(c, VC, .55); else if (r > .4 && r < .5) c = mx(c, VC, .35); const k = n % 11; if (k < 3 && (x < w * .28 || x > w * .74) && t < .95) c = mx(c, hd(226, 222, 212), .62 + .2 * Math.sin(x * 46)); else if (k === 4 && t > .45) c = mx(c, hd(214, 210, 200), .7 - .25 * ((y * 14 | 0) & 1)); return c; }
+function janelaHD(x, y, w, h, n, fr, folhas) { // x,y dentro do vão; caixilho, folhas e sombra da verga
+  const b = .055; if (x < b || x > w - b || y < b || y > h - b) return mx(fr, 0xff000000 >>> 0, y > h - b ? .28 : .04); const q = w / folhas, xx = x % q; if (folhas > 1 && (xx < .032 || xx > q - .032)) return mx(fr, 0xff000000 >>> 0, .12); let c = vidroHD(x, y, w, h, n); if (y > h - .24) c = mx(c, hd(14, 20, 30), .45 * (y - h + .24) / .24); if (x < .16) c = mx(c, hd(14, 20, 30), .25); return marca(c); }
+const PROD = [[196, 60, 52], [230, 190, 70], [70, 120, 190], [240, 238, 230], [60, 140, 90], [210, 130, 170], [120, 80, 60]].map(c => hd(...c));
+function lojaHD(f, u, h, b) { // térreo de loja, vãos de 5 m
+  const i = Math.floor(u / 5), x = u - i * 5, n = HSH(i + 900, b * 7 + 3), t = n % 10, fr = n & 16 ? ALU : n & 32 ? ESC : PVC;
+  if (h > 2.42 && h < 2.98) { const y = (h - 2.42) / .56; return y < .07 || y > .93 ? mx(f.aw, 0xffffffff, .45) : mx(f.aw, y > .5 ? 0xffffffff : 0xff000000 >>> 0, .1); }
+  if (x < .28 || x > 4.72 || h > 2.98) return null;
+  const s = h > 2.05 ? .5 * (h - 2.05) / .37 : 0, X = x - .28, W = 4.44; if (h < .12) return mx(f.col, 0xff000000 >>> 0, .45);
+  if (t < 2) { const y = h % .11; return mx(mx(hd(172, 175, 178), hd(120, 124, 128), y < .025 ? 1 : y / .11 * .45), 0xff000000 >>> 0, s + (h < .35 ? .15 : 0)); }
+  const px = 1.72, pw = 1.0, dentro = X > px && X < px + pw; // porta no meio
+  if (Math.abs(X - px) < .035 || Math.abs(X - px - pw) < .035 || X < .05 || X > W - .05 || h > 2.36 || Math.abs(h - 2.02) < .025) return mx(fr, 0xff000000 >>> 0, s);
+  if (dentro) { if (Math.abs(X - px - pw / 2) < .022 || h < .2) return mx(fr, 0xff000000 >>> 0, .15 + s); if (Math.abs(X - px - pw / 2) < .1 && h > .85 && h < 1.35 && Math.abs(X - px - pw / 2) > .06) return hd(228, 230, 232); }
+  else if (h < .42) return mx(f.col, 0xff000000 >>> 0, .28);
+  let c = mx(hd(66, 62, 58), hd(118, 108, 92), clamp((h - .3) / 2, 0, 1)); // fundo da loja iluminado
+  if (h > 1.88 && h < 2 && (X * 1.3 % 1) < .55) c = hd(255, 248, 226); else if (!dentro) { const pr = Math.floor(h / .46), y = h - pr * .46; if (t < 7) { if (y < .04) c = hd(150, 138, 120); else if (h < 1.8) { const q = HSH(X / .17 + i * 31, pr + b); if (y < .1 + (q % 5) * .06 && X % .17 > .018) c = mx(PROD[q % 7], hd(60, 56, 54), .28); } } else { const k = X % 1.05, z = Math.abs(k - .5); if (h > .5 && h < 1.75 && (h > 1.5 ? z < .085 : h > 1 ? z < .17 + (1.5 - h) * .06 : z < .14)) c = h > 1.5 ? hd(222, 196, 176) : mx(PROD[HSH(X / 1.05 + i * 9, h > 1 ? 1 : 2) % 7], hd(40, 40, 44), .15); } }
+  const r = (X * .8 + h * .75 + (n % 5)) % 2.6; if (r < .34) c = mx(c, VC, .42); else if (r > .5 && r < .6) c = mx(c, VC, .3); c = mx(c, hd(70, 96, 122), .16); if (t === 9 && !dentro && h > .9 && h < 1.6 && X % 1.7 > .3 && X % 1.7 < 1.3) c = h > 1.28 && h < 1.36 || h > 1.08 && h < 1.13 ? 0xffffffff : mx(f.aw, 0xff000000 >>> 0, .05); return marca(mx(c, 0xff000000 >>> 0, s)); }
+function facHD(f, u, h) { const st = f.sty || 0; if (f.k || !HDP[st] || f.far) return 0; const b = f.bi !== undefined ? f.bi : f.cb || 0; let c = null;
+  if (h < 3 && f.shop) c = lojaHD(f, u, h, b); if (c) return c;
+  const pa = (k, q) => { const g = HSH(u * 9 + 7000, h * 9) % 100 / 100 - .5, m = HSH(u * .7 + 300, h * .5 + b) % 100 / 100 - .5; let w = mx(f.col, g > 0 ? 0xffffffff : 0xff000000 >>> 0, Math.abs(g) * .055 + Math.abs(m) * .02); const d = f.zt - h; if (d < 1.4) w = mx(w, hd(70, 66, 58), .15 * (1 - d / 1.4) * (HSH(u * 3, b) % 5 / 4)); if (h < .7) w = mx(w, hd(84, 74, 60), .3 * (1 - h / .7)); return k ? mx(w, 0xff000000 >>> 0, k) : w; };
+  if (h < 3 && f.shop) return pa(h > 2.98 ? .12 : 0);
+  const [pr, al] = HDP[st], i = Math.floor(u / pr), x = u - i * pr, a = Math.floor(h / al), y = h - a * al, n = HSH(i + 500, a * 13 + b * 5), alto = f.zt > 13; if (f.zt - a * al < 2.6) return pa();
+  if (st === 3) { if (x < .06 || x > pr - .06 || y < .09) return mx(f.col, 0xff000000 >>> 0, .5); if (y < .85) return mx(mx(VD, VM, .4), f.col, .25); if (Math.abs(y - .88) < .03) return mx(f.col, 0xff000000 >>> 0, .4); let v = vidroHD(x, y - .9, pr, 2.1, n); return marca(mx(v, VC, (n % 5) * .05)); }
+  if (st === 4 && x > 1.86) return pa(y < .05 ? .2 : 0); if (st === 4) { if (x < .06 || x > 1.8 || y < .08 || Math.abs(x - .93) < .03) return ESC; return marca(vidroHD(x, y, 1.8, 3, n)); }
+  if (st === 1) { if (y > .95 && y < 2.3) return janelaHD(x, y - .95, pr, 1.35, n, ALU, 2); if (y > .86 && y <= .95) return pa(.0) && mx(f.col, 0xffffffff, .4); return pa(y > .7 && y <= .86 ? .16 : 0); }
+  if (st === 2) { const X = x - .35, W = 2.5; if (y < .14) return mx(f.col, 0xffffffff, .28); if (X > 0 && X < W && y < 2.5) { if (y < 1.12) { if (y > 1.05) return ALU; return b % 3 ? (n % 4 === 0 && y > .8 && HSH(u * 7, h * 9) % 3 ? hd(60, 112, 58) : mx(mx(VM, VC, .35), hd(40, 60, 70), (X % .83 < .03 ? .6 : .1))) : (X % .14 < .035 ? mx(ESC, 0xffffffff, .2) : mx(f.col, 0xff000000 >>> 0, .5)); } const c = janelaHD(X, y - 1.12, W, 1.38, n, b % 2 ? PVC : ESC, 3); const e = mx(c, 0xff000000 >>> 0, y > 2.2 ? .35 : .08); return c >>> 24 === 0xfd ? marca(e) : e; } return pa(y >= 2.5 && y < 2.58 ? .14 : 0); }
+  const J = st === 0 ? [.45, 1.6, .95, 1.4] : st === 12 ? [.6, 2, 1, 1.3] : [.75, 1.55, .95, 1.35], X = x - J[0], Y = y - J[2]; if (st === 12 && ((u % 1.3) < .03 || y % .75 < .03)) return pa(.22);
+  if ((st === 5 || st === 14) && Y > 0 && Y < J[3] && (X > -.4 && X < 0 || X > J[1] && X < J[1] + .4)) { const v = Y % .1; return mx(b % 2 ? hd(120, 78, 48) : hd(64, 96, 74), 0xff000000 >>> 0, v < .03 ? .4 : v * 2); }
+  if (X > 0 && X < J[1] && Y > 0 && Y < J[3]) { if (n % 13 === 5 && !f.shop) return mx(hd(206, 200, 188), 0xff000000 >>> 0, Y % .09 < .02 ? .3 : .06); return janelaHD(X, Y, J[1], J[3], n, b % 3 === 1 ? ESC : b % 3 ? PVC : ALU, J[1] > 1.8 ? 3 : 2); }
+  if (X > -.1 && X < J[1] + .1) { if (Y <= 0 && Y > -.09) return mx(f.col, 0xffffffff, .45); if (Y <= -.09 && Y > -.2) return pa(.2); if (Y >= J[3] && Y < J[3] + .06) return pa(.12); if (Y <= -.2 && Y > -.75) { const s = Math.abs(X - .1) < .03 || Math.abs(X - J[1] + .1) < .03; if (s) return pa(.1); if (n % 6 === 1 && X > .3 && X < 1.15 && Y < -.22) { const r = Math.hypot(X - .6, Y + .48); return X < .33 || X > 1.12 || Y < -.72 || Y > -.25 ? hd(150, 152, 152) : r < .2 ? (r % .05 < .018 ? hd(90, 94, 96) : hd(140, 144, 146)) : hd(222, 223, 220); } } }
+  return pa(a && y < .05 ? .16 : 0); }

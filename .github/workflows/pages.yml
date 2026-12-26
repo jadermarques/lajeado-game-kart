@@ -25,6 +25,8 @@ jobs:
         run: |
           mkdir _site
           cp index.html game.js peerjs.min.js data*.json .nojekyll _site/
+          mkdir _site/kart3d
+          cp -r kart3d/index.html kart3d/*.js kart3d/pistas _site/kart3d/
           echo "${GITHUB_SHA::7}" > _site/v.txt
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
