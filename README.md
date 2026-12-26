@@ -4,6 +4,8 @@ Corrida de kart pseudo-3D (estilo 16 bits) pelas ruas reais de Lajeado (RS), com
 
 **Jogar no navegador:** https://jadermarques.github.io/lajeado-game-kart/
 
+**Teste em 3D:** a pasta `kart3d/` tem o Kart 3D, uma versão separada só com o Circuito do Centro.
+
 ## Circuitos
 
 1. **Centro** (`data.json`, 1,56 km, 3 voltas): Benjamin Constant, Alberto Torres, Bento Gonçalves, Fialho de Vargas e Júlio de Castilhos até o posto Faleiro.
