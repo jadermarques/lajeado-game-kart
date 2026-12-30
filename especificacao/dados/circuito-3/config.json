@@ -1,0 +1,23 @@
+{
+"n":"CIRCUITO DO TAQUARI",
+"sub":"Faleiro · Praça da Matriz · Beira do Taquari · Havan · Ponte",
+"file":"data3.json",
+"km":"7,8 km · volta única · inverno, pode chover",
+"laps":1,
+"vmul":[1.83,1.782,1.782],
+"draft":1,
+"svd":45,
+"winter":1,
+"rain":0.85,
+"sz":640,
+"boxs":[1100,1700,2300,2900,3450,4200,5000,5800,6600,7300,300],
+"res":2,
+"tex":140,
+"hill":0,
+"fans":0.12,
+"hw2":1,
+"hump":[[3392,3527,3727,3852,8],[4720,4845,5045,5180,8]],
+"wide":[[2380,3050]],
+"flatX":[[1950,2450]],
+"cut":["POSTO FALEIRO","HAVAN","PARQUE BEIRA RIO","PRAÇA DA MATRIZ","IGREJA MATRIZ"]
+}

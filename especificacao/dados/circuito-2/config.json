@@ -1,0 +1,20 @@
+{
+"n":"CIRCUITO BR-386",
+"sub":"Fruki · Pasqualini · Faleiro · Havan · Ponte do Taquari",
+"file":"data2.json",
+"km":"8,2 km · volta única · até 180 km/h na BR",
+"laps":1,
+"vmul":[1.83,1.782,1.782],
+"draft":1,
+"svd":45,
+"dusk":1,
+"sz":8050,
+"boxs":[400,1150,1900,2600,3300,4000,4800,5600,6400,7200],
+"res":2,
+"tex":140,
+"hill":0,
+"fans":0.05,
+"hw2":1,
+"hump":[[4850,4985,5185,5310,8],[6180,6305,6505,6640,8]],
+"cut":["POSTO FALEIRO","HAVAN"]
+}
